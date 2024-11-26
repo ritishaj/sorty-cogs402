@@ -28,7 +28,8 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             // output user email here later#
-            StyledBodyText('Welcome to your profile, ${user.email}'),
+            StyledBodyText('Welcome to Sorty!'),
+            StyledBodyText('Are you ready to start sorting, ${user.email}?'),
             const SizedBox(height: 16),
 
             StyledButton(

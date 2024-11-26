@@ -12,13 +12,13 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  bool isSignUpForm = true;
+  bool isSignUpForm = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const StyledAppBarText('Flutter Auth'),
+        title: const StyledAppBarText('Sorty'),
         backgroundColor: Colors.blue[500],
         centerTitle: true,
       ),

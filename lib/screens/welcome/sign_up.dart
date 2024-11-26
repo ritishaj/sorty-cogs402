@@ -89,6 +89,9 @@ class _SignUpFormState extends State<SignUpForm> {
                       _errorFeedback = 'Could not sign up with those details.';
                     });
                   }
+                  else {
+                    Navigator.pop(context);
+                  }
                 }
               },
               child: const StyledButtonText('Sign Up'),

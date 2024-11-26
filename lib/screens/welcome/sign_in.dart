@@ -86,6 +86,9 @@ class _SignInFormState extends State<SignInForm> {
                       _errorFeedback = 'Incorrect login credentials.';
                     });
                   }
+                  else {
+                    Navigator.pop(context);
+                  }
                 }
               },
               child: const StyledButtonText('Sign In'),

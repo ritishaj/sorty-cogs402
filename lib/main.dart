@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/providers/auth_provider.dart';
-import 'package:sorty/screens/profile/profile.dart';
-import 'package:sorty/screens/welcome/welcome.dart';
+import 'package:sorty/screens/main_navigation.dart';
+import 'package:sorty/screens/profile.dart';
+import 'package:sorty/screens/welcome/start.dart';
 
 // firebase
 import 'package:firebase_core/firebase_core.dart';
@@ -42,9 +43,9 @@ class MyApp extends StatelessWidget {
           return user.when(
             data: (user) {
               if (user == null) {
-                return const WelcomeScreen();
+                return const StartScreen();
               }
-              return ProfileScreen(user: user);
+              return MainNavigation(user: user);
             }, 
             error: (error, __) => const Text('error loading auth status.'), 
             loading: () => const Text('loading...'),
