@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/providers/auth_provider.dart';
 import 'package:sorty/screens/main_navigation.dart';
-import 'package:sorty/screens/profile.dart';
 import 'package:sorty/screens/welcome/start.dart';
 
 // firebase
