@@ -9,5 +9,6 @@ import UIKit
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    GMSServices.provideAPIKey("AIzaSyBlryWVJfwYse8uldbGCaHbO7Ih_x9HNrI")
   }
 }
