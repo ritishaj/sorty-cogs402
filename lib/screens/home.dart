@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/screens/map.dart';
+import 'package:sorty/screens/ml_connect.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -56,6 +57,28 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.map_outlined,
                 color: Colors.orange.shade100,
                 context: context,
+              ),
+              const SizedBox(height: 16),
+              // Temporary ML Connect button
+              Center(
+                child: SizedBox(
+                  width: 120,
+                  height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const MLConnectScreen(),
+                        ),
+                      );
+                    },
+                    child: const Text('ML'),
+                  ),
+                ),
               ),
               const Spacer(),
               Center(
