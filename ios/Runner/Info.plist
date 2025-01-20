@@ -47,5 +47,8 @@
 	<true/>
 	<key>io.flutter.embedded_views_preview</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>We need your location to show you nearby thrift stores.</string>
+
 </dict>
 </plist>

@@ -40,6 +40,8 @@ dependencies:
   flutter_riverpod: ^2.6.1
   google_fonts: ^6.2.1
   google_maps_flutter: ^2.2.5
+  geolocator: ^10.1.0           # For accessing user's location
+  permission_handler: ^11.0.1   # For requesting location permissions
 
 dev_dependencies:
   flutter_test:

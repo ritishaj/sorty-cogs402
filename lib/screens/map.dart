@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -9,14 +11,11 @@ class MapScreen extends StatefulWidget {
 }
 
 class MapScreenState extends State<MapScreen> {
-  // Initial position of the map (centered on Vancouver for example)
   static const LatLng _initialPosition = LatLng(49.2827, -123.1207);
-
-  // Google Map Controller
   late GoogleMapController _mapController;
+  LatLng? _userLocation; // Stores the user's location
 
-  // List of markers to display
-  // update these based on client
+  // Markers for thrift stores & user's location
   final Set<Marker> _markers = {
     const Marker(
       markerId: MarkerId('location1'),
@@ -30,7 +29,62 @@ class MapScreenState extends State<MapScreen> {
     ),
   };
 
-  // Function to initialize the map controller
+  @override
+  void initState() {
+    super.initState();
+    _getUserLocation();
+  }
+
+  // Function to get user's current location
+  Future<void> _getUserLocation() async {
+    // Check if permission is granted
+    PermissionStatus status = await Permission.location.request();
+
+    if (status.isGranted) {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      setState(() {
+        _userLocation = LatLng(position.latitude, position.longitude);
+        _markers.add(
+          Marker(
+            markerId: const MarkerId('userLocation'),
+            position: _userLocation!,
+            infoWindow: const InfoWindow(title: 'Your Location'),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
+          ),
+        );
+      });
+
+      // Move the camera to the user's location
+      _mapController.animateCamera(
+        CameraUpdate.newLatLng(_userLocation!),
+      );
+    } else {
+      // Show a dialog if permission is denied
+      _showPermissionDeniedDialog();
+    }
+  }
+
+  // Show a dialog if location permission is denied
+  void _showPermissionDeniedDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Location Permission Denied"),
+        content: const Text("Please enable location permissions in settings to use this feature."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Initialize Google Maps Controller
   void _onMapCreated(GoogleMapController controller) {
     _mapController = controller;
   }
@@ -44,6 +98,12 @@ class MapScreenState extends State<MapScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text('Map'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.my_location),
+            onPressed: _getUserLocation,
+          ),
+        ],
       ),
       body: GoogleMap(
         onMapCreated: _onMapCreated,
@@ -52,6 +112,7 @@ class MapScreenState extends State<MapScreen> {
           zoom: 12,
         ),
         markers: _markers,
+        myLocationEnabled: true, // Enables blue dot for user's location
       ),
     );
   }
