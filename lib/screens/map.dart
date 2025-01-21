@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -32,38 +31,106 @@ class MapScreenState extends State<MapScreen> {
   @override
   void initState() {
     super.initState();
-    _getUserLocation();
+    _checkAndRequestPermission();
   }
 
-  // Function to get user's current location
-  Future<void> _getUserLocation() async {
-    // Check if permission is granted
-    PermissionStatus status = await Permission.location.request();
+  Future<void> _checkAndRequestPermission() async {
+    LocationPermission permission;
+    bool serviceEnabled;
 
-    if (status.isGranted) {
+    try {
+      // Test if location services are enabled.
+      serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        // Location services are not enabled
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text("Location Services Disabled"),
+            content: const Text(
+              "Location services are disabled. Please enable location services in your device settings to use this feature.",
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+
+      permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          // Permissions are denied, next time you could try requesting permissions again
+          _showPermissionDeniedDialog();
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        // Permissions are permanently denied, handle appropriately
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text("Location Permission Permanently Denied"),
+            content: const Text(
+              "Location permissions are permanently denied. Please enable them in your device settings.",
+            ),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  await Geolocator.openAppSettings();
+                },
+                child: const Text("Open Settings"),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Cancel"),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+
+      // If we get here, permissions are granted, get the location
+      await _getUserLocation();
+    } catch (e) {
+      print("Error checking location permission: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Error checking location permissions. Please try again."),
+        ),
+      );
+    }
+  }
+
+  Future<void> _getUserLocation() async {
+    try {
       Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
 
       setState(() {
         _userLocation = LatLng(position.latitude, position.longitude);
-        _markers.add(
-          Marker(
-            markerId: const MarkerId('userLocation'),
-            position: _userLocation!,
-            infoWindow: const InfoWindow(title: 'Your Location'),
-            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
-          ),
-        );
       });
 
       // Move the camera to the user's location
       _mapController.animateCamera(
         CameraUpdate.newLatLng(_userLocation!),
       );
-    } else {
-      // Show a dialog if permission is denied
-      _showPermissionDeniedDialog();
+    } catch (e) {
+      print("Error getting location: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to get current location. Please try again."),
+        ),
+      );
     }
   }
 
@@ -72,8 +139,11 @@ class MapScreenState extends State<MapScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Location Permission Denied"),
-        content: const Text("Please enable location permissions in settings to use this feature."),
+        title: const Text("Location Permission Required"),
+        content: const Text(
+          "This app needs location permission to show your position on the map. "
+          "Please grant location permission when prompted.",
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -101,7 +171,7 @@ class MapScreenState extends State<MapScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.my_location),
-            onPressed: _getUserLocation,
+            onPressed: _checkAndRequestPermission,
           ),
         ],
       ),
@@ -112,7 +182,8 @@ class MapScreenState extends State<MapScreen> {
           zoom: 12,
         ),
         markers: _markers,
-        myLocationEnabled: true, // Enables blue dot for user's location
+        myLocationEnabled: true,
+        myLocationButtonEnabled: false, // Disabled since we have our own button
       ),
     );
   }
