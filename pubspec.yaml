@@ -42,6 +42,8 @@ dependencies:
   google_maps_flutter: ^2.2.5
   geolocator: ^10.1.0           # For accessing user's location
   permission_handler: ^11.0.1   # For requesting location permissions
+  image: ^4.5.2
+  tflite_flutter: ^0.11.0
   image_picker: ^1.1.2
 
 dev_dependencies:
@@ -70,6 +72,7 @@ flutter:
   assets:
     - assets/img/person.png
     - assets/img/home.png
+    - assets/test_data/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
