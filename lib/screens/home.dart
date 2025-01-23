@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/ml_connect.dart';
+import 'package:sorty/screens/main_navigation.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -8,6 +9,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -104,11 +106,8 @@ class HomeScreen extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         if (title == 'Sort my clothes!') {
-          // Navigator.of(context).push(
-          //   MaterialPageRoute(
-          //     builder: (context) => const SortClothesScreen(),
-          //   ),
-          // );
+          // Use the MainNavigation's updateIndex method
+          MainNavigation.navigationKey.currentState?.updateIndex(1);
         } else if (title == 'Show me the map') {
           Navigator.of(context).push(
             MaterialPageRoute(

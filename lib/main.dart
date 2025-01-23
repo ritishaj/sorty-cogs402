@@ -44,7 +44,10 @@ class MyApp extends StatelessWidget {
               if (user == null) {
                 return const StartScreen();
               }
-              return MainNavigation(user: user);
+              return MainNavigation(
+                key: MainNavigation.navigationKey,
+                user: user,
+              );
             }, 
             error: (error, __) => const Text('error loading auth status.'), 
             loading: () => const Text('loading...'),
