@@ -22,9 +22,44 @@ class MapScreenState extends State<MapScreen> {
       infoWindow: InfoWindow(title: 'Thrift Store Vancouver'),
     ),
     const Marker(
-      markerId: MarkerId('location2'),
-      position: LatLng(49.2323, -123.0934),
-      infoWindow: InfoWindow(title: 'Value Village'),
+      markerId: MarkerId('location3'),
+      position: LatLng(49.16659, -122.84488),
+      infoWindow: InfoWindow(title: 'Salvation Army Thrift Store'),
+    ),
+    const Marker(
+      markerId: MarkerId('location4'),
+      position: LatLng(49.20277, -122.91092),
+      infoWindow: InfoWindow(title: 'Talize Thrift Store'),
+    ),
+    const Marker(
+      markerId: MarkerId('location5'),
+      position: LatLng(49.24881, -122.88942),
+      infoWindow: InfoWindow(title: 'SPCA Thrift Store'),
+    ),
+    const Marker(
+      markerId: MarkerId('location6'),
+      position: LatLng(49.28297, -123.10858),
+      infoWindow: InfoWindow(title: 'Community Thrift & Vintage'),
+    ),
+    const Marker(
+      markerId: MarkerId('location7'),
+      position: LatLng(49.26347, -123.13813),
+      infoWindow: InfoWindow(title: 'Wildlife Thrift Store'),
+    ),
+    const Marker(
+      markerId: MarkerId('location8'),
+      position: LatLng(49.28100, -123.11623),
+      infoWindow: InfoWindow(title: 'Hunter & Hare'),
+    ),
+    const Marker(
+      markerId: MarkerId('location9'),
+      position: LatLng(49.27670, -123.12160),
+      infoWindow: InfoWindow(title: 'Mintage Vintage'),
+    ),
+    const Marker(
+      markerId: MarkerId('location10'),
+      position: LatLng(49.28190, -123.11934),
+      infoWindow: InfoWindow(title: 'F as in Frank Vintage'),
     ),
   };
 
