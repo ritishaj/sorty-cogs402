@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
+import 'dart:io' show Platform;
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -12,105 +13,196 @@ class MapScreen extends StatefulWidget {
 class MapScreenState extends State<MapScreen> {
   static const LatLng _initialPosition = LatLng(49.2827, -123.1207);
   late GoogleMapController _mapController;
-  LatLng? _userLocation; // Stores the user's location
-  Marker? _selectedMarker;
-  final Map<MarkerId, Marker> _markers = {};
+  LatLng? _userLocation;
+  String? _selectedMarkerTitle;
+  OverlayEntry? _overlayEntry;
+  final GlobalKey _mapKey = GlobalKey();
+  bool _isFirstTap = true;
+  String? _pendingInfoWindow;
+  LatLng? _pendingPosition;
+  String? _lastTappedMarkerId;
 
-  void _initializeMarkers() {
-    _markers.addAll({
-      MarkerId('location1'): Marker(
-        markerId: MarkerId('location1'),
-        position: LatLng(49.2827, -123.1207),
-        infoWindow: InfoWindow(title: 'Thrift Store Vancouver'),
-        onTap: () => _onMarkerTapped(MarkerId('location1')),
-      ),
-      MarkerId('location3'): Marker(
-        markerId: MarkerId('location3'),
-        position: LatLng(49.16659, -122.84488),
-        infoWindow: InfoWindow(title: 'Salvation Army Thrift Store'),
-        onTap: () => _onMarkerTapped(MarkerId('location3')),
-      ),
-      MarkerId('location4'): Marker(
-        markerId: MarkerId('location4'),
-        position: LatLng(49.20277, -122.91092),
-        infoWindow: InfoWindow(title: 'Talize Thrift Store'),
-        onTap: () => _onMarkerTapped(MarkerId('location4')),
-      ),
-      MarkerId('location5'): Marker(
-        markerId: MarkerId('location5'),
-        position: LatLng(49.24881, -122.88942),
-        infoWindow: InfoWindow(title: 'SPCA Thrift Store'),
-        onTap: () => _onMarkerTapped(MarkerId('location5')),
-      ),
-      MarkerId('location6'): Marker(
-        markerId: MarkerId('location6'),
-        position: LatLng(49.28297, -123.10858),
-        infoWindow: InfoWindow(title: 'Community Thrift & Vintage'),
-        onTap: () => _onMarkerTapped(MarkerId('location6')),
-      ),
-      MarkerId('location7'): Marker(
-        markerId: MarkerId('location7'),
-        position: LatLng(49.26347, -123.13813),
-        infoWindow: InfoWindow(title: 'Wildlife Thrift Store'),
-        onTap: () => _onMarkerTapped(MarkerId('location7')),
-      ),
-      MarkerId('location8'): Marker(
-        markerId: MarkerId('location8'),
-        position: LatLng(49.28100, -123.11623),
-        infoWindow: InfoWindow(title: 'Hunter & Hare'),
-        onTap: () => _onMarkerTapped(MarkerId('location8')),
-      ),
-      MarkerId('location9'): Marker(
-        markerId: MarkerId('location9'),
-        position: LatLng(49.27670, -123.12160),
-        infoWindow: InfoWindow(title: 'Mintage Vintage'),
-        onTap: () => _onMarkerTapped(MarkerId('location9')),
-      ),
-      MarkerId('location10'): Marker(
-        markerId: MarkerId('location10'),
-        position: LatLng(49.28190, -123.11934),
-        infoWindow: InfoWindow(title: 'F as in Frank Vintage'),
-        onTap: () => _onMarkerTapped(MarkerId('location10')),
-      ),
-    });
-  }
+  void _showInfoWindow(String title, LatLng position) async {
+    print('_showInfoWindow called for title: $title');
+    print('Current selectedMarkerTitle: $_selectedMarkerTitle');
+    print('Current overlayEntry: $_overlayEntry');
+    
+    _removeOverlay();
+    
+    // Get the render box of the map
+    final RenderBox? renderBox = _mapKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
 
-  void _onMarkerTapped(MarkerId markerId) {
+    // Create a GlobalKey to measure the box size
+    final GlobalKey boxKey = GlobalKey();
+    
+    _overlayEntry = OverlayEntry(
+      builder: (context) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final RenderBox? box = boxKey.currentContext?.findRenderObject() as RenderBox?;
+          if (box != null) {
+            final boxWidth = box.size.width;
+            final boxHeight = box.size.height;
+            print('Info window size: $boxWidth x $boxHeight');
+            _overlayEntry?.markNeedsBuild();
+          }
+        });
+
+        final size = MediaQuery.of(context).size;
+        final RenderBox? box = boxKey.currentContext?.findRenderObject() as RenderBox?;
+        final offset = box != null 
+            ? Offset(-box.size.width / 2, -box.size.height / 2)
+            : const Offset(0, 0);
+
+        return Positioned(
+          left: size.width / 2,
+          top: size.height / 2,
+          child: Transform.translate(
+            offset: offset,
+            child: Material(
+              key: boxKey,
+              elevation: 4,
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.white,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                constraints: const BoxConstraints(maxWidth: 150),
+                child: Text(
+                  title,
+                  style: const TextStyle(fontSize: 10),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
     setState(() {
-      _selectedMarker = _markers[markerId];
-      _mapController.showMarkerInfoWindow(markerId);
+      _selectedMarkerTitle = title;
     });
+    print('Info window shown. New selectedMarkerTitle: $_selectedMarkerTitle');
   }
+
+  void _removeOverlay() {
+    print('_removeOverlay called. Current selectedMarkerTitle: $_selectedMarkerTitle');
+    if (_overlayEntry != null) {
+      _overlayEntry?.remove();
+      _overlayEntry = null;
+      _pendingInfoWindow = null;
+      _pendingPosition = null;
+      setState(() {
+        _selectedMarkerTitle = null;
+      });
+      print('Overlay removed. New selectedMarkerTitle: $_selectedMarkerTitle');
+    }
+  }
+
+  void _handleMarkerTap(String title, LatLng position, String markerId) async {
+    print('\n_handleMarkerTap called for: $title');
+    print('Current selectedMarkerTitle: $_selectedMarkerTitle');
+    print('Last tapped marker: $_lastTappedMarkerId');
+    print('Current marker: $markerId');
+    
+    if (Platform.isIOS) {
+      final currentPosition = await _mapController.getLatLng(
+        ScreenCoordinate(
+          x: MediaQuery.of(context).size.width ~/ 2,
+          y: MediaQuery.of(context).size.height ~/ 2,
+        ),
+      );
+      
+      bool isMarkerCentered = (currentPosition.latitude - position.latitude).abs() <= 0.001 && 
+                             (currentPosition.longitude - position.longitude).abs() <= 0.001;
+      
+      print('Is marker centered? $isMarkerCentered');
+      
+      if (!isMarkerCentered) {
+        // If marker is not centered, always move to it
+        print('Marker not centered - moving camera');
+        _removeOverlay();
+        _pendingInfoWindow = title;
+        _pendingPosition = position;
+        _mapController.animateCamera(
+          CameraUpdate.newLatLng(position)
+        );
+      } else if (_lastTappedMarkerId == markerId && _overlayEntry == null) {
+        // If marker is centered and it's the same marker being tapped again with no overlay
+        print('Same centered marker tapped again - showing info window');
+        _showInfoWindow(title, position);
+      }
+      _lastTappedMarkerId = markerId;
+    } else {
+      _mapController.animateCamera(
+        CameraUpdate.newLatLng(position)
+      );
+    }
+  }
+
+  // Markers for thrift stores & user's location
+  Set<Marker> get _markers => {
+    Marker(
+      markerId: const MarkerId('location1'),
+      position: const LatLng(49.2827, -123.1207),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Thrift Store Vancouver') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('Thrift Store Vancouver', const LatLng(49.2827, -123.1207), 'location1'),
+    ),
+    Marker(
+      markerId: const MarkerId('location3'),
+      position: const LatLng(49.16659, -122.84488),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Salvation Army Thrift Store') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('Salvation Army Thrift Store', const LatLng(49.16659, -122.84488), 'location3'),
+    ),
+    Marker(
+      markerId: const MarkerId('location4'),
+      position: const LatLng(49.20277, -122.91092),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Talize Thrift Store') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('Talize Thrift Store', const LatLng(49.20277, -122.91092), 'location4'),
+    ),
+    Marker(
+      markerId: const MarkerId('location5'),
+      position: const LatLng(49.24881, -122.88942),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'SPCA Thrift Store') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('SPCA Thrift Store', const LatLng(49.24881, -122.88942), 'location5'),
+    ),
+    Marker(
+      markerId: const MarkerId('location6'),
+      position: const LatLng(49.28297, -123.10858),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Community Thrift & Vintage') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('Community Thrift & Vintage', const LatLng(49.28297, -123.10858), 'location6'),
+    ),
+    Marker(
+      markerId: const MarkerId('location7'),
+      position: const LatLng(49.26347, -123.13813),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Wildlife Thrift Store') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('Wildlife Thrift Store', const LatLng(49.26347, -123.13813), 'location7'),
+    ),
+    Marker(
+      markerId: const MarkerId('location8'),
+      position: const LatLng(49.28100, -123.11623),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Hunter & Hare') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('Hunter & Hare', const LatLng(49.28100, -123.11623), 'location8'),
+    ),
+    Marker(
+      markerId: const MarkerId('location9'),
+      position: const LatLng(49.27670, -123.12160),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Mintage Vintage') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('Mintage Vintage', const LatLng(49.27670, -123.12160), 'location9'),
+    ),
+    Marker(
+      markerId: const MarkerId('location10'),
+      position: const LatLng(49.28190, -123.11934),
+      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'F as in Frank Vintage') : const InfoWindow(),
+      onTap: () => _handleMarkerTap('F as in Frank Vintage', const LatLng(49.28190, -123.11934), 'location10'),
+    ),
+  };
 
   @override
   void initState() {
     super.initState();
-    _initializeMarkers();
     _checkAndRequestPermission();
-  }
-
-  Future<void> _getUserLocation() async {
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-      setState(() {
-        _userLocation = LatLng(position.latitude, position.longitude);
-        // Add a marker for user's location
-        _markers[MarkerId('userLocation')] = Marker(
-          markerId: MarkerId('userLocation'),
-          position: _userLocation!,
-          infoWindow: InfoWindow(title: 'Your Location'),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
-        );
-      });
-      // Move camera to user's location
-      _mapController.animateCamera(
-        CameraUpdate.newLatLng(_userLocation!),
-      );
-    } catch (e) {
-      print("Error getting user location: $e");
-    }
   }
 
   Future<void> _checkAndRequestPermission() async {
@@ -118,51 +210,111 @@ class MapScreenState extends State<MapScreen> {
     bool serviceEnabled;
 
     try {
+      // Test if location services are enabled.
       serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _showLocationDisabledDialog();
+        // Location services are not enabled
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text("Location Services Disabled"),
+            content: const Text(
+              "Location services are disabled. Please enable location services in your device settings to use this feature.",
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
         return;
       }
+
       permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
+          // Permissions are denied, next time you could try requesting permissions again
           _showPermissionDeniedDialog();
           return;
         }
       }
+
       if (permission == LocationPermission.deniedForever) {
-        _showPermissionPermanentlyDeniedDialog();
+        // Permissions are permanently denied, handle appropriately
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text("Location Permission Permanently Denied"),
+            content: const Text(
+              "Location permissions are permanently denied. Please enable them in your device settings.",
+            ),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  await Geolocator.openAppSettings();
+                },
+                child: const Text("Open Settings"),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Cancel"),
+              ),
+            ],
+          ),
+        );
         return;
       }
+
+      // If we get here, permissions are granted, get the location
       await _getUserLocation();
     } catch (e) {
       print("Error checking location permission: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Error checking location permissions. Please try again."),
+        ),
+      );
     }
   }
 
-  void _showLocationDisabledDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Location Services Disabled"),
-        content: const Text("Please enable location services in your device settings."),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("OK"),
-          ),
-        ],
-      ),
-    );
+  Future<void> _getUserLocation() async {
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      setState(() {
+        _userLocation = LatLng(position.latitude, position.longitude);
+      });
+
+      // Move the camera to the user's location
+      _mapController.animateCamera(
+        CameraUpdate.newLatLng(_userLocation!),
+      );
+    } catch (e) {
+      print("Error getting location: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to get current location. Please try again."),
+        ),
+      );
+    }
   }
 
+  // Show a dialog if location permission is denied
   void _showPermissionDeniedDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Location Permission Required"),
-        content: const Text("This app needs location permission to show your position on the map."),
+        content: const Text(
+          "This app needs location permission to show your position on the map. "
+          "Please grant location permission when prompted.",
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -173,52 +325,61 @@ class MapScreenState extends State<MapScreen> {
     );
   }
 
-  void _showPermissionPermanentlyDeniedDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Location Permission Permanently Denied"),
-        content: const Text("Please enable location permission in settings."),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              await Geolocator.openAppSettings();
-            },
-            child: const Text("Open Settings"),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel"),
-          ),
-        ],
-      ),
-    );
+  // Initialize Google Maps Controller
+  void _onMapCreated(GoogleMapController controller) {
+    _mapController = controller;
+  }
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    _selectedMarkerTitle = null;
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Thrift Stores Map'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            _removeOverlay();
+            Navigator.pop(context);
+          },
+        ),
+        title: const Text('Map'),
         actions: [
           IconButton(
             icon: const Icon(Icons.my_location),
-            onPressed: _getUserLocation,
+            onPressed: _checkAndRequestPermission,
           ),
         ],
       ),
-      body: GoogleMap(
-        initialCameraPosition: CameraPosition(
-          target: _initialPosition,
-          zoom: 12,
-        ),
-        onMapCreated: (GoogleMapController controller) {
-          _mapController = controller;
-        },
-        markers: Set<Marker>.of(_markers.values),
-        myLocationEnabled: true,
-        myLocationButtonEnabled: false,
+      body: Stack(
+        children: [
+          GoogleMap(
+            key: _mapKey,
+            onMapCreated: _onMapCreated,
+            initialCameraPosition: const CameraPosition(
+              target: _initialPosition,
+              zoom: 12,
+            ),
+            markers: _markers,
+            myLocationEnabled: true,
+            myLocationButtonEnabled: false,
+            zoomControlsEnabled: false,
+            onTap: (_) => _removeOverlay(),
+            onCameraMove: (_) => _removeOverlay(),
+            onCameraIdle: () {
+              if (_pendingInfoWindow != null && _pendingPosition != null) {
+                _showInfoWindow(_pendingInfoWindow!, _pendingPosition!);
+                _pendingInfoWindow = null;
+                _pendingPosition = null;
+              }
+            },
+          ),
+        ],
       ),
     );
   }
