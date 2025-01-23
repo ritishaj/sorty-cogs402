@@ -42,6 +42,7 @@ dependencies:
   google_maps_flutter: ^2.2.5
   geolocator: ^10.1.0           # For accessing user's location
   permission_handler: ^11.0.1   # For requesting location permissions
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
