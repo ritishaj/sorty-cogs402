@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sorty/services/auth_service.dart';
 import 'package:sorty/shared/styled_button.dart';
 import 'package:sorty/shared/styled_text.dart';
+import 'package:sorty/screens/profile_setup.dart';
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -90,7 +91,12 @@ class _SignUpFormState extends State<SignUpForm> {
                     });
                   }
                   else {
-                    Navigator.pop(context);
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfileSetupScreen(),
+                      ),
+                    );
                   }
                 }
               },
