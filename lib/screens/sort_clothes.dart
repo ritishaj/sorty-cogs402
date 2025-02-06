@@ -15,10 +15,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   final ImagePicker _picker = ImagePicker();
   final List<String> _stepLabels = ['FRONT', 'BACK', 'BRAND TAG'];
 
-  Future<void> _pickImage(int step) async {
+  Future<void> _pickImage(ImageSource source, int step) async {
     try {
       final XFile? pickedFile = await _picker.pickImage(
-        source: ImageSource.gallery,
+        source: source,
         imageQuality: 85,
         maxWidth: 1800,
         maxHeight: 1800,
@@ -36,9 +36,6 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       if (!mounted) return;
       
       String errorMessage = 'Failed to access image picker';
-      if (ImageSource.gallery == ImageSource.gallery) {
-        errorMessage = 'Gallery is not available on simulator. Please use a real device or try camera instead.';
-      }
       
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -67,7 +64,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                     style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(context);
-                  _pickImage(step);
+                  _pickImage(ImageSource.camera, step);
                 },
               ),
               ListTile(
@@ -76,7 +73,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                     style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(context);
-                  _pickImage(step);
+                  _pickImage(ImageSource.gallery, step);
                 },
               ),
             ],
