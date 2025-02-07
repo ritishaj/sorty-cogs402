@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/services/auth_service.dart';
-import 'package:sorty/shared/styled_button.dart';
-import 'package:sorty/shared/styled_text.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class SignInForm extends StatefulWidget {

@@ -17,7 +17,6 @@ class MapScreenState extends State<MapScreen> {
   String? _selectedMarkerTitle;
   OverlayEntry? _overlayEntry;
   final GlobalKey _mapKey = GlobalKey();
-  bool _isFirstTap = true;
   String? _pendingInfoWindow;
   LatLng? _pendingPosition;
   String? _lastTappedMarkerId;

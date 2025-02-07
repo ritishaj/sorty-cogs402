@@ -1,6 +1,5 @@
 import 'package:sorty/screens/welcome/sign_in.dart';
 import 'package:sorty/screens/welcome/sign_up.dart';
-import 'package:sorty/shared/styled_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
