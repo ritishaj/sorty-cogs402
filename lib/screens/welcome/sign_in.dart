@@ -119,14 +119,19 @@ class _SignInFormState extends State<SignInForm> {
           final email = _emailController.text.trim();
           final password = _passwordController.text.trim();
 
-          final user = await AuthService.signIn(email, password);
-
-          if (user == null) {
+          try {
+            final user = await AuthService.signIn(email, password);
+            if (user != null) {
+              Navigator.pop(context);
+            } else {
+              setState(() {
+                _errorFeedback = 'Incorrect login credentials.';
+              });
+            }
+          } catch (e) {
             setState(() {
-              _errorFeedback = 'Incorrect login credentials.';
+              _errorFeedback = e.toString().split(']')[1];
             });
-          } else {
-            Navigator.pop(context);
           }
         }
       },
