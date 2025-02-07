@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 
 enum RecommendedAction{
@@ -264,9 +265,108 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    late (int?, RecommendedAction, double?) result;
+
+    // screen size
+    double screenWidth = MediaQuery.of(context).size.width;
+    double screenHeight = MediaQuery.of(context).size.height;
+
     getScoreAndActionAndPrice(choices).then(
-      (res) => print(res)
+      (res) => result = (
+        res.conditionScore,
+        res.recommendedAction,
+        res.estimatedPrice
+      )
     );
-    return const Placeholder();
+    return FutureBuilder(
+      future: getScoreAndActionAndPrice(choices),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const CircularProgressIndicator(); // show a loading indicator
+        } else if (snapshot.hasError) {
+          return Text('Error: ${snapshot.error}'); // handle error
+        } else if (snapshot.hasData) {
+          var res = snapshot.data!;
+          var result = (
+            res.conditionScore,
+            res.recommendedAction,
+            res.estimatedPrice
+          );
+          
+          // actual widget
+          return SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text('You did it!'),
+                Row(
+                  children: [
+                    Image.asset(
+                      'assets/test_data/sample2_front.jpg',
+                      height: screenWidth * 0.4,
+                      width: screenWidth * 0.4,
+                    ),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Item type',
+                            style: TextStyle(
+                              fontSize: 16
+                            ),
+                          ),
+                          SizedBox(height: screenWidth*0.05,),
+                          Text(result.$1.toString(), style: TextStyle(
+                            fontSize: 16
+                          ),),
+                          Text(result.$2.toString().substring(18), style: TextStyle(
+                            fontSize: 16
+                          ),),
+                          Text(result.$3.toString(), style: TextStyle(
+                            fontSize: 16
+                          ),)
+                        ],
+                      )
+                    )
+                  ],
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: (){},
+                    child: Text('ACCEPT')
+                  )
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: (){},
+                    child: Text('See where you can take your clothes')
+                  )
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: (){},
+                    child: Text('share on your socials')
+                  )
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: (){},
+                    child: Text('REJECT')
+                  )
+                )
+              ],
+            ),
+          );
+        } else {
+          return const Text("No data available");
+        }
+      },
+    );
   }
 }
