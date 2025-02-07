@@ -53,7 +53,12 @@ class _SignUpFormState extends State<SignUpForm> {
           ),
           const SizedBox(height: 24),
           if (_errorFeedback != null)
-            Text(_errorFeedback!, style: const TextStyle(color: Colors.red)),
+            Center(
+              child: Text(
+                _errorFeedback!,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
           const SizedBox(height: 16),
           _buildAuthButton('Sign Up'),
         ],
@@ -124,20 +129,18 @@ class _SignUpFormState extends State<SignUpForm> {
           final email = _emailController.text.trim();
           final password = _passwordController.text.trim();
 
-          final user = await AuthService.signUp(email, password);
-
-          // error feedback here later
-          if (user == null) {
-            setState(() {
-              _errorFeedback = 'Could not sign up with those details.';
-            });
-          } else {
+          try {
+            await AuthService.signUp(email, password);
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => const ProfileSetupScreen(),
-              ),
+                  builder: (context) => const ProfileSetupScreen(),
+                ),
             );
+          } catch (e) {
+            setState(() {
+              _errorFeedback = e.toString().split(']')[1];
+            });
           }
         }
       },
