@@ -10,10 +10,12 @@ class SortClothesScreen extends StatefulWidget {
 }
 
 class _SortClothesScreenState extends State<SortClothesScreen> {
-  File? _image;
+  List<File?> _images = [null, null, null]; // [front, back, tag]
+  int _currentStep = 0;
   final ImagePicker _picker = ImagePicker();
+  final List<String> _stepLabels = ['FRONT', 'BACK', 'BRAND TAG'];
 
-  Future<void> _pickImage(ImageSource source) async {
+  Future<void> _pickImage(ImageSource source, int step) async {
     try {
       final XFile? pickedFile = await _picker.pickImage(
         source: source,
@@ -24,16 +26,16 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       
       if (pickedFile != null) {
         setState(() {
-          _image = File(pickedFile.path);
+          _images[step] = File(pickedFile.path);
+          if (_currentStep < 2) {
+            _currentStep++;
+          }
         });
       }
     } catch (e) {
       if (!mounted) return;
       
       String errorMessage = 'Failed to access image picker';
-      if (source == ImageSource.camera) {
-        errorMessage = 'Camera is not available on simulator. Please use a real device or try gallery instead.';
-      }
       
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -45,7 +47,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     }
   }
 
-  void _showImageSourceDialog() {
+  void _showImageSourceDialog(int step) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -62,7 +64,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                     style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(context);
-                  _pickImage(ImageSource.camera);
+                  _pickImage(ImageSource.camera, step);
                 },
               ),
               ListTile(
@@ -71,7 +73,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                     style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(context);
-                  _pickImage(ImageSource.gallery);
+                  _pickImage(ImageSource.gallery, step);
                 },
               ),
             ],
@@ -83,6 +85,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final allImagesUploaded = _images.every((image) => image != null);
+    
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -100,136 +104,124 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                 ),
               ),
               const SizedBox(height: 40),
-              Center(
-                child: GestureDetector(
-                  onTap: _showImageSourceDialog,
-                  child: Container(
-                    width: 300,
-                    height: 300,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFCE4EC),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: _image != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: Image.file(
-                              _image!,
-                              width: 300,
-                              height: 300,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        : const Center(
-                            child: Icon(
-                              Icons.image_outlined,
-                              size: 250,
-                              color: Colors.black54,
-                            ),
-                          ),
-                  ),
+              if (!allImagesUploaded)
+                _buildUploadStep(),
+              if (allImagesUploaded)
+                Center(
+                  child: _buildTrianglePreview(),
                 ),
-              ),
               const SizedBox(height: 20),
-              const Center(
+              Center(
                 child: Text(
-                  'Scan now',
-                  style: TextStyle(
+                  allImagesUploaded ? 'Scan Now' : 'Step ${_currentStep + 1}/3',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              const Center(
+              Center(
                 child: Text(
-                  'and we will make a decision for you',
-                  style: TextStyle(
+                  allImagesUploaded 
+                    ? 'and we will make a decision for you'
+                    : 'Take photo of clothing ${_stepLabels[_currentStep].toLowerCase()}',
+                  style: const TextStyle(
                     color: Colors.grey,
                     fontSize: 16,
                   ),
                 ),
               ),
-              const SizedBox(height: 30),
-              // Additional Details section
-              // const Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Text(
-              //       'Additional Details',
-              //       style: TextStyle(
-              //         color: Colors.white,
-              //         fontSize: 18,
-              //         fontWeight: FontWeight.w500,
-              //       ),
-              //     ),
-              //     Icon(
-              //       Icons.add,
-              //       color: Colors.white,
-              //       size: 24,
-              //     ),
-              //   ],
-              // ),
-              // const SizedBox(height: 15),
-              // Material input fields
-          //     Container(
-          //       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          //       decoration: BoxDecoration(
-          //         color: Colors.grey[800],
-          //         borderRadius: BorderRadius.circular(8),
-          //       ),
-          //       child: Row(
-          //         children: [
-          //           const Expanded(
-          //             child: Text(
-          //               'Material',
-          //               style: TextStyle(color: Colors.white),
-          //             ),
-          //           ),
-          //           Container(
-          //             padding: const EdgeInsets.all(4),
-          //             decoration: BoxDecoration(
-          //               shape: BoxShape.circle,
-          //               color: Colors.grey[600],
-          //             ),
-          //             child: const Icon(
-          //               Icons.close,
-          //               color: Colors.white,
-          //               size: 16,
-          //             ),
-          //           ),
-          //           const SizedBox(width: 20),
-          //           const Text(
-          //             '%',
-          //             style: TextStyle(color: Colors.white),
-          //           ),
-          //           const SizedBox(width: 10),
-          //           Container(
-          //             padding: const EdgeInsets.all(4),
-          //             decoration: BoxDecoration(
-          //               shape: BoxShape.circle,
-          //               color: Colors.grey[600],
-          //             ),
-          //             child: const Icon(
-          //               Icons.close,
-          //               color: Colors.white,
-          //               size: 16,
-          //             ),
-          //           ),
-          //         ],
-          //       ),
-          //     ),
-          //     const SizedBox(height: 8),
-          //     const Text(
-          //       'check your product label',
-          //       style: TextStyle(
-          //         color: Colors.grey,
-          //         fontSize: 12,
-          //       ),
-          //     ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildUploadStep() {
+    return GestureDetector(
+      onTap: () => _showImageSourceDialog(_currentStep),
+      child: Center(
+        child: Container(
+          width: 200,
+          height: 200,
+          decoration: BoxDecoration(
+          color: const Color.fromRGBO(247, 222, 235, 1),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: _images[_currentStep] == null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.add_a_photo, size: 40, color: Colors.black),
+                  const SizedBox(height: 16),
+                  Text(
+                    _stepLabels[_currentStep],
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              )
+            : ClipOval(
+                child: Image.file(
+                  _images[_currentStep]!,
+                  fit: BoxFit.cover,
+                ),
+              ),
+      ),
+      ),
+    );
+
+  }
+
+  Widget _buildTrianglePreview() {
+    return SizedBox(
+      width: 400,
+      height: 300,
+      child: Stack(
+        children: [
+          // Top position - centered
+          Positioned(
+            top: 0,  // Adjusted from 0 to 50 for better vertical centering
+            left: 100,
+            child: _buildPreviewCircle(_images[0]!, 0),
+          ),
+          // Bottom left
+          Positioned(
+            bottom: 0,  // Adjusted from top:150 to bottom:50
+            left: 10,
+            child: _buildPreviewCircle(_images[1]!, 1),
+          ),
+          // Bottom right
+          Positioned(
+            bottom: 0,  // Adjusted from top:150 to bottom:50
+            right: 10,
+            child: _buildPreviewCircle(_images[2]!, 2),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreviewCircle(File image, int index) {
+    return GestureDetector(
+      onTap: () => _showImageSourceDialog(index),
+      child: Container(
+        width: 150,
+        height: 150,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: ClipOval(
+              child: Image.file(
+                image,
+                fit: BoxFit.cover,
+              ),
+            ),
       ),
     );
   }
