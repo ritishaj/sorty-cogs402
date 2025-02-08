@@ -23,7 +23,7 @@ class AuthService {
       return null;
 
     } catch (e) {
-      return null;
+      throw Exception(e);
     }
   }
 
