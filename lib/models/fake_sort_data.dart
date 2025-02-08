@@ -18,14 +18,14 @@ final sortData = SortData(
   ),
   manualInputData: ManualInputData(
     damage: true,
-    damageType: ["stain", "faded color", "tears", "seam breakage", "pilling"],
+    damageType: ["stain", "faded color", "tear", "seam breakage", "pilling"],
     damageLevel: 3,
     tearsMoreThan2: true,
     tearsSizeMoreThan3: false,
     seamBreakageSizeMoreThan5: true,
     pillinglevel: 2,
   ),
-  price: '', // Left empty as requested
+  price: 0, // Left empty as requested
   decision: '', // Left empty as requested
-  conditionScore: '', // Left empty as requested
+  conditionScore: 0, // Left empty as requested
 );

@@ -406,9 +406,9 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       tag: _images[2] != null ? XFile(_images[2]!.path) : null,
       surveyData: surveyData,
       manualInputData: ManualInputData(damage: false), // Update with actual data
-      price: '', // Add price logic
+      price: 0, // Add price logic
       decision: '', // Add decision logic
-      conditionScore: '', // Add condition score logic
+      conditionScore: 0, // Add condition score logic
     );
 
     // Handle the sortData submission here
