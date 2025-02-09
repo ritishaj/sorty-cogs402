@@ -23,6 +23,10 @@ class ResultScreen extends StatelessWidget {
   /// output:
   /// - void
   Future<SortData> setScoreAndActionAndPrice(SortData sortData) async {
+    int finalPrice = 6;
+    String finalDecision = '';
+    int finalConditionScore = 6;
+
     //  Is there damage?
     if(sortData.manualInputData.damage){ // If yes, then ask more question
       Set<String> typeADamage = <String>{};
@@ -51,7 +55,7 @@ class ResultScreen extends StatelessWidget {
 
       // If the damage count is 2 for type A and type B, then donate
       if(sortData.manualInputData.damageType!.length == 2){
-        if(typeADamage.isNotEmpty){
+        if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
           sortData.conditionScore = 0;
           sortData.decision = 'donate';
           sortData.price = await getEstimatedPrice(sortData.front!);
@@ -61,7 +65,7 @@ class ResultScreen extends StatelessWidget {
 
       // If damage count is equal to or greater than 3 for type A and type B, then recycle
       if(sortData.manualInputData.damageType!.length >= 3){
-        if(typeADamage.isNotEmpty){
+        if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
           sortData.conditionScore = 0;
           sortData.decision = 'recycle';
           sortData.price = await getEstimatedPrice(sortData.front!);
@@ -70,112 +74,214 @@ class ResultScreen extends StatelessWidget {
       }
 
       // What is the level of Stains, Damaged text, Shrinkage, or Faded Colour?
-      if(typeADamage.isNotEmpty){
-        // If damage is shrinkage at any level, then donate
-        if(sortData.manualInputData.damageType!.contains('shrinkage')){
-          sortData.conditionScore = sortData.manualInputData.damageLevel!;
-          sortData.decision = 'donate';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
+      
+      // If damage is shrinkage at any level, then donate
+      if(sortData.manualInputData.damageType!.contains('shrinkage')){
+        if(sortData.manualInputData.shrinkageLevel! < finalConditionScore){
+          finalConditionScore = sortData.manualInputData.shrinkageLevel!;
+          finalDecision = 'donate';
+          finalPrice = await getEstimatedPrice(sortData.front!);
         }
+      }
 
+      // if damage is stain
+      if(sortData.manualInputData.damageType!.contains('stain')){
         // If condition equals 4, then run it through google api and find out how much did the original item cost
-        if(sortData.manualInputData.damageLevel == 4){
+        if(sortData.manualInputData.stainLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
-          
+
           if(price > 20){
             // If original item cost was higher than $20 then resell
-            sortData.conditionScore = 4;
-            sortData.decision = 'resell';
-            sortData.price = price;
-            return sortData;
+            if(4 < finalConditionScore){
+              finalConditionScore = 4;
+              finalDecision = 'resell';
+              finalPrice = price;
+            }
           }else{
             // If original item cost was less then $20 then donate
-            sortData.conditionScore = 4;
-            sortData.decision = 'donate';
-            sortData.price = price;
-            return sortData;
+            if(4 < finalConditionScore){
+              finalConditionScore = 4;
+              finalDecision = 'donate';
+              finalPrice = price;
+            }
           }
         }
 
         // If condition equals 3, then donate
-        if(sortData.manualInputData.damageLevel == 3){
-          sortData.conditionScore = 3;
-          sortData.decision = 'donate';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
+        if(sortData.manualInputData.stainLevel == 3){
+          if(3 < finalConditionScore){
+            finalConditionScore = 3;
+            finalDecision = 'donate';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
         }
 
         // If conditions equals 2 or less, then recycle
-        if(sortData.manualInputData.damageLevel! <= 2){
-          sortData.conditionScore = sortData.manualInputData.damageLevel!;
-          sortData.decision = 'recycle';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
+        if(sortData.manualInputData.stainLevel! <= 2){
+          if(sortData.manualInputData.stainLevel! < finalConditionScore){
+            finalConditionScore = sortData.manualInputData.stainLevel!;
+            finalDecision = 'recycle';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
         }
       }
 
+      // if damage is damaged text
+      if(sortData.manualInputData.damageType!.contains('damaged text')){
+        // If condition equals 4, then run it through google api and find out how much did the original item cost
+        if(sortData.manualInputData.damagedTextLevel == 4){
+          int price  = await getEstimatedPrice(sortData.front!);
+
+          if(price > 20){
+            // If original item cost was higher than $20 then resell
+            if(4 < finalConditionScore){
+              finalConditionScore = 4;
+              finalDecision = 'resell';
+              finalPrice = price;
+            }
+          }else{
+            // If original item cost was less then $20 then donate
+            if(4 < finalConditionScore){
+              finalConditionScore = 4;
+              finalDecision = 'donate';
+              finalPrice = price;
+            }
+          }
+        }
+
+        // If condition equals 3, then donate
+        if(sortData.manualInputData.damagedTextLevel == 3){
+          if(3 < finalConditionScore){
+            finalConditionScore = 3;
+            finalDecision = 'donate';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
+        }
+
+        // If conditions equals 2 or less, then recycle
+        if(sortData.manualInputData.damagedTextLevel! <= 2){
+          if(sortData.manualInputData.damagedTextLevel! < finalConditionScore){
+            finalConditionScore = sortData.manualInputData.damagedTextLevel!;
+            finalDecision = 'recycle';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
+        }
+      }
+
+      // if damage is faded color
+      if(sortData.manualInputData.damageType!.contains('faded color')){
+        // If condition equals 4, then run it through google api and find out how much did the original item cost
+        if(sortData.manualInputData.fadedColorLevel == 4){
+          int price  = await getEstimatedPrice(sortData.front!);
+
+          if(price > 20){
+            // If original item cost was higher than $20 then resell
+            if(4 < finalConditionScore){
+              finalConditionScore = 4;
+              finalDecision = 'resell';
+              finalPrice = price;
+            }
+          }else{
+            // If original item cost was less then $20 then donate
+            if(4 < finalConditionScore){
+              finalConditionScore = 4;
+              finalDecision = 'donate';
+              finalPrice = price;
+            }
+          }
+        }
+
+        // If condition equals 3, then donate
+        if(sortData.manualInputData.fadedColorLevel == 3){
+          if(3 < finalConditionScore){
+            finalConditionScore = 3;
+            finalDecision = 'donate';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
+        }
+
+        // If conditions equals 2 or less, then recycle
+        if(sortData.manualInputData.fadedColorLevel! <= 2){
+          if(sortData.manualInputData.fadedColorLevel! < finalConditionScore){
+            finalConditionScore = sortData.manualInputData.fadedColorLevel!;
+            finalDecision = 'recycle';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
+        }
+      }
+      
       // If the damage is: Tear, what is the number tears?
       if(sortData.manualInputData.damageType!.contains('tear')){
         // If tears equal to or less than 2, then ask the size of the tears
         if(!sortData.manualInputData.tearsMoreThan2!){
           // If the size is equal to or less than 3 cm long or in diameter, then condition equals 3 and suggest repair
           if(!sortData.manualInputData.tearsSizeMoreThan3!){
-            sortData.conditionScore = 3;
-            sortData.decision = 'repair';
-            sortData.price = await getEstimatedPrice(sortData.front!);
-            return sortData;
+            if(3 < finalConditionScore){
+              finalConditionScore = 3;
+              finalDecision = 'repair';
+              finalPrice = await getEstimatedPrice(sortData.front!);
+            }
           }else{
             // If size is greater than 3 cm long or in diameter, then condition equal 2 and suggest recycle
-            sortData.conditionScore = 2;
-            sortData.decision = 'recycle';
-            sortData.price = await getEstimatedPrice(sortData.front!);
-            return sortData;
+            if(2 < finalConditionScore){
+              finalConditionScore = 2;
+              finalDecision = 'recycle';
+              finalPrice = await getEstimatedPrice(sortData.front!);
+            }
           }
         }else{
           // If more than 2 tears, then condition equals 1 and suggests recycle
-          sortData.conditionScore = 1;
-          sortData.decision = 'recycle';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
+          if(1 < finalConditionScore){
+            finalConditionScore = 1;
+            finalDecision = 'recycle';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
         }
       }
 
       // If missing button, then condition equals 3, and suggest repair
       if(sortData.manualInputData.damageType!.contains('missing button')){
-        sortData.conditionScore = 3;
-        sortData.decision = 'repair';
-        sortData.price = await getEstimatedPrice(sortData.front!);
-        return sortData;
+        if(3 < finalConditionScore){
+          finalConditionScore = 3;
+          finalDecision = 'repair';
+          finalPrice = await getEstimatedPrice(sortData.front!);
+        }
       }
 
       // If damage is Seam Breakage, what is the size of the seam breakage?
       if(sortData.manualInputData.damageType!.contains('seam breakage')){
         // If the size is equal to or less than 5 cm long then condition score is 3 and repair
         if(!sortData.manualInputData.seamBreakageSizeMoreThan5!){
-          sortData.conditionScore = 3;
-          sortData.decision = 'repair';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
+          if(3 < finalConditionScore){
+            finalConditionScore = 3;
+            finalDecision = 'repair';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
         }else{
           // If size is greater than 5 cm long then score is 2 and recycle
-          sortData.conditionScore = 2;
-          sortData.decision = 'recycle';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
+          if(2 < finalConditionScore){
+            finalConditionScore = 2;
+            finalDecision = 'recycle';
+            finalPrice = await getEstimatedPrice(sortData.front!);
+          }
         }
       }
 
       // If damage is: Pilling, what is the level of pilling?
       if(sortData.manualInputData.damageType!.contains('pilling')){
-        sortData.conditionScore = sortData.manualInputData.pillinglevel!;
-        sortData.decision = sortData.manualInputData.pillinglevel==1 ? 'recycle' : 'repair';
-        sortData.price = await getEstimatedPrice(sortData.front!);
-        return sortData;
+        if(sortData.manualInputData.pillinglevel! < finalConditionScore){
+          finalConditionScore = sortData.manualInputData.pillinglevel!;
+          finalDecision = sortData.manualInputData.pillinglevel==1 ? 'recycle' : 'repair';
+          finalPrice = await getEstimatedPrice(sortData.front!);
+        }
       }
 
-      // should not reach here
-      throw Exception('should not reach here...');
+      // return the result
+      sortData.price = finalPrice;
+      sortData.decision = finalDecision;
+      sortData.conditionScore = finalConditionScore;
+
+      return sortData;
     }else{
       // If no, then condition score = 5 (excellent like new), run it through google api and find out how much did the original item cost
       int price  = await getEstimatedPrice(sortData.front!);
