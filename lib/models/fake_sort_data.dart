@@ -18,7 +18,7 @@ final sortData = SortData(
   ),
   manualInputData: ManualInputData(
     damage: true,
-    damageType: ["tear", "seam breakage", "pilling"],
+    damageType: ["stain", "pilling"],
     stainLevel: 3,
     damagedTextLevel: 3,
     shrinkageLevel: 3,
@@ -26,7 +26,7 @@ final sortData = SortData(
     tearsMoreThan2: false,
     tearsSizeMoreThan3: true,
     seamBreakageSizeMoreThan5: true,
-    pillinglevel: 1,
+    pillinglevel: 2,
   ),
   price: 0, // Left empty as requested
   decision: '', // Left empty as requested

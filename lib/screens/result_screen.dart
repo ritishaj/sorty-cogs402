@@ -53,26 +53,6 @@ class ResultScreen extends StatelessWidget {
         }
       }
 
-      // If the damage count is 2 for type A and type B, then donate
-      if(sortData.manualInputData.damageType!.length == 2){
-        if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
-          sortData.conditionScore = 0;
-          sortData.decision = 'donate';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
-        }
-      }
-
-      // If damage count is equal to or greater than 3 for type A and type B, then recycle
-      if(sortData.manualInputData.damageType!.length >= 3){
-        if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
-          sortData.conditionScore = 0;
-          sortData.decision = 'recycle';
-          sortData.price = await getEstimatedPrice(sortData.front!);
-          return sortData;
-        }
-      }
-
       // What is the level of Stains, Damaged text, Shrinkage, or Faded Colour?
       
       // If damage is shrinkage at any level, then donate
@@ -273,6 +253,26 @@ class ResultScreen extends StatelessWidget {
           finalConditionScore = sortData.manualInputData.pillinglevel!;
           finalDecision = sortData.manualInputData.pillinglevel==1 ? 'recycle' : 'repair';
           finalPrice = await getEstimatedPrice(sortData.front!);
+        }
+      }
+
+      // If the damage count is 2 for type A and type B, then donate
+      if(sortData.manualInputData.damageType!.length == 2){
+        if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
+          sortData.conditionScore = finalConditionScore;
+          sortData.decision = 'donate';
+          sortData.price = finalPrice;
+          return sortData;
+        }
+      }
+
+      // If damage count is equal to or greater than 3 for type A and type B, then recycle
+      if(sortData.manualInputData.damageType!.length >= 3){
+        if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
+          sortData.conditionScore = finalConditionScore;
+          sortData.decision = 'recycle';
+          sortData.price = finalPrice;
+          return sortData;
         }
       }
 
