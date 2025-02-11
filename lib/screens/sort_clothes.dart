@@ -617,7 +617,6 @@ void _updateDamageLevel(int? value, String type) {
       onChanged: (v) => setState(() => _seamBreakageSizeOver5cm = v),
     );
   }
-
   Widget _buildPillingQuestion() {
     return _buildQuestion(
       title: '7. Pilling level?',
