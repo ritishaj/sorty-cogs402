@@ -28,7 +28,7 @@ final sortData = SortData(
     seamBreakageSizeMoreThan5: true,
     pillinglevel: 2,
   ),
-  price: '', // Left empty as requested
+  price: 0, // Left empty as requested
   decision: '', // Left empty as requested
-  conditionScore: '', // Left empty as requested
+  conditionScore: 0, // Left empty as requested
 );

@@ -11,7 +11,7 @@ class SortData {
   final XFile? tag;
   final SurveyData surveyData;
   final ManualInputData manualInputData;
-  final String price;
-  final String decision;
-  final String conditionScore;
+  int price;
+  String decision;
+  int conditionScore;
 }

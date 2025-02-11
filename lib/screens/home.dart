@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/models/fake_sort_data.dart';
 import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/ml_connect.dart';
 import 'package:sorty/screens/main_navigation.dart';
+import 'package:sorty/screens/result_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -74,7 +76,7 @@ class HomeScreen extends StatelessWidget {
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => const MLConnectScreen(),
+                          builder: (context) => ResultScreen(sortData: sortData,),
                         ),
                       );
                     },
