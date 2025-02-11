@@ -11,6 +11,9 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+.macos/
+.windows/
+.linux/
 
 # IntelliJ related
 *.iml
