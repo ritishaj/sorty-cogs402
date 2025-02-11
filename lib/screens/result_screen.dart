@@ -57,8 +57,8 @@ class ResultScreen extends StatelessWidget {
       
       // If damage is shrinkage at any level, then donate
       if(sortData.manualInputData.damageType!.contains('shrinkage')){
-        if(sortData.manualInputData.shrinkageLevel! < finalConditionScore){
-          finalConditionScore = sortData.manualInputData.shrinkageLevel!;
+        if(sortData.manualInputData.shrinkageDamageLevel! < finalConditionScore){
+          finalConditionScore = sortData.manualInputData.shrinkageDamageLevel!;
           finalDecision = 'donate';
           finalPrice = await getEstimatedPrice(sortData.front!);
         }
@@ -67,7 +67,7 @@ class ResultScreen extends StatelessWidget {
       // if damage is stain
       if(sortData.manualInputData.damageType!.contains('stain')){
         // If condition equals 4, then run it through google api and find out how much did the original item cost
-        if(sortData.manualInputData.stainLevel == 4){
+        if(sortData.manualInputData.stainDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
 
           if(price > 20){
@@ -88,7 +88,7 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If condition equals 3, then donate
-        if(sortData.manualInputData.stainLevel == 3){
+        if(sortData.manualInputData.stainDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
             finalDecision = 'donate';
@@ -97,9 +97,9 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If conditions equals 2 or less, then recycle
-        if(sortData.manualInputData.stainLevel! <= 2){
-          if(sortData.manualInputData.stainLevel! < finalConditionScore){
-            finalConditionScore = sortData.manualInputData.stainLevel!;
+        if(sortData.manualInputData.stainDamageLevel! <= 2){
+          if(sortData.manualInputData.stainDamageLevel! < finalConditionScore){
+            finalConditionScore = sortData.manualInputData.stainDamageLevel!;
             finalDecision = 'recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
@@ -109,7 +109,7 @@ class ResultScreen extends StatelessWidget {
       // if damage is damaged text
       if(sortData.manualInputData.damageType!.contains('damaged text')){
         // If condition equals 4, then run it through google api and find out how much did the original item cost
-        if(sortData.manualInputData.damagedTextLevel == 4){
+        if(sortData.manualInputData.textDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
 
           if(price > 20){
@@ -130,7 +130,7 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If condition equals 3, then donate
-        if(sortData.manualInputData.damagedTextLevel == 3){
+        if(sortData.manualInputData.textDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
             finalDecision = 'donate';
@@ -139,9 +139,9 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If conditions equals 2 or less, then recycle
-        if(sortData.manualInputData.damagedTextLevel! <= 2){
-          if(sortData.manualInputData.damagedTextLevel! < finalConditionScore){
-            finalConditionScore = sortData.manualInputData.damagedTextLevel!;
+        if(sortData.manualInputData.textDamageLevel! <= 2){
+          if(sortData.manualInputData.textDamageLevel! < finalConditionScore){
+            finalConditionScore = sortData.manualInputData.textDamageLevel!;
             finalDecision = 'recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
@@ -151,7 +151,7 @@ class ResultScreen extends StatelessWidget {
       // if damage is faded color
       if(sortData.manualInputData.damageType!.contains('faded color')){
         // If condition equals 4, then run it through google api and find out how much did the original item cost
-        if(sortData.manualInputData.fadedColorLevel == 4){
+        if(sortData.manualInputData.fadedColourDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
 
           if(price > 20){
@@ -172,7 +172,7 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If condition equals 3, then donate
-        if(sortData.manualInputData.fadedColorLevel == 3){
+        if(sortData.manualInputData.fadedColourDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
             finalDecision = 'donate';
@@ -181,9 +181,9 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If conditions equals 2 or less, then recycle
-        if(sortData.manualInputData.fadedColorLevel! <= 2){
-          if(sortData.manualInputData.fadedColorLevel! < finalConditionScore){
-            finalConditionScore = sortData.manualInputData.fadedColorLevel!;
+        if(sortData.manualInputData.fadedColourDamageLevel! <= 2){
+          if(sortData.manualInputData.fadedColourDamageLevel! < finalConditionScore){
+            finalConditionScore = sortData.manualInputData.fadedColourDamageLevel!;
             finalDecision = 'recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
