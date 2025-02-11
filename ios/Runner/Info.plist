@@ -53,5 +53,10 @@
 	<string>This app needs camera access to take photos of clothes for sorting.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs photos access to select clothes images from your gallery.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 </dict>
 </plist>
