@@ -19,7 +19,10 @@ final sortData = SortData(
   manualInputData: ManualInputData(
     damage: true,
     damageType: ["stain", "faded color", "tears", "seam breakage", "pilling"],
-    damageLevel: 3,
+    stainDamageLevel: 3,
+    textDamageLevel: 3,
+    shrinkageDamageLevel: 3,
+    fadedColourDamageLevel: 3,
     tearsMoreThan2: true,
     tearsSizeMoreThan3: false,
     seamBreakageSizeMoreThan5: true,

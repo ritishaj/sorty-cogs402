@@ -56,7 +56,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFFD7B5), // Peachy background color
+      backgroundColor: const Color.fromRGBO(243, 189, 126, 1),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -145,26 +145,26 @@ class ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const Spacer(),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                padding: const EdgeInsets.all(20),
-                child: GestureDetector(
-                  onTap: AuthService.signOut,
+               ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.red,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    minimumSize: const Size(double.infinity, 48),
+                  ),
+                  onPressed: AuthService.signOut,
                   child: const Text(
                     "Log out",
-                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: Colors.red,
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
