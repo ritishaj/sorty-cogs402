@@ -25,7 +25,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   bool _brandUnknown = false;
   bool? _hasDamage;
   final List<String> _selectedDamageTypes = [];
-  int? _damageLevel;
+  int? _stainDamageLevel;
+  int? _textDamageLevel;
+  int? _shrinkageDamageLevel;
+  int? _fadedColourDamageLevel;
   int? _tearCount;
   bool? _tearSizeOver3cm;
   bool? _seamBreakageSizeOver5cm;
@@ -439,7 +442,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       // Validate damage assessment
       if (_hasDamage == null || 
           (_hasDamage == true && _selectedDamageTypes.isEmpty) ||
-          (_selectedDamageTypes.any((type) => ['Stain', 'Damaged text', 'Shrinkage', 'Faded Colour'].contains(type)) && _damageLevel == null) ||
+          (_selectedDamageTypes.contains('Stain') && _stainDamageLevel == null) ||
+          (_selectedDamageTypes.contains('Damaged text') && _textDamageLevel == null) ||
+          (_selectedDamageTypes.contains('Shrinkage') && _shrinkageDamageLevel == null) ||
+          (_selectedDamageTypes.contains('Faded Colour') && _fadedColourDamageLevel == null) ||
           (_selectedDamageTypes.contains('Tear') && _tearCount == null) ||
           (_selectedDamageTypes.contains('Tear') && _tearCount! > 2 && _tearSizeOver3cm == null) ||
           (_selectedDamageTypes.contains('Seam Breakage') && _seamBreakageSizeOver5cm == null) ||
@@ -454,7 +460,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       _submitAllData();
       print('Survey and damage assessment validated and submitted');
       print('Survey data: $_selectedReason, $_selectedTimeOwning, $_brandName, $_isThrifted, $_selectedStyle, $_selectedTimesWorn');
-      print('Damage assessment data: $_hasDamage, $_selectedDamageTypes, $_damageLevel, $_tearCount, $_tearSizeOver3cm, $_seamBreakageSizeOver5cm, $_pillingLevel');
+      print('Damage assessment data: $_hasDamage, $_selectedDamageTypes, $_stainDamageLevel, $_textDamageLevel, $_shrinkageDamageLevel, $_fadedColourDamageLevel, $_tearCount, $_tearSizeOver3cm, $_seamBreakageSizeOver5cm, $_pillingLevel');
     }
   }
 
@@ -472,8 +478,9 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
         ),
         if (_hasDamage == true) ...[
           _buildDamageTypeQuestion(),
-          if (_selectedDamageTypes.any((type) => ['Stain', 'Damaged text', 'Shrinkage', 'Faded Colour'].contains(type)))
-            _buildDamageLevelQuestion(),
+          for (final type in _selectedDamageTypes)
+            if (['Stain', 'Damaged text', 'Shrinkage', 'Faded Colour'].contains(type))
+              _buildDamageLevelQuestionForType(type),
           if (_selectedDamageTypes.contains('Tear')) _buildTearQuestions(),
           if (_selectedDamageTypes.contains('Seam Breakage')) _buildSeamBreakageQuestion(),
           if (_selectedDamageTypes.contains('Pilling')) _buildPillingQuestion(),
@@ -522,19 +529,56 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     );
   }
 
-  Widget _buildDamageLevelQuestion() {
-    return _buildQuestion(
-      title: '3. Rate the condition of affected areas (1 = poor, 4 = good)',
-      options: [
-        {'text': '1 - Severe damage', 'value': 1},
-        {'text': '2 - Significant damage', 'value': 2},
-        {'text': '3 - Moderate damage', 'value': 3},
-        {'text': '4 - Minor damage', 'value': 4},
-      ],
-      value: _damageLevel,
-      onChanged: (v) => setState(() => _damageLevel = v),
-    );
+  Widget _buildDamageLevelQuestionForType(String damageType) {
+  final titles = {
+    'Stain': 'Rate the condition of stains',
+    'Damaged text': 'Rate the condition of damaged text',
+    'Shrinkage': 'Rate the amount of shrinkage',
+    'Faded Colour': 'Rate the level of color fading',
+  };
+  
+  return _buildQuestion(
+    title: '3. ${titles[damageType]} (1 = poor, 4 = good)',
+    options: [
+      {'text': '1 - Severe', 'value': 1},
+      {'text': '2 - Significant', 'value': 2},
+      {'text': '3 - Moderate', 'value': 3},
+      {'text': '4 - Minor', 'value': 4},
+    ],
+    value: _getDamageLevelValue(damageType),
+    onChanged: (v) => _updateDamageLevel(v, damageType),
+  );
+}
+
+int? _getDamageLevelValue(String type) {
+  switch (type) {
+    case 'Stain': return _stainDamageLevel;
+    case 'Damaged text': return _textDamageLevel;
+    case 'Shrinkage': return _shrinkageDamageLevel;
+    case 'Faded Colour': return _fadedColourDamageLevel;
+    default: return null;
   }
+}
+
+void _updateDamageLevel(int? value, String type) {
+  setState(() {
+    switch (type) {
+      case 'Stain':
+        _stainDamageLevel = value;
+        break;
+      case 'Damaged text':
+        _textDamageLevel = value;
+        break;
+      case 'Shrinkage':
+        _shrinkageDamageLevel = value;
+        break;
+      case 'Faded Colour':
+        _fadedColourDamageLevel = value;
+        break;
+    }
+  });
+}
+
 
   Widget _buildTearQuestions() {
     return Column(
@@ -592,7 +636,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     manualInputData: ManualInputData(
       damage: _hasDamage ?? false,
       damageType: _selectedDamageTypes,
-      damageLevel: _damageLevel,
+      stainDamageLevel: _stainDamageLevel,
+      textDamageLevel: _textDamageLevel,
+      shrinkageDamageLevel: _shrinkageDamageLevel,
+      fadedColourDamageLevel: _fadedColourDamageLevel,
       tearsMoreThan2: _tearCount != null ? _tearCount! > 2 : null,
       tearsSizeMoreThan3: _tearSizeOver3cm,
       seamBreakageSizeMoreThan5: _seamBreakageSizeOver5cm,
