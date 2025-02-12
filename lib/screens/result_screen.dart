@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sorty/models/sort_data.dart';
+import 'dart:io';
 
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
@@ -304,92 +305,185 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // screen size
     double screenWidth = MediaQuery.of(context).size.width;
 
     return FutureBuilder(
       future: setScoreAndActionAndPrice(sortData),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CircularProgressIndicator(); // show a loading indicator
+          return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return Text('Error: ${snapshot.error}'); // handle error
+          return Center(child: Text('Error: ${snapshot.error}'));
         } else if (snapshot.hasData) {
-          
-          // actual widget
-          return SingleChildScrollView(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text('You did it!'),
-                Row(
+          return Scaffold(
+            backgroundColor: const Color(0xFFFFF3E0), // Light peachy background
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Image.asset(
-                      'assets/test_data/sample2_front.jpg',
-                      height: screenWidth * 0.4,
-                      width: screenWidth * 0.4,
+                    IconButton(
+                      icon: const Icon(Icons.expand_more),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                    const SizedBox(height: 20),
+                    const Text(
+                      'You did it!',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2D2D2D),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFCE4EC), // Light pink background
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            'Item type',
-                            style: TextStyle(
-                              fontSize: 16
+                          Container(
+                            width: screenWidth * 0.3,
+                            height: screenWidth * 0.3,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.black, width: 2),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.file(
+                                File(sortData.front!.path),
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
-                          SizedBox(height: screenWidth*0.05,),
-                          Text(sortData.conditionScore.toString(), style: TextStyle(
-                            fontSize: 16
-                          ),),
-                          Text(sortData.decision, style: TextStyle(
-                            fontSize: 16
-                          ),),
-                          Text(sortData.price.toString(), style: TextStyle(
-                            fontSize: 16
-                          ),)
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Item type',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF2D2D2D),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  "Condition: ${sortData.conditionScore}",
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Color(0xFF757575),
+                                  ),
+                                ),
+                                Text(
+                                  "Decision: ${sortData.decision}",
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Color(0xFF757575),
+                                  ),
+                                ),
+                                Text(
+                                  "Price: ${sortData.price}",
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Color(0xFF757575),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
-                      )
-                    )
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _buildActionButton(
+                      'ACCEPT',
+                      const Color(0xFFB39DDB),
+                      () {},
+                    ),
+                    const SizedBox(height: 16),
+                    _buildActionButton(
+                      'See where you can take your clothes',
+                      const Color(0xFFFCE4EC),
+                      () {},
+                      icon: Icons.map_outlined,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildActionButton(
+                      'share on your socials',
+                      const Color(0xFFFCE4EC),
+                      () {},
+                      showSocialIcons: true,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildActionButton(
+                      'REJECT',
+                      const Color(0xFFDEB887),
+                      () {},
+                    ),
                   ],
                 ),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: (){},
-                    child: Text('ACCEPT')
-                  )
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: (){},
-                    child: Text('See where you can take your clothes')
-                  )
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: (){},
-                    child: Text('share on your socials')
-                  )
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: (){},
-                    child: Text('REJECT')
-                  )
-                )
-              ],
+              ),
             ),
           );
         } else {
-          return const Text("No data available");
+          return const Center(child: Text("No data available"));
         }
       },
+    );
+  }
+
+  Widget _buildActionButton(
+    String text,
+    Color backgroundColor,
+    VoidCallback onPressed, {
+    IconData? icon,
+    bool showSocialIcons = false,
+  }) {
+    return Container(
+      width: double.infinity,
+      height: 56,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: const Color(0xFF2D2D2D)),
+              const SizedBox(width: 8),
+            ],
+            if (showSocialIcons) ...[
+              const Icon(Icons.facebook, color: Color(0xFF2D2D2D)),
+              const SizedBox(width: 8),
+              const Icon(Icons.camera_alt, color: Color(0xFF2D2D2D)),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              text,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF2D2D2D),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
