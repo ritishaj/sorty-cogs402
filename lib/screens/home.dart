@@ -64,26 +64,26 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               // Temporary ML Connect button
-              Center(
-                child: SizedBox(
-                  width: 120,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => ResultScreen(sortData: sortData,),
-                        ),
-                      );
-                    },
-                    child: const Text('ML'),
-                  ),
-                ),
-              ),
+              // Center(
+              //   child: SizedBox(
+              //     width: 120,
+              //     height: 50,
+              //     child: ElevatedButton(
+              //       style: ElevatedButton.styleFrom(
+              //         backgroundColor: Colors.blue,
+              //         foregroundColor: Colors.white,
+              //       ),
+              //       onPressed: () {
+              //         Navigator.of(context).push(
+              //           MaterialPageRoute(
+              //             builder: (context) => ResultScreen(sortData: sortData,),
+              //           ),
+              //         );
+              //       },
+              //       child: const Text('ML'),
+              //     ),
+              //   ),
+              // ),
               const Spacer(),
               Center(
                 child: Image.asset(
