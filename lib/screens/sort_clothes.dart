@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sorty/models/manual_input_data.dart';
+import 'package:sorty/models/sort_data.dart';
+import 'package:sorty/models/survey_data.dart';
 import 'dart:io';
+
+import 'package:sorty/screens/result_screen.dart';
 
 class SortClothesScreen extends StatefulWidget {
   const SortClothesScreen({super.key});
@@ -461,6 +465,43 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       print('Survey and damage assessment validated and submitted');
       print('Survey data: $_selectedReason, $_selectedTimeOwning, $_brandName, $_isThrifted, $_selectedStyle, $_selectedTimesWorn');
       print('Damage assessment data: $_hasDamage, $_selectedDamageTypes, $_stainDamageLevel, $_textDamageLevel, $_shrinkageDamageLevel, $_fadedColourDamageLevel, $_tearCount, $_tearSizeOver3cm, $_seamBreakageSizeOver5cm, $_pillingLevel');
+    
+      SortData sortData = SortData(
+        sid: 'fake_123',
+        front: _images[0] != null ? XFile(_images[0]!.path) : null,
+        back: _images[1] != null ? XFile(_images[1]!.path) : null,
+        tag: _images[2] != null ? XFile(_images[2]!.path) : null,
+        surveyData: SurveyData(
+          reason: _selectedReason!,
+          timeOwning: _selectedTimeOwning!,
+          brand: _brandName!,
+          thrifted: _isThrifted!,
+          style: _selectedStyle!,
+          timesWorn: _selectedTimesWorn!,
+        ),
+        manualInputData: ManualInputData(
+          damage: _hasDamage!,
+          damageType: _selectedDamageTypes,
+          stainDamageLevel: _stainDamageLevel,
+          textDamageLevel: _textDamageLevel,
+          shrinkageDamageLevel: _shrinkageDamageLevel,
+          fadedColourDamageLevel: _fadedColourDamageLevel,
+          tearsMoreThan2: _tearCount != null ? _tearCount! > 2 : null,
+          tearsSizeMoreThan3: _tearSizeOver3cm,
+          seamBreakageSizeMoreThan5: _seamBreakageSizeOver5cm,
+          pillinglevel: _pillingLevel,
+        ),
+        price: 0,
+        decision: '',
+        conditionScore: 0,
+      );
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultScreen(sortData: sortData),
+        ),
+      );
+    
     }
   }
 
