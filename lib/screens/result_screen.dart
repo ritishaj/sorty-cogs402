@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'dart:io';
+import 'package:sorty/screens/main_navigation.dart';
 
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
@@ -35,17 +36,17 @@ class ResultScreen extends StatelessWidget {
 
       for(String damage in sortData.manualInputData.damageType!){
         switch(damage){
-          // If the damage is: Stain, Damaged text, Shrinkage, or Faded Colour, then type A: not repairable.
-          case 'stain':
+          // If the damage is: Stain, Damaged Text, Shrinkage, or Faded Colour, then type A: not repairable.
+          case 'Stain':
             typeADamage.add(damage);
             break;
-          case 'damaged text':
+          case 'Damaged Text':
             typeADamage.add(damage);
             break;
-          case 'shrinkage':
+          case 'Shrinkage':
             typeADamage.add(damage);
             break;
-          case 'faded color':
+          case 'Faded Colour':
             typeADamage.add(damage);
             break;
           // If damage is: Tear, Missing Button, Seam Breakage, or Pilling then type B: repairable.
@@ -54,19 +55,19 @@ class ResultScreen extends StatelessWidget {
         }
       }
 
-      // What is the level of Stains, Damaged text, Shrinkage, or Faded Colour?
+      // What is the level of Stains, Damaged Text, Shrinkage, or Faded Colour?
       
       // If damage is shrinkage at any level, then donate
-      if(sortData.manualInputData.damageType!.contains('shrinkage')){
+      if(sortData.manualInputData.damageType!.contains('Shrinkage')){
         if(sortData.manualInputData.shrinkageDamageLevel! < finalConditionScore){
           finalConditionScore = sortData.manualInputData.shrinkageDamageLevel!;
-          finalDecision = 'donate';
+          finalDecision = 'Donate';
           finalPrice = await getEstimatedPrice(sortData.front!);
         }
       }
 
       // if damage is stain
-      if(sortData.manualInputData.damageType!.contains('stain')){
+      if(sortData.manualInputData.damageType!.contains('Stain')){
         // If condition equals 4, then run it through google api and find out how much did the original item cost
         if(sortData.manualInputData.stainDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
@@ -75,14 +76,14 @@ class ResultScreen extends StatelessWidget {
             // If original item cost was higher than $20 then resell
             if(4 < finalConditionScore){
               finalConditionScore = 4;
-              finalDecision = 'resell';
+              finalDecision = 'Resell';
               finalPrice = price;
             }
           }else{
             // If original item cost was less then $20 then donate
             if(4 < finalConditionScore){
               finalConditionScore = 4;
-              finalDecision = 'donate';
+              finalDecision = 'Donate';
               finalPrice = price;
             }
           }
@@ -92,7 +93,7 @@ class ResultScreen extends StatelessWidget {
         if(sortData.manualInputData.stainDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
-            finalDecision = 'donate';
+            finalDecision = 'Donate';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
@@ -101,14 +102,14 @@ class ResultScreen extends StatelessWidget {
         if(sortData.manualInputData.stainDamageLevel! <= 2){
           if(sortData.manualInputData.stainDamageLevel! < finalConditionScore){
             finalConditionScore = sortData.manualInputData.stainDamageLevel!;
-            finalDecision = 'recycle';
+            finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
       }
 
-      // if damage is damaged text
-      if(sortData.manualInputData.damageType!.contains('damaged text')){
+      // if damage is Damaged Text
+      if(sortData.manualInputData.damageType!.contains('Damaged Text')){
         // If condition equals 4, then run it through google api and find out how much did the original item cost
         if(sortData.manualInputData.textDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
@@ -117,14 +118,14 @@ class ResultScreen extends StatelessWidget {
             // If original item cost was higher than $20 then resell
             if(4 < finalConditionScore){
               finalConditionScore = 4;
-              finalDecision = 'resell';
+              finalDecision = 'Resell';
               finalPrice = price;
             }
           }else{
             // If original item cost was less then $20 then donate
             if(4 < finalConditionScore){
               finalConditionScore = 4;
-              finalDecision = 'donate';
+              finalDecision = 'Donate';
               finalPrice = price;
             }
           }
@@ -134,7 +135,7 @@ class ResultScreen extends StatelessWidget {
         if(sortData.manualInputData.textDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
-            finalDecision = 'donate';
+            finalDecision = 'Donate';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
@@ -143,14 +144,14 @@ class ResultScreen extends StatelessWidget {
         if(sortData.manualInputData.textDamageLevel! <= 2){
           if(sortData.manualInputData.textDamageLevel! < finalConditionScore){
             finalConditionScore = sortData.manualInputData.textDamageLevel!;
-            finalDecision = 'recycle';
+            finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
       }
 
       // if damage is faded color
-      if(sortData.manualInputData.damageType!.contains('faded color')){
+      if(sortData.manualInputData.damageType!.contains('Faded Colour')){
         // If condition equals 4, then run it through google api and find out how much did the original item cost
         if(sortData.manualInputData.fadedColourDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
@@ -159,14 +160,14 @@ class ResultScreen extends StatelessWidget {
             // If original item cost was higher than $20 then resell
             if(4 < finalConditionScore){
               finalConditionScore = 4;
-              finalDecision = 'resell';
+              finalDecision = 'Resell';
               finalPrice = price;
             }
           }else{
             // If original item cost was less then $20 then donate
             if(4 < finalConditionScore){
               finalConditionScore = 4;
-              finalDecision = 'donate';
+              finalDecision = 'Donate';
               finalPrice = price;
             }
           }
@@ -176,7 +177,7 @@ class ResultScreen extends StatelessWidget {
         if(sortData.manualInputData.fadedColourDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
-            finalDecision = 'donate';
+            finalDecision = 'Donate';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
@@ -185,28 +186,28 @@ class ResultScreen extends StatelessWidget {
         if(sortData.manualInputData.fadedColourDamageLevel! <= 2){
           if(sortData.manualInputData.fadedColourDamageLevel! < finalConditionScore){
             finalConditionScore = sortData.manualInputData.fadedColourDamageLevel!;
-            finalDecision = 'recycle';
+            finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
       }
       
       // If the damage is: Tear, what is the number tears?
-      if(sortData.manualInputData.damageType!.contains('tear')){
+      if(sortData.manualInputData.damageType!.contains('Tear')){
         // If tears equal to or less than 2, then ask the size of the tears
         if(!sortData.manualInputData.tearsMoreThan2!){
           // If the size is equal to or less than 3 cm long or in diameter, then condition equals 3 and suggest repair
           if(!sortData.manualInputData.tearsSizeMoreThan3!){
             if(3 < finalConditionScore){
               finalConditionScore = 3;
-              finalDecision = 'repair';
+              finalDecision = 'Repair';
               finalPrice = await getEstimatedPrice(sortData.front!);
             }
           }else{
             // If size is greater than 3 cm long or in diameter, then condition equal 2 and suggest recycle
             if(2 < finalConditionScore){
               finalConditionScore = 2;
-              finalDecision = 'recycle';
+              finalDecision = 'Recycle';
               finalPrice = await getEstimatedPrice(sortData.front!);
             }
           }
@@ -214,45 +215,45 @@ class ResultScreen extends StatelessWidget {
           // If more than 2 tears, then condition equals 1 and suggests recycle
           if(1 < finalConditionScore){
             finalConditionScore = 1;
-            finalDecision = 'recycle';
+            finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
       }
 
-      // If missing button, then condition equals 3, and suggest repair
-      if(sortData.manualInputData.damageType!.contains('missing button')){
+      // If Missing Button, then condition equals 3, and suggest repair
+      if(sortData.manualInputData.damageType!.contains('Missing Button')){
         if(3 < finalConditionScore){
           finalConditionScore = 3;
-          finalDecision = 'repair';
+          finalDecision = 'Repair';
           finalPrice = await getEstimatedPrice(sortData.front!);
         }
       }
 
       // If damage is Seam Breakage, what is the size of the seam breakage?
-      if(sortData.manualInputData.damageType!.contains('seam breakage')){
+      if(sortData.manualInputData.damageType!.contains('Seam Breakage')){
         // If the size is equal to or less than 5 cm long then condition score is 3 and repair
         if(!sortData.manualInputData.seamBreakageSizeMoreThan5!){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
-            finalDecision = 'repair';
+            finalDecision = 'Repair';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }else{
           // If size is greater than 5 cm long then score is 2 and recycle
           if(2 < finalConditionScore){
             finalConditionScore = 2;
-            finalDecision = 'recycle';
+            finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
         }
       }
 
       // If damage is: Pilling, what is the level of pilling?
-      if(sortData.manualInputData.damageType!.contains('pilling')){
+      if(sortData.manualInputData.damageType!.contains('Pilling')){
         if(sortData.manualInputData.pillinglevel! < finalConditionScore){
           finalConditionScore = sortData.manualInputData.pillinglevel!;
-          finalDecision = sortData.manualInputData.pillinglevel==1 ? 'recycle' : 'repair';
+          finalDecision = sortData.manualInputData.pillinglevel==1 ? 'Recycle' : 'Repair';
           finalPrice = await getEstimatedPrice(sortData.front!);
         }
       }
@@ -261,7 +262,7 @@ class ResultScreen extends StatelessWidget {
       if(sortData.manualInputData.damageType!.length == 2){
         if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
           sortData.conditionScore = finalConditionScore;
-          sortData.decision = 'donate';
+          sortData.decision = 'Donate';
           sortData.price = finalPrice;
           return sortData;
         }
@@ -271,7 +272,7 @@ class ResultScreen extends StatelessWidget {
       if(sortData.manualInputData.damageType!.length >= 3){
         if(typeADamage.isNotEmpty && typeBDamage.isNotEmpty){
           sortData.conditionScore = finalConditionScore;
-          sortData.decision = 'recycle';
+          sortData.decision = 'Recycle';
           sortData.price = finalPrice;
           return sortData;
         }
@@ -290,13 +291,13 @@ class ResultScreen extends StatelessWidget {
       if(price > 20){
         // If original item cost was higher than $20 then resell
         sortData.conditionScore = 5;
-        sortData.decision = 'resell';
+        sortData.decision = 'Resell';
         sortData.price = price;
         return sortData;
       }else{
         // If original item cost was smaller then $20 then donate
         sortData.conditionScore = 5;
-        sortData.decision = 'donate';
+        sortData.decision = 'Donate';
         sortData.price = price;
         return sortData;
       }
@@ -416,16 +417,11 @@ class ResultScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     _buildActionButton(
-                      'share on your socials',
-                      const Color(0xFFFCE4EC),
-                      () {},
-                      showSocialIcons: true,
-                    ),
-                    const SizedBox(height: 16),
-                    _buildActionButton(
                       'REJECT',
                       const Color(0xFFDEB887),
-                      () {},
+                      () {
+                        _showRejectionDialog(context);
+                      },
                     ),
                   ],
                 ),
@@ -485,5 +481,108 @@ class ResultScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // Method to show the rejection dialog
+  void _showRejectionDialog(BuildContext context) {
+    String? rejectionReason;
+    
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFFFFF3E0),
+          title: const Text(
+            'We\'re Sorry!',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2D2D2D),
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'We apologize that our suggestion didn\'t meet your expectations.',
+                style: TextStyle(
+                  color: Color(0xFF2D2D2D),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Would you mind sharing why you rejected our suggestion? (Optional)',
+                style: TextStyle(
+                  color: Color(0xFF2D2D2D),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: 'Your feedback helps us improve',
+                  hintStyle: TextStyle(color: Colors.grey.shade500),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                ),
+                onChanged: (value) {
+                  rejectionReason = value;
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              child: const Text(
+                'Skip',
+                style: TextStyle(color: Color(0xFF757575)),
+              ),
+              onPressed: () {
+                // Navigate to home screen without feedback
+                Navigator.of(context).pop();
+                _navigateToHome(context);
+              },
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFB39DDB),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Submit Feedback'),
+              onPressed: () {
+                // Here you would process the feedback if needed
+                print('Rejection reason: $rejectionReason');
+                
+                // Navigate to home screen after submitting feedback
+                Navigator.of(context).pop();
+                _navigateToHome(context);
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+  
+  // Method to navigate back to the home screen
+  void _navigateToHome(BuildContext context) {
+    // First, pop back to the main navigation screen
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    
+    // Then, use the MainNavigation key to navigate to the home tab (index 0)
+    try {
+      // This attempts to use the MainNavigation key if it's accessible
+      final mainNavState = MainNavigation.navigationKey.currentState;
+      if (mainNavState != null) {
+        mainNavState.updateIndex(0); // Switch to home tab (index 0)
+      }
+    } catch (e) {
+      print('Could not access MainNavigation: $e');
+      // As a fallback, just pop to the first route
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 }

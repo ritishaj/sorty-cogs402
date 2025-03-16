@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:sorty/models/damage_marker.dart';
 import 'package:sorty/models/manual_input_data.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/models/survey_data.dart';
+import 'package:sorty/widgets/damage_marker_dialog.dart';
 import 'dart:io';
 
 import 'package:sorty/screens/result_screen.dart';
@@ -16,6 +18,7 @@ class SortClothesScreen extends StatefulWidget {
 
 class _SortClothesScreenState extends State<SortClothesScreen> {
   List<File?> _images = [null, null, null]; // [front, back, tag]
+  List<List<DamageMarker>> _damageMarkers = [[], [], []]; // Damage markers for each image
   int _currentStep = 0;
   final ImagePicker _picker = ImagePicker();
   final List<String> _stepLabels = ['FRONT', 'BACK', 'BRAND TAG'];
@@ -27,17 +30,6 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   String? _selectedTimesWorn;
   final _brandController = TextEditingController();
   bool _brandUnknown = false;
-  bool? _hasDamage;
-  final List<String> _selectedDamageTypes = [];
-  int? _stainDamageLevel;
-  int? _textDamageLevel;
-  int? _shrinkageDamageLevel;
-  int? _fadedColourDamageLevel;
-  int? _tearCount;
-  bool? _tearSizeOver3cm;
-  bool? _seamBreakageSizeOver5cm;
-  int? _pillingLevel;
-  bool _showDamageQuestions = false;
   bool _isSurveyExpanded = true;
 
   Future<void> _pickImage(ImageSource source, int step) async {
@@ -115,7 +107,9 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child: Column(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Padding(
@@ -164,15 +158,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                         _buildTrianglePreview(),
                         const SizedBox(height: 20),
                         ExpansionTile(
-                          key: ValueKey(_showDamageQuestions),
-                          title: const Text('Survey', style: TextStyle(color: Colors.white)),
-                          initiallyExpanded: !_showDamageQuestions,
-                          onExpansionChanged: (isExpanded) {
-                            if (!_showDamageQuestions && !isExpanded) {
-                              return;
-                            }
-                          },
-                          trailing: _showDamageQuestions ? null : const SizedBox.shrink(),
+                          title: const Text('Survey (Optional)', style: TextStyle(color: Colors.white)),
+                          initiallyExpanded: false,
                           children: [
                             _buildQuestion(
                               title: '1. Why do you want to get rid of this item?',
@@ -223,6 +210,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                                         onChanged: (v) => setState(() {
                                           _brandUnknown = v!;
                                           if (_brandUnknown) _brandName = 'Unknown';
+                                          FocusScope.of(context).unfocus();
                                         }),
                                       ),
                                       const Text('Unknown', style: TextStyle(color: Colors.white)),
@@ -266,7 +254,6 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                             ),
                           ],
                         ),
-                        if (_showDamageQuestions) _buildDamageAssessment(),
                         Padding(
                           padding: const EdgeInsets.all(20.0),
                           child: ElevatedButton(
@@ -276,7 +263,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                               foregroundColor: Colors.black,
                               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                             ),
-                            child: Text(_showDamageQuestions ? 'Submit Final Assessment' : 'Submit Survey'),
+                            child: const Text('Submit Assessment'),
                           ),
                         ),
                       ],
@@ -286,6 +273,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
             ],
           ),
         ),
+      ),
     );
   }
 
@@ -327,37 +315,52 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   }
 
   Widget _buildTrianglePreview() {
-    return SizedBox(
-      width: 250,
-      height: 200,
-      child: Stack(
-        children: [
-          // Top position - centered
-          Positioned(
-            top: 0,  // Adjusted from 0 to 50 for better vertical centering
-            left: 75,
-            child: _buildPreviewCircle(_images[0]!, 0),
+    return Column(
+      children: [
+        SizedBox(
+          width: 250,
+          height: 200,
+          child: Stack(
+            children: [
+              // Top position - centered
+              Positioned(
+                top: 0,  // Adjusted from 0 to 50 for better vertical centering
+                left: 75,
+                child: _buildPreviewCircle(_images[0]!, 0),
+              ),
+              // Bottom left
+              Positioned(
+                bottom: 0,  // Adjusted from top:150 to bottom:50
+                left: 15,
+                child: _buildPreviewCircle(_images[1]!, 1),
+              ),
+              // Bottom right
+              Positioned(
+                bottom: 0,  // Adjusted from top:150 to bottom:50
+                right: 15,
+                child: _buildPreviewCircle(_images[2]!, 2),
+              ),
+            ],
           ),
-          // Bottom left
-          Positioned(
-            bottom: 0,  // Adjusted from top:150 to bottom:50
-            left: 15,
-            child: _buildPreviewCircle(_images[1]!, 1),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          "Tap any image to mark damage areas",
+          style: TextStyle(
+            color: Colors.grey,
+            fontSize: 14,
           ),
-          // Bottom right
-          Positioned(
-            bottom: 0,  // Adjusted from top:150 to bottom:50
-            right: 15,
-            child: _buildPreviewCircle(_images[2]!, 2),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildPreviewCircle(File image, int index) {
     return GestureDetector(
-      onTap: () => _showImageSourceDialog(index),
+      onTap: () {
+        // Show dialog to add/edit damage markers
+        _showDamageMarkerDialog(image, index);
+      },
       child: Stack(
         children: [
           Container(
@@ -368,9 +371,46 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
               border: Border.all(color: Colors.white, width: 2),
             ),
             child: ClipOval(
-              child: Image.file(
-                image,
-                fit: BoxFit.cover,
+              child: Stack(
+                children: [
+                  SizedBox(
+                    width: 100,
+                    height: 100,
+                    child: Image.file(
+                      image,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  if (_damageMarkers[index].isNotEmpty)
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.pink.withOpacity(0.7),
+                            width: 2,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            '${_damageMarkers[index].length}',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              shadows: [
+                                Shadow(
+                                  offset: Offset(1, 1),
+                                  blurRadius: 3.0,
+                                  color: Colors.black,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -414,152 +454,9 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                   style: const TextStyle(color: Colors.white)),
                 value: option['value'],
                 groupValue: value,
-                onChanged: onChanged,
-                activeColor: Colors.pink[200],
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _validateAndSubmit() {
-    if (!_showDamageQuestions) {
-      // Validate initial survey
-      if (_selectedReason == null ||
-          _selectedTimeOwning == null ||
-          _brandName!.isEmpty ||
-          _isThrifted == null ||
-          _selectedStyle == null ||
-          _selectedTimesWorn == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please answer all questions')),
-        );
-        return;
-      }
-      setState(() {
-        _showDamageQuestions = true;
-        _isSurveyExpanded = false;
-      });
-    } else {
-      // Validate damage assessment
-      if (_hasDamage == null || 
-          (_hasDamage == true && _selectedDamageTypes.isEmpty) ||
-          (_selectedDamageTypes.contains('Stain') && _stainDamageLevel == null) ||
-          (_selectedDamageTypes.contains('Damaged text') && _textDamageLevel == null) ||
-          (_selectedDamageTypes.contains('Shrinkage') && _shrinkageDamageLevel == null) ||
-          (_selectedDamageTypes.contains('Faded Colour') && _fadedColourDamageLevel == null) ||
-          (_selectedDamageTypes.contains('Tear') && _tearCount == null) ||
-          (_selectedDamageTypes.contains('Tear') && _tearCount! > 2 && _tearSizeOver3cm == null) ||
-          (_selectedDamageTypes.contains('Seam Breakage') && _seamBreakageSizeOver5cm == null) ||
-          (_selectedDamageTypes.contains('Pilling') && _pillingLevel == null)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please complete all damage assessment questions')),
-        );
-        return;
-      }
-      
-      // Proceed with data submission
-      _submitAllData();
-      print('Survey and damage assessment validated and submitted');
-      print('Survey data: $_selectedReason, $_selectedTimeOwning, $_brandName, $_isThrifted, $_selectedStyle, $_selectedTimesWorn');
-      print('Damage assessment data: $_hasDamage, $_selectedDamageTypes, $_stainDamageLevel, $_textDamageLevel, $_shrinkageDamageLevel, $_fadedColourDamageLevel, $_tearCount, $_tearSizeOver3cm, $_seamBreakageSizeOver5cm, $_pillingLevel');
-    
-      SortData sortData = SortData(
-        sid: 'fake_123',
-        front: _images[0] != null ? XFile(_images[0]!.path) : null,
-        back: _images[1] != null ? XFile(_images[1]!.path) : null,
-        tag: _images[2] != null ? XFile(_images[2]!.path) : null,
-        surveyData: SurveyData(
-          reason: _selectedReason!,
-          timeOwning: _selectedTimeOwning!,
-          brand: _brandName!,
-          thrifted: _isThrifted!,
-          style: _selectedStyle!,
-          timesWorn: _selectedTimesWorn!,
-        ),
-        manualInputData: ManualInputData(
-          damage: _hasDamage!,
-          damageType: _selectedDamageTypes,
-          stainDamageLevel: _stainDamageLevel,
-          textDamageLevel: _textDamageLevel,
-          shrinkageDamageLevel: _shrinkageDamageLevel,
-          fadedColourDamageLevel: _fadedColourDamageLevel,
-          tearsMoreThan2: _tearCount != null ? _tearCount! > 2 : null,
-          tearsSizeMoreThan3: _tearSizeOver3cm,
-          seamBreakageSizeMoreThan5: _seamBreakageSizeOver5cm,
-          pillinglevel: _pillingLevel,
-        ),
-        price: 0,
-        decision: '',
-        conditionScore: 0,
-      );
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ResultScreen(sortData: sortData),
-        ),
-      );
-    
-    }
-  }
-
-  Widget _buildDamageAssessment() {
-    return Column(
-      children: [
-        _buildQuestion(
-          title: '1. Is there any visible damage?',
-          options: [
-            {'text': 'Yes', 'value': true},
-            {'text': 'No', 'value': false},
-          ],
-          value: _hasDamage,
-          onChanged: (v) => setState(() => _hasDamage = v),
-        ),
-        if (_hasDamage == true) ...[
-          _buildDamageTypeQuestion(),
-          for (final type in _selectedDamageTypes)
-            if (['Stain', 'Damaged text', 'Shrinkage', 'Faded Colour'].contains(type))
-              _buildDamageLevelQuestionForType(type),
-          if (_selectedDamageTypes.contains('Tear')) _buildTearQuestions(),
-          if (_selectedDamageTypes.contains('Seam Breakage')) _buildSeamBreakageQuestion(),
-          if (_selectedDamageTypes.contains('Pilling')) _buildPillingQuestion(),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildDamageTypeQuestion() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('2. What type of damage? (Select all that apply)',
-              style: TextStyle(color: Colors.white, fontSize: 16)),
-          Column(
-            children: [
-              'Stain',
-              'Damaged text',
-              'Shrinkage',
-              'Faded Colour',
-              'Pilling',
-              'Seam Breakage',
-              'Tear',
-              'Missing button'
-            ].map((type) {
-              return CheckboxListTile(
-                title: Text(type, style: const TextStyle(color: Colors.white)),
-                value: _selectedDamageTypes.contains(type),
-                onChanged: (selected) {
-                  setState(() {
-                    if (selected!) {
-                      _selectedDamageTypes.add(type);
-                    } else {
-                      _selectedDamageTypes.remove(type);
-                    }
-                  });
+                onChanged: (v) {
+                  onChanged(v);
+                  FocusScope.of(context).unfocus();
                 },
                 activeColor: Colors.pink[200],
               );
@@ -570,120 +467,146 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     );
   }
 
-  Widget _buildDamageLevelQuestionForType(String damageType) {
-  final titles = {
-    'Stain': 'Rate the condition of stains',
-    'Damaged text': 'Rate the condition of damaged text',
-    'Shrinkage': 'Rate the amount of shrinkage',
-    'Faded Colour': 'Rate the level of color fading',
-  };
-  
-  return _buildQuestion(
-    title: '3. ${titles[damageType]} (1 = poor, 4 = good)',
-    options: [
-      {'text': '1 - Severe', 'value': 1},
-      {'text': '2 - Significant', 'value': 2},
-      {'text': '3 - Moderate', 'value': 3},
-      {'text': '4 - Minor', 'value': 4},
-    ],
-    value: _getDamageLevelValue(damageType),
-    onChanged: (v) => _updateDamageLevel(v, damageType),
-  );
-}
-
-int? _getDamageLevelValue(String type) {
-  switch (type) {
-    case 'Stain': return _stainDamageLevel;
-    case 'Damaged text': return _textDamageLevel;
-    case 'Shrinkage': return _shrinkageDamageLevel;
-    case 'Faded Colour': return _fadedColourDamageLevel;
-    default: return null;
-  }
-}
-
-void _updateDamageLevel(int? value, String type) {
-  setState(() {
-    switch (type) {
-      case 'Stain':
-        _stainDamageLevel = value;
-        break;
-      case 'Damaged text':
-        _textDamageLevel = value;
-        break;
-      case 'Shrinkage':
-        _shrinkageDamageLevel = value;
-        break;
-      case 'Faded Colour':
-        _fadedColourDamageLevel = value;
-        break;
+  void _validateAndSubmit() {
+    // Check if any survey fields were filled but not all (only validate if user started the survey)
+    bool partialSurvey = _selectedReason != null || 
+                         _selectedTimeOwning != null || 
+                         (_brandName != null && _brandName!.isNotEmpty) || 
+                         _isThrifted != null || 
+                         _selectedStyle != null || 
+                         _selectedTimesWorn != null;
+    
+    bool completeSurvey = _selectedReason != null &&
+                         _selectedTimeOwning != null &&
+                         (_brandName != null && _brandName!.isNotEmpty) &&
+                         _isThrifted != null &&
+                         _selectedStyle != null &&
+                         _selectedTimesWorn != null;
+    
+    // If user started filling the survey but didn't complete it
+    if (partialSurvey && !completeSurvey) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please complete all survey questions or leave them all blank')),
+      );
+      return;
     }
-  });
-}
-
-
-  Widget _buildTearQuestions() {
-    return Column(
-      children: [
-        _buildQuestion(
-          title: '4. Number of tears?',
-          options: [
-            {'text': '2 or fewer tears', 'value': 2},
-            {'text': 'More than 2 tears', 'value': 3},
-          ],
-          value: _tearCount,
-          onChanged: (v) => setState(() => _tearCount = v),
-        ),
-        if (_tearCount != null && _tearCount! > 2)
-          _buildQuestion(
-            title: '5. Largest tear size?',
-            options: [
-              {'text': '≤ 3 cm', 'value': false},
-              {'text': '> 3 cm', 'value': true},
-            ],
-            value: _tearSizeOver3cm,
-            onChanged: (v) => setState(() => _tearSizeOver3cm = v),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildSeamBreakageQuestion() {
-    return _buildQuestion(
-      title: '6. Seam breakage size?',
-      options: [
-        {'text': '≤ 5 cm', 'value': false},
-        {'text': '> 5 cm', 'value': true},
-      ],
-      value: _seamBreakageSizeOver5cm,
-      onChanged: (v) => setState(() => _seamBreakageSizeOver5cm = v),
-    );
-  }
-  Widget _buildPillingQuestion() {
-    return _buildQuestion(
-      title: '7. Pilling level?',
-      options: [
-        {'text': '1 - Heavy pilling', 'value': 1},
-        {'text': '2 - Moderate pilling', 'value': 2},
-        {'text': '3 - Light pilling', 'value': 3},
-      ],
-      value: _pillingLevel,
-      onChanged: (v) => setState(() => _pillingLevel = v),
-    );
+    
+    // Print out all selected data
+    print('\n===== SELECTED DATA =====');
+    print('Survey Data:');
+    print('- Reason: ${_selectedReason ?? "Not provided"}');
+    print('- Time Owning: ${_selectedTimeOwning ?? "Not provided"}');
+    print('- Brand: ${(_brandName != null && _brandName!.isNotEmpty) ? _brandName : "Not provided"}');
+    print('- Thrifted: ${_isThrifted == null ? "Not provided" : (_isThrifted! ? "Yes" : "No")}');
+    print('- Style: ${_selectedStyle ?? "Not provided"}');
+    print('- Times Worn: ${_selectedTimesWorn ?? "Not provided"}');
+    
+    print('\nDamage Markers:');
+    for (int i = 0; i < _damageMarkers.length; i++) {
+      String imageType = i == 0 ? "Front" : (i == 1 ? "Back" : "Tag");
+      print('- $imageType Image: ${_damageMarkers[i].length} damage markers');
+      
+      for (int j = 0; j < _damageMarkers[i].length; j++) {
+        DamageMarker marker = _damageMarkers[i][j];
+        String severityText = marker.severityLevel != null 
+            ? "(Severity: ${marker.severityLevel})" 
+            : "";
+        print('  ${j + 1}. ${marker.damageType} $severityText');
+      }
+    }
+    print('==========================\n');
+    
+    // Proceed with data submission
+    _submitAllData();
   }
 
   void _submitAllData() {
-    // Replace the fake manual input data with:
-    manualInputData: ManualInputData(
-      damage: _hasDamage ?? false,
-      damageType: _selectedDamageTypes,
-      stainDamageLevel: _stainDamageLevel,
-      textDamageLevel: _textDamageLevel,
-      shrinkageDamageLevel: _shrinkageDamageLevel,
-      fadedColourDamageLevel: _fadedColourDamageLevel,
-      tearsMoreThan2: _tearCount != null ? _tearCount! > 2 : null,
-      tearsSizeMoreThan3: _tearSizeOver3cm,
-      seamBreakageSizeMoreThan5: _seamBreakageSizeOver5cm,
-      pillinglevel: _pillingLevel,
+    // Get all damage markers from all images
+    List<DamageMarker> allMarkers = [
+      ..._damageMarkers[0],
+      ..._damageMarkers[1],
+      ..._damageMarkers[2],
+    ];
+    
+    // Calculate tear-related properties from the markers
+    final hasTears = allMarkers.any((m) => m.damageType == 'Tear');
+    final tearCount = hasTears ? allMarkers.where((m) => m.damageType == 'Tear').length : 0;
+    
+    // Calculate if tears are more than 2
+    final tearsMoreThan2 = hasTears ? tearCount > 2 : false;
+    
+    // Create ManualInputData using the factory method
+    final manualInputData = ManualInputData.fromMarkers(
+      damage: allMarkers.isNotEmpty, // Damage exists if there are any markers
+      markers: allMarkers,
+      tearsMoreThan2: tearsMoreThan2,
+      tearsSizeMoreThan3: false, // Default to false if we can't determine from markers
+      seamBreakageSizeMoreThan5: false, // Default to false if we can't determine from markers
+    );
+    
+    // Check if survey is complete
+    bool completeSurvey = _selectedReason != null &&
+                         _selectedTimeOwning != null &&
+                         (_brandName != null && _brandName!.isNotEmpty) &&
+                         _isThrifted != null &&
+                         _selectedStyle != null &&
+                         _selectedTimesWorn != null;
+    
+    // Create survey data only if complete
+    SurveyData? surveyData = completeSurvey 
+        ? SurveyData(
+            reason: _selectedReason!,
+            timeOwning: _selectedTimeOwning!,
+            brand: _brandName!,
+            thrifted: _isThrifted!,
+            style: _selectedStyle!,
+            timesWorn: _selectedTimesWorn!,
+          )
+        : null;
+    
+    SortData sortData = SortData(
+      sid: 'fake_123',
+      front: _images[0] != null ? XFile(_images[0]!.path) : null,
+      back: _images[1] != null ? XFile(_images[1]!.path) : null,
+      tag: _images[2] != null ? XFile(_images[2]!.path) : null,
+      surveyData: surveyData ?? SurveyData(
+        reason: 'Not provided',
+        timeOwning: 'Not provided',
+        brand: 'Not provided',
+        thrifted: false,
+        style: 'Not provided',
+        timesWorn: 'Not provided',
+      ),
+      manualInputData: manualInputData,
+      price: 0,
+      decision: '',
+      conditionScore: 0,
+    );
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ResultScreen(sortData: sortData),
+      ),
+    );
+  }
+
+  // Add method to show damage marker dialog
+  void _showDamageMarkerDialog(File image, int index) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return DamageMarkerDialog(
+          imageFile: image,
+          existingMarkers: _damageMarkers[index],
+          imageIndex: index,
+          onSaveMarkers: (markers) {
+            setState(() {
+              _damageMarkers[index] = markers;
+            });
+          },
+        );
+      },
     );
   }
 }
