@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'dart:io';
 import 'package:sorty/screens/main_navigation.dart';
+import 'package:sorty/screens/map.dart';
 
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
@@ -412,7 +413,14 @@ class ResultScreen extends StatelessWidget {
                     _buildActionButton(
                       'See where you can take your clothes',
                       const Color(0xFFFCE4EC),
-                      () {},
+                      () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => MapScreen(decision: sortData.decision),
+                          ),
+                        );
+                      },
                       icon: Icons.map_outlined,
                     ),
                     const SizedBox(height: 16),

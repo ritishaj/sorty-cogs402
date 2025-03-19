@@ -4,7 +4,8 @@ import 'package:geolocator/geolocator.dart';
 import 'dart:io' show Platform;
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  final String? decision;
+  const MapScreen({super.key, this.decision});
 
   @override
   MapScreenState createState() => MapScreenState();
@@ -20,6 +21,130 @@ class MapScreenState extends State<MapScreen> {
   String? _pendingInfoWindow;
   LatLng? _pendingPosition;
   String? _lastTappedMarkerId;
+
+  // Define location categories
+  final Map<String, List<Map<String, dynamic>>> _locationCategories = {
+    'Resell': [
+      {
+        'id': 'hunter_hare',
+        'name': 'Hunter & Hare',
+        'position': const LatLng(49.28100, -123.11623),
+      },
+      {
+        'id': 'mintage_vintage',
+        'name': 'Mintage Vintage',
+        'position': const LatLng(49.27670, -123.12160),
+      },
+      {
+        'id': 'front_and_company',
+        'name': 'Front & Company',
+        'position': const LatLng(49.25751, -123.10123),
+      },
+      {
+        'id': 'turnabout_luxury_resale',
+        'name': 'Turnabout Luxury Resale',
+        'position': const LatLng(49.26821, -123.15697),
+      },
+      {
+        'id': 'mine_and_yours',
+        'name': 'Mine & Yours',
+        'position': const LatLng(49.28285, -123.12489),
+      },
+    ],
+    'Donate': [
+      {
+        'id': 'salvation_army',
+        'name': 'Salvation Army Thrift Store',
+        'position': const LatLng(49.16659, -122.84488),
+      },
+      {
+        'id': 'value_village_vancouver',
+        'name': 'Value Village Vancouver',
+        'position': const LatLng(49.26821, -123.15697),
+      },
+      {
+        'id': 'big_brothers',
+        'name': 'Big Brothers Clothing Donation',
+        'position': const LatLng(49.26347, -123.13813),
+      },
+      {
+        'id': 'downtown_eastside_women',
+        'name': 'Downtown Eastside Women\'s Centre',
+        'position': const LatLng(49.28161, -123.09873),
+      },
+    ],
+    'Recycle': [
+      {
+        'id': 'our_social_fabric',
+        'name': 'Our Social Fabric',
+        'position': const LatLng(49.28297, -123.10858),
+      },
+      {
+        'id': 'fabcycle',
+        'name': 'FabCycle',
+        'position': const LatLng(49.28190, -123.11934),
+      },
+      {
+        'id': 'h_and_m',
+        'name': 'H&M Clothing Recycling',
+        'position': const LatLng(49.28285, -123.12489),
+      },
+      {
+        'id': 'uniqlo',
+        'name': 'UNIQLO Clothing Recycling',
+        'position': const LatLng(49.28346, -123.11822),
+      },
+    ],
+  };
+
+  // Get filtered markers based on decision
+  Set<Marker> get _markers {
+    if (widget.decision == null) {
+      // If no decision is provided, show all markers
+      return _getAllMarkers();
+    }
+
+    // Get locations for the specific decision
+    final locations = _locationCategories[widget.decision] ?? [];
+    return locations.map((location) {
+      return Marker(
+        markerId: MarkerId(location['id']),
+        position: location['position'],
+        infoWindow: Platform.isAndroid 
+          ? InfoWindow(title: location['name']) 
+          : const InfoWindow(),
+        onTap: () => _handleMarkerTap(
+          location['name'],
+          location['position'],
+          location['id'],
+        ),
+      );
+    }).toSet();
+  }
+
+  // Get all markers
+  Set<Marker> _getAllMarkers() {
+    final allMarkers = <Marker>{};
+    
+    _locationCategories.forEach((category, locations) {
+      locations.forEach((location) {
+        allMarkers.add(Marker(
+          markerId: MarkerId(location['id']),
+          position: location['position'],
+          infoWindow: Platform.isAndroid 
+            ? InfoWindow(title: location['name']) 
+            : const InfoWindow(),
+          onTap: () => _handleMarkerTap(
+            location['name'],
+            location['position'],
+            location['id'],
+          ),
+        ));
+      });
+    });
+
+    return allMarkers;
+  }
 
   void _showInfoWindow(String title, LatLng position) async {
     print('_showInfoWindow called for title: $title');
@@ -139,64 +264,6 @@ class MapScreenState extends State<MapScreen> {
       );
     }
   }
-
-  // Markers for thrift stores & user's location
-  Set<Marker> get _markers => {
-    Marker(
-      markerId: const MarkerId('location1'),
-      position: const LatLng(49.2827, -123.1207),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Thrift Store Vancouver') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('Thrift Store Vancouver', const LatLng(49.2827, -123.1207), 'location1'),
-    ),
-    Marker(
-      markerId: const MarkerId('location3'),
-      position: const LatLng(49.16659, -122.84488),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Salvation Army Thrift Store') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('Salvation Army Thrift Store', const LatLng(49.16659, -122.84488), 'location3'),
-    ),
-    Marker(
-      markerId: const MarkerId('location4'),
-      position: const LatLng(49.20277, -122.91092),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Talize Thrift Store') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('Talize Thrift Store', const LatLng(49.20277, -122.91092), 'location4'),
-    ),
-    Marker(
-      markerId: const MarkerId('location5'),
-      position: const LatLng(49.24881, -122.88942),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'SPCA Thrift Store') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('SPCA Thrift Store', const LatLng(49.24881, -122.88942), 'location5'),
-    ),
-    Marker(
-      markerId: const MarkerId('location6'),
-      position: const LatLng(49.28297, -123.10858),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Community Thrift & Vintage') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('Community Thrift & Vintage', const LatLng(49.28297, -123.10858), 'location6'),
-    ),
-    Marker(
-      markerId: const MarkerId('location7'),
-      position: const LatLng(49.26347, -123.13813),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Wildlife Thrift Store') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('Wildlife Thrift Store', const LatLng(49.26347, -123.13813), 'location7'),
-    ),
-    Marker(
-      markerId: const MarkerId('location8'),
-      position: const LatLng(49.28100, -123.11623),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Hunter & Hare') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('Hunter & Hare', const LatLng(49.28100, -123.11623), 'location8'),
-    ),
-    Marker(
-      markerId: const MarkerId('location9'),
-      position: const LatLng(49.27670, -123.12160),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'Mintage Vintage') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('Mintage Vintage', const LatLng(49.27670, -123.12160), 'location9'),
-    ),
-    Marker(
-      markerId: const MarkerId('location10'),
-      position: const LatLng(49.28190, -123.11934),
-      infoWindow: Platform.isAndroid ? const InfoWindow(title: 'F as in Frank Vintage') : const InfoWindow(),
-      onTap: () => _handleMarkerTap('F as in Frank Vintage', const LatLng(49.28190, -123.11934), 'location10'),
-    ),
-  };
 
   @override
   void initState() {
@@ -347,7 +414,9 @@ class MapScreenState extends State<MapScreen> {
             Navigator.pop(context);
           },
         ),
-        title: const Text('Map'),
+        title: Text(widget.decision != null 
+          ? '${widget.decision} Locations' 
+          : 'All Locations'),
         actions: [
           IconButton(
             icon: const Icon(Icons.my_location),
