@@ -31,6 +31,38 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   final _brandController = TextEditingController();
   bool _brandUnknown = false;
   bool _isSurveyExpanded = true;
+  final _priceController = TextEditingController();
+  bool _priceUnknown = false;
+  String? _price = '';
+
+  @override
+  void initState() {
+    super.initState();
+    
+    // Add listeners to text controllers to ensure state updates when controller values change
+    _brandController.addListener(() {
+      if (!_brandUnknown) {
+        setState(() {
+          _brandName = _brandController.text;
+        });
+      }
+    });
+    
+    _priceController.addListener(() {
+      if (!_priceUnknown) {
+        setState(() {
+          _price = _priceController.text;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _brandController.dispose();
+    _priceController.dispose();
+    super.dispose();
+  }
 
   Future<void> _pickImage(ImageSource source, int step) async {
     try {
@@ -43,6 +75,11 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       
       if (pickedFile != null) {
         setState(() {
+          // Clear damage markers when replacing an image
+          if (_images[step] != null) {
+            _damageMarkers[step] = [];
+          }
+          
           _images[step] = File(pickedFile.path);
           if (_currentStep < 2) {
             _currentStep++;
@@ -209,7 +246,12 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                                         value: _brandUnknown,
                                         onChanged: (v) => setState(() {
                                           _brandUnknown = v!;
-                                          if (_brandUnknown) _brandName = 'Unknown';
+                                          if (_brandUnknown) {
+                                            _brandName = 'Unknown';
+                                            _brandController.clear();
+                                          } else {
+                                            _brandName = _brandController.text.isEmpty ? '' : _brandController.text;
+                                          }
                                           FocusScope.of(context).unfocus();
                                         }),
                                       ),
@@ -251,6 +293,48 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                               ],
                               value: _selectedTimesWorn,
                               onChanged: (v) => setState(() => _selectedTimesWorn = v),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    '7. What was the purchase price of this item?',
+                                    style: TextStyle(color: Colors.white, fontSize: 16),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextField(
+                                          controller: _priceController,
+                                          enabled: !_priceUnknown,
+                                          style: const TextStyle(color: Colors.white),
+                                          decoration: InputDecoration(
+                                            hintText: 'Enter price',
+                                            hintStyle: TextStyle(color: Colors.grey[600]),
+                                          ),
+                                          onChanged: (v) => setState(() => _price = v),
+                                        ),
+                                      ),
+                                      Checkbox(
+                                        value: _priceUnknown,
+                                        onChanged: (v) => setState(() {
+                                          _priceUnknown = v!;
+                                          if (_priceUnknown) {
+                                            _price = 'Unknown';
+                                            _priceController.clear();
+                                          } else {
+                                            _price = _priceController.text.isEmpty ? '' : _priceController.text;
+                                          }
+                                          FocusScope.of(context).unfocus();
+                                        }),
+                                      ),
+                                      const Text('Unknown', style: TextStyle(color: Colors.white)),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -317,38 +401,40 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   Widget _buildTrianglePreview() {
     return Column(
       children: [
-        SizedBox(
-          width: 250,
-          height: 200,
-          child: Stack(
-            children: [
-              // Top position - centered
-              Positioned(
-                top: 0,  // Adjusted from 0 to 50 for better vertical centering
-                left: 75,
-                child: _buildPreviewCircle(_images[0]!, 0),
-              ),
-              // Bottom left
-              Positioned(
-                bottom: 0,  // Adjusted from top:150 to bottom:50
-                left: 15,
-                child: _buildPreviewCircle(_images[1]!, 1),
-              ),
-              // Bottom right
-              Positioned(
-                bottom: 0,  // Adjusted from top:150 to bottom:50
-                right: 15,
-                child: _buildPreviewCircle(_images[2]!, 2),
-              ),
-            ],
-          ),
-        ),
         const SizedBox(height: 8),
         const Text(
           "Tap any image to mark damage areas",
           style: TextStyle(
             color: Colors.grey,
-            fontSize: 14,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: 300,  // Increased from 250 to 300
+          height: 250,  // Increased from 200 to 250
+          child: Stack(
+            children: [
+              // Top position - centered
+              Positioned(
+                top: 0,
+                left: 90,  // Adjusted to center with the new width
+                child: _buildPreviewCircle(_images[0]!, 0),
+              ),
+              // Bottom left
+              Positioned(
+                bottom: 0,
+                left: 10,  // Slightly adjusted for better spacing
+                child: _buildPreviewCircle(_images[1]!, 1),
+              ),
+              // Bottom right
+              Positioned(
+                bottom: 0,
+                right: 10,  // Slightly adjusted for better spacing
+                child: _buildPreviewCircle(_images[2]!, 2),
+              ),
+            ],
           ),
         ),
       ],
@@ -364,8 +450,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       child: Stack(
         children: [
           Container(
-            width: 100,
-            height: 100,
+            width: 120,  // Increased from 100 to 120
+            height: 120,  // Increased from 100 to 120
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 2),
@@ -374,8 +460,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
               child: Stack(
                 children: [
                   SizedBox(
-                    width: 100,
-                    height: 100,
+                    width: 120,  // Increased from 100 to 120
+                    height: 120,  // Increased from 100 to 120
                     child: Image.file(
                       image,
                       fit: BoxFit.cover,
@@ -397,7 +483,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                              fontSize: 16,  // Increased from 14 to 16
                               shadows: [
                                 Shadow(
                                   offset: Offset(1, 1),
@@ -421,10 +507,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
               onTap: () => _showImageSourceDialog(index),
               child: CircleAvatar(
                 backgroundColor: Colors.black.withOpacity(0.6),
-                radius: 14,
+                radius: 16,  // Increased from 14 to 16
                 child: const Icon(
                   Icons.edit,
-                  size: 16,
+                  size: 18,  // Increased from 16 to 18
                   color: Colors.white,
                 ),
               ),
@@ -474,14 +560,16 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                          (_brandName != null && _brandName!.isNotEmpty) || 
                          _isThrifted != null || 
                          _selectedStyle != null || 
-                         _selectedTimesWorn != null;
+                         _selectedTimesWorn != null ||
+                         (_price != null && _price!.isNotEmpty);
     
     bool completeSurvey = _selectedReason != null &&
                          _selectedTimeOwning != null &&
                          (_brandName != null && _brandName!.isNotEmpty) &&
                          _isThrifted != null &&
                          _selectedStyle != null &&
-                         _selectedTimesWorn != null;
+                         _selectedTimesWorn != null &&
+                         (_price != null && _price!.isNotEmpty);
     
     // If user started filling the survey but didn't complete it
     if (partialSurvey && !completeSurvey) {
@@ -500,6 +588,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     print('- Thrifted: ${_isThrifted == null ? "Not provided" : (_isThrifted! ? "Yes" : "No")}');
     print('- Style: ${_selectedStyle ?? "Not provided"}');
     print('- Times Worn: ${_selectedTimesWorn ?? "Not provided"}');
+    print('- Price: ${(_price != null && _price!.isNotEmpty) ? _price : "Not provided"}');
     
     print('\nDamage Markers:');
     for (int i = 0; i < _damageMarkers.length; i++) {
@@ -550,7 +639,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                          (_brandName != null && _brandName!.isNotEmpty) &&
                          _isThrifted != null &&
                          _selectedStyle != null &&
-                         _selectedTimesWorn != null;
+                         _selectedTimesWorn != null &&
+                         (_price != null && _price!.isNotEmpty);
     
     // Create survey data only if complete
     SurveyData? surveyData = completeSurvey 
@@ -561,6 +651,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
             thrifted: _isThrifted!,
             style: _selectedStyle!,
             timesWorn: _selectedTimesWorn!,
+            price: _price!,
           )
         : null;
     
@@ -576,6 +667,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
         thrifted: false,
         style: 'Not provided',
         timesWorn: 'Not provided',
+        price: 'Not provided',
       ),
       manualInputData: manualInputData,
       price: 0,
