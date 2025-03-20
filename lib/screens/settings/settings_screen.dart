@@ -3,6 +3,7 @@ import 'package:sorty/screens/settings/terms_policies_screen.dart';
 import 'package:sorty/screens/settings/get_help_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/screens/settings/our_story_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -10,78 +11,105 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(255, 243, 224, 1),
-      appBar: AppBar(
-        title: const Text(
-          'Settings',
-          style: TextStyle(color: Color(0xFF2D2D2D)),
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFAEAFF7),
+              Color(0xFF8E7FFF),
+            ],
+          ),
         ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF2D2D2D)),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Settings',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF2D2D2D),
-              ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Settings',
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Manage your app preferences',
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      children: [
+                        _buildSettingsCard(
+                          context,
+                          'Terms and Policies',
+                          Icons.description_outlined,
+                          'Learn about our terms of service and privacy policies',
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const TermsPoliciesScreen()),
+                          ),
+                          const Color(0xFFF5F5F5),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildSettingsCard(
+                          context,
+                          'Get Help',
+                          Icons.help_outline,
+                          'Contact us for support or inquiries',
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const GetHelpScreen()),
+                          ),
+                          const Color(0xFFF5F5F5),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildSettingsCard(
+                          context,
+                          'Stats',
+                          Icons.bar_chart,
+                          'View your contribution to sustainability',
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const StatsScreen()),
+                          ),
+                          const Color(0xFFF5F5F5),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildSettingsCard(
+                          context,
+                          'Our Story',
+                          Icons.auto_stories,
+                          'Learn about DreamStill\'s journey',
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const OurStoryScreen()),
+                          ),
+                          const Color(0xFFF5F5F5),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            _buildSettingsCard(
-              context,
-              'Terms and Policies',
-              Icons.description_outlined,
-              'Learn about our terms of service and privacy policies',
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const TermsPoliciesScreen()),
-              ),
-              Colors.pink.shade200,
-            ),
-            const SizedBox(height: 16),
-            _buildSettingsCard(
-              context,
-              'Get Help',
-              Icons.help_outline,
-              'Contact us for support or inquiries',
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const GetHelpScreen()),
-              ),
-              const Color.fromRGBO(243, 189, 126, 1),
-            ),
-            const SizedBox(height: 16),
-            _buildSettingsCard(
-              context,
-              'Stats',
-              Icons.bar_chart,
-              'View your contribution to sustainability',
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const StatsScreen()),
-              ),
-              Colors.pink.shade200,
-            ),
-            const SizedBox(height: 16),
-            _buildSettingsCard(
-              context,
-              'Our Story',
-              Icons.auto_stories,
-              'Learn about DreamStill\'s journey',
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const OurStoryScreen()),
-              ),
-              const Color.fromRGBO(243, 189, 126, 1),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -97,36 +125,36 @@ class SettingsScreen extends StatelessWidget {
   ) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withOpacity(0.08),
             blurRadius: 10,
-            offset: const Offset(0, 5),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.5),
-                    borderRadius: BorderRadius.circular(8),
+                    color: const Color(0xFF8E7FFF).withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     icon,
                     size: 24,
-                    color: const Color(0xFF2D2D2D),
+                    color: const Color(0xFF8E7FFF),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -136,18 +164,22 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2D2D2D),
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2D2D2D),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF2D2D2D),
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF757575),
+                          ),
                         ),
                       ),
                     ],
@@ -156,7 +188,7 @@ class SettingsScreen extends StatelessWidget {
                 const Icon(
                   Icons.arrow_forward_ios,
                   size: 16,
-                  color: Color(0xFF2D2D2D),
+                  color: Color(0xFF8E7FFF),
                 ),
               ],
             ),
