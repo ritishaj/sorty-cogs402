@@ -1,2 +1,0 @@
-/Users/peterscholtens/Desktop/sorty/android/app/.cxx/RelWithDebInfo/5t4e7041/x86/CMakeFiles/edit_cache.dir
-/Users/peterscholtens/Desktop/sorty/android/app/.cxx/RelWithDebInfo/5t4e7041/x86/CMakeFiles/rebuild_cache.dir
