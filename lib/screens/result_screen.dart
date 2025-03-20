@@ -530,17 +530,12 @@ class ResultScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
                 
-                // First navigate to home
-                _navigateToHome(context);
-                
-                // Then after a short delay to allow navigation to complete, show the map
-                Future.delayed(const Duration(milliseconds: 10), () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => MapScreen(decision: sortData.decision),
-                    ),
-                  );
-                });
+                // Simply push to the map screen
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => MapScreen(decision: sortData.decision),
+                  ),
+                );
               },
             ),
           ],
