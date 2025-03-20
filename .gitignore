@@ -14,8 +14,6 @@ migrate_working_dir/
 .macos/
 .windows/
 .linux/
-# Ignore all changes to pubspec.lock
-/pubspec.lock
 
 # IntelliJ related
 *.iml
@@ -48,3 +46,4 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+pubspec.lock
