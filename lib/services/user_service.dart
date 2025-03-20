@@ -1,0 +1,90 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:sorty/models/app_user.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class UserService {
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final CollectionReference _usersCollection = _firestore.collection('users');
+
+  // A simple cache to avoid excessive Firestore reads
+  static final Map<String, AppUser> _userCache = {};
+
+  // Create or update a user profile in Firestore
+  static Future<bool> saveUserProfile({
+    required String uid, 
+    required String email, 
+    required String? name, 
+    required String? profileImageUrl
+  }) async {
+    try {
+      // User data to be stored
+      final userData = {
+        'email': email,
+        'name': name,
+        'profileImageUrl': profileImageUrl,
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      // Add or update user document
+      await _usersCollection.doc(uid).set(userData, SetOptions(merge: true));
+      
+      // Force a refresh of the current user to ensure immediate update
+      await FirebaseAuth.instance.currentUser?.reload();
+      
+      return true;
+    } catch (e) {
+      print('Error saving user profile: $e');
+      return false;
+    }
+  }
+
+  // Get user data from Firestore
+  static Future<Map<String, dynamic>?> getUserData(String uid) async {
+    try {
+      final docSnapshot = await _usersCollection.doc(uid).get();
+      
+      if (docSnapshot.exists) {
+        return docSnapshot.data() as Map<String, dynamic>;
+      }
+      
+      return null;
+    } catch (e) {
+      print('Error getting user data: $e');
+      return null;
+    }
+  }
+  
+  // Get user as AppUser object
+  static Future<AppUser?> getAppUser(String uid) async {
+    try {
+      // Check if we have a cached user
+      if (_userCache.containsKey(uid)) {
+        return _userCache[uid];
+      }
+      
+      final userData = await getUserData(uid);
+      
+      if (userData != null) {
+        final appUser = AppUser.fromFirestore(uid, userData);
+        // Cache the user data
+        _userCache[uid] = appUser;
+        return appUser;
+      }
+      
+      return null;
+    } catch (e) {
+      print('Error getting AppUser: $e');
+      return null;
+    }
+  }
+  
+  // Clear user cache to force a fresh fetch from Firestore
+  static Future<void> clearUserCache(String uid) async {
+    _userCache.remove(uid);
+  }
+  
+  // Manually set the user cache (for avoiding Firestore delays)
+  static Future<void> setUserCache(String uid, AppUser user) async {
+    _userCache[uid] = user;
+  }
+} 

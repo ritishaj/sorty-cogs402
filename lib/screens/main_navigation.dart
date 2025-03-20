@@ -3,6 +3,8 @@ import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/profile.dart';
 import 'package:sorty/screens/home.dart';
 import 'package:sorty/screens/sort_clothes.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:sorty/services/user_service.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key, required this.user});
@@ -19,19 +21,63 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   late final List<Widget> _screens;
+  AppUser? _currentUser;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _currentUser = widget.user;
     _screens = [
-      const HomeScreen(),
+      HomeScreen(userData: _currentUser),  // Pass user data to HomeScreen
       const SortClothesScreen(),
-      ProfileScreen(user: widget.user),
+      ProfileScreen(user: _currentUser ?? widget.user),
       const Center(child: Text('Settings')),
     ];
+    // Fetch the latest user data
+    _refreshUserData();
+  }
+
+  Future<void> _refreshUserData() async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser != null) {
+      try {
+        // Clear any cached data first
+        await UserService.clearUserCache(currentUser.uid);
+        final userData = await UserService.getAppUser(currentUser.uid);
+        
+        if (mounted) {
+          setState(() {
+            if (userData != null) {
+              _currentUser = userData;
+              // Rebuild all screens with fresh data
+              _screens[0] = HomeScreen(userData: _currentUser);
+              _screens[2] = ProfileScreen(user: _currentUser!);
+            }
+            _isLoading = false;
+          });
+        }
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
+    } else {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   void _onItemTapped(int index) {
+    // If tapping on profile tab, refresh user data first
+    if (index == 2) {
+      _refreshUserData();
+    }
     setState(() {
       _selectedIndex = index;
     });
@@ -40,6 +86,35 @@ class _MainNavigationState extends State<MainNavigation> {
   // Add a method to update the index
   void updateIndex(int index) {
     _onItemTapped(index);
+  }
+  
+  // Public method to refresh user data that can be called from outside
+  Future<void> refreshUserData() async {
+    await _refreshUserData();
+  }
+  
+  // Force refresh the home screen specifically
+  void forceRefreshHomeScreen(AppUser updatedUser) {
+    setState(() {
+      _currentUser = updatedUser;
+      // Recreate all screens with updated user data
+      _screens[0] = HomeScreen(userData: updatedUser);  // Pass user data directly to home screen
+      _screens[2] = ProfileScreen(user: updatedUser);
+    });
+  }
+  
+  // Force rebuild ALL screens with completely fresh instances
+  void forceRebuildAllScreens(AppUser updatedUser) {
+    setState(() {
+      _currentUser = updatedUser;
+      
+      // Update existing screens rather than creating a new list
+      _screens[0] = HomeScreen(userData: updatedUser);
+      _screens[2] = ProfileScreen(user: updatedUser);
+      
+      // Make sure we're not loading
+      _isLoading = false;
+    });
   }
 
   @override
