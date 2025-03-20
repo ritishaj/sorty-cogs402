@@ -491,11 +491,24 @@ class ResultScreen extends StatelessWidget {
               color: Color(0xFF2D2D2D),
             ),
           ),
-          content: const Text(
-            'Thank you for using Sorty, you have helped save the planet!',
-            style: TextStyle(
-              color: Color(0xFF2D2D2D),
-            ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Thank you for using Sorty, you have helped save the planet!',
+                style: TextStyle(
+                  color: Color(0xFF2D2D2D),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Would you like to see where you can take your clothes?',
+                style: TextStyle(
+                  color: Color(0xFF2D2D2D),
+                ),
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -513,15 +526,21 @@ class ResultScreen extends StatelessWidget {
                 backgroundColor: const Color(0xFFB39DDB),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('See where you can take your clothes'),
+              child: const Text('See the Map'),
               onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => MapScreen(decision: sortData.decision),
-                  ),
-                );
+                Navigator.of(context).pop(); // Close the dialog
+                
+                // First navigate to home
+                _navigateToHome(context);
+                
+                // Then after a short delay to allow navigation to complete, show the map
+                Future.delayed(const Duration(milliseconds: 10), () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => MapScreen(decision: sortData.decision),
+                    ),
+                  );
+                });
               },
             ),
           ],
@@ -616,20 +635,22 @@ class ResultScreen extends StatelessWidget {
   
   // Method to navigate back to the home screen
   void _navigateToHome(BuildContext context) {
-    // First, pop back to the main navigation screen
+    // This is a more direct approach to navigate to the home screen
     Navigator.of(context).popUntil((route) => route.isFirst);
     
-    // Then, use the MainNavigation key to navigate to the home tab (index 0)
+    // Use the main navigation key to force the index to 0 (home)
     try {
-      // This attempts to use the MainNavigation key if it's accessible
       final mainNavState = MainNavigation.navigationKey.currentState;
       if (mainNavState != null) {
-        mainNavState.updateIndex(0); // Switch to home tab (index 0)
+        // Use setState to ensure the UI updates
+        mainNavState.setState(() {
+          mainNavState.updateIndex(0); // Use the public method to update index
+        });
+      } else {
+        print('MainNavigation state is null');
       }
     } catch (e) {
       print('Could not access MainNavigation: $e');
-      // As a fallback, just pop to the first route
-      Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 }
