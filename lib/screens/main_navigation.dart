@@ -3,6 +3,7 @@ import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/profile.dart';
 import 'package:sorty/screens/home.dart';
 import 'package:sorty/screens/sort_clothes.dart';
+import 'package:sorty/screens/settings/settings_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/services/user_service.dart';
 
@@ -32,7 +33,7 @@ class _MainNavigationState extends State<MainNavigation> {
       HomeScreen(userData: _currentUser),  // Pass user data to HomeScreen
       const SortClothesScreen(),
       ProfileScreen(user: _currentUser ?? widget.user),
-      const Center(child: Text('Settings')),
+      const SettingsScreen(),
     ];
     // Fetch the latest user data
     _refreshUserData();
