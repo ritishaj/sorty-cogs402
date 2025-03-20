@@ -14,7 +14,8 @@ migrate_working_dir/
 .macos/
 .windows/
 .linux/
-pubspec.lock
+# Ignore all changes to pubspec.lock
+/pubspec.lock
 
 # IntelliJ related
 *.iml
