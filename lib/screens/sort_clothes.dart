@@ -194,149 +194,159 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                       children: [
                         _buildTrianglePreview(),
                         const SizedBox(height: 20),
-                        ExpansionTile(
-                          title: const Text('Survey (Optional)', style: TextStyle(color: Colors.white)),
-                          initiallyExpanded: false,
-                          children: [
-                            _buildQuestion(
-                              title: '1. Why do you want to get rid of this item?',
-                              options: [
-                                {'text': 'Don\'t like it anymore', 'value': 'Don\'t like it anymore'},
-                                {'text': 'Cleaning out my closet', 'value': 'Cleaning out my closet'},
-                                {'text': 'Does not fit my body anymore', 'value': 'Does not fit my body anymore'},
-                              ],
-                              value: _selectedReason,
-                              onChanged: (v) => setState(() => _selectedReason = v),
+                        Theme(
+                          data: Theme.of(context).copyWith(
+                            iconTheme: IconThemeData(
+                              color: Colors.white,
+                              size: 36, // Larger arrow size
                             ),
-                            _buildQuestion(
-                              title: '2. For how long have you had this item?',
-                              options: [
-                                {'text': 'Less than 6 months', 'value': 'Less than 6 months'},
-                                {'text': '6 months to 1 year', 'value': '6 months to 1 year'},
-                                {'text': '1 - 2 years', 'value': '1 - 2 years'},
-                                {'text': '2 - 5 years', 'value': '2 - 5 years'},
-                              ],
-                              value: _selectedTimeOwning,
-                              onChanged: (v) => setState(() => _selectedTimeOwning = v),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    '3. What is the brand of this item?',
-                                    style: TextStyle(color: Colors.white, fontSize: 16),
-                                  ),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: TextField(
-                                          controller: _brandController,
-                                          enabled: !_brandUnknown,
-                                          style: const TextStyle(color: Colors.white),
-                                          decoration: InputDecoration(
-                                            hintText: 'Enter brand name',
-                                            hintStyle: TextStyle(color: Colors.grey[600]),
-                                          ),
-                                          onChanged: (v) => setState(() => _brandName = v),
-                                        ),
-                                      ),
-                                      Checkbox(
-                                        value: _brandUnknown,
-                                        onChanged: (v) => setState(() {
-                                          _brandUnknown = v!;
-                                          if (_brandUnknown) {
-                                            _brandName = 'Unknown';
-                                            _brandController.clear();
-                                          } else {
-                                            _brandName = _brandController.text.isEmpty ? '' : _brandController.text;
-                                          }
-                                          FocusScope.of(context).unfocus();
-                                        }),
-                                      ),
-                                      const Text('Unknown', style: TextStyle(color: Colors.white)),
-                                    ],
-                                  ),
+                          ),
+                          child: ExpansionTile(
+                            title: const Text('Survey (Optional)', style: TextStyle(color: Colors.white)),
+                            initiallyExpanded: false,
+                            iconColor: Colors.white,
+                            collapsedIconColor: Colors.white,
+                            children: [
+                              _buildQuestion(
+                                title: '1. Why do you want to get rid of this item?',
+                                options: [
+                                  {'text': 'Don\'t like it anymore', 'value': 'Don\'t like it anymore'},
+                                  {'text': 'Cleaning out my closet', 'value': 'Cleaning out my closet'},
+                                  {'text': 'Does not fit my body anymore', 'value': 'Does not fit my body anymore'},
                                 ],
+                                value: _selectedReason,
+                                onChanged: (v) => setState(() => _selectedReason = v),
                               ),
-                            ),
-                            _buildQuestion(
-                              title: '4. Was this item thrifted or purchased first hand?',
-                              options: [
-                                {'text': 'Thrifted', 'value': true},
-                                {'text': 'First Hand', 'value': false},
-                              ],
-                              value: _isThrifted,
-                              onChanged: (v) => setState(() => _isThrifted = v),
-                            ),
-                            _buildQuestion(
-                              title: '5. What style is it?',
-                              options: [
-                                {'text': 'Fast Fashion', 'value': 'Fast Fashion'},
-                                {'text': 'Microtrend', 'value': 'Microtrend'},
-                                {'text': 'Athleisure', 'value': 'Athleisure'},
-                                {'text': 'Luxury', 'value': 'Luxury'},
-                                {'text': 'Handmade', 'value': 'Handmade'}
-                              ],
-                              value: _selectedStyle,
-                              onChanged: (v) => setState(() => _selectedStyle = v),
-                            ),
-                            _buildQuestion(
-                              title: '6. How many times, on average, do you think you have worn this item',
-                              options: [
-                                {'text': 'Only once', 'value': 'Only once'},
-                                {'text': '1 - 5 times', 'value': '1 - 5 times'},
-                                {'text': '30 - 50 times', 'value': '30 - 50 times'},
-                                {'text': '50 - 100 times', 'value': '50 - 100 times'},
-                                {'text': 'more than 100 times', 'value': 'more than 100 times'}
-                              ],
-                              value: _selectedTimesWorn,
-                              onChanged: (v) => setState(() => _selectedTimesWorn = v),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    '7. What was the purchase price of this item?',
-                                    style: TextStyle(color: Colors.white, fontSize: 16),
-                                  ),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: TextField(
-                                          controller: _priceController,
-                                          enabled: !_priceUnknown,
-                                          style: const TextStyle(color: Colors.white),
-                                          decoration: InputDecoration(
-                                            hintText: 'Enter price',
-                                            hintStyle: TextStyle(color: Colors.grey[600]),
-                                          ),
-                                          onChanged: (v) => setState(() => _price = v),
-                                        ),
-                                      ),
-                                      Checkbox(
-                                        value: _priceUnknown,
-                                        onChanged: (v) => setState(() {
-                                          _priceUnknown = v!;
-                                          if (_priceUnknown) {
-                                            _price = 'Unknown';
-                                            _priceController.clear();
-                                          } else {
-                                            _price = _priceController.text.isEmpty ? '' : _priceController.text;
-                                          }
-                                          FocusScope.of(context).unfocus();
-                                        }),
-                                      ),
-                                      const Text('Unknown', style: TextStyle(color: Colors.white)),
-                                    ],
-                                  ),
+                              _buildQuestion(
+                                title: '2. For how long have you had this item?',
+                                options: [
+                                  {'text': 'Less than 6 months', 'value': 'Less than 6 months'},
+                                  {'text': '6 months to 1 year', 'value': '6 months to 1 year'},
+                                  {'text': '1 - 2 years', 'value': '1 - 2 years'},
+                                  {'text': '2 - 5 years', 'value': '2 - 5 years'},
                                 ],
+                                value: _selectedTimeOwning,
+                                onChanged: (v) => setState(() => _selectedTimeOwning = v),
                               ),
-                            ),
-                          ],
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      '3. What is the brand of this item?',
+                                      style: TextStyle(color: Colors.white, fontSize: 16),
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _brandController,
+                                            enabled: !_brandUnknown,
+                                            style: const TextStyle(color: Colors.white),
+                                            decoration: InputDecoration(
+                                              hintText: 'Enter brand name',
+                                              hintStyle: TextStyle(color: Colors.grey[600]),
+                                            ),
+                                            onChanged: (v) => setState(() => _brandName = v),
+                                          ),
+                                        ),
+                                        Checkbox(
+                                          value: _brandUnknown,
+                                          onChanged: (v) => setState(() {
+                                            _brandUnknown = v!;
+                                            if (_brandUnknown) {
+                                              _brandName = 'Unknown';
+                                              _brandController.clear();
+                                            } else {
+                                              _brandName = _brandController.text.isEmpty ? '' : _brandController.text;
+                                            }
+                                            FocusScope.of(context).unfocus();
+                                          }),
+                                        ),
+                                        const Text('Unknown', style: TextStyle(color: Colors.white)),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _buildQuestion(
+                                title: '4. Was this item thrifted or purchased first hand?',
+                                options: [
+                                  {'text': 'Thrifted', 'value': true},
+                                  {'text': 'First Hand', 'value': false},
+                                ],
+                                value: _isThrifted,
+                                onChanged: (v) => setState(() => _isThrifted = v),
+                              ),
+                              _buildQuestion(
+                                title: '5. What style is it?',
+                                options: [
+                                  {'text': 'Fast Fashion', 'value': 'Fast Fashion'},
+                                  {'text': 'Microtrend', 'value': 'Microtrend'},
+                                  {'text': 'Athleisure', 'value': 'Athleisure'},
+                                  {'text': 'Luxury', 'value': 'Luxury'},
+                                  {'text': 'Handmade', 'value': 'Handmade'}
+                                ],
+                                value: _selectedStyle,
+                                onChanged: (v) => setState(() => _selectedStyle = v),
+                              ),
+                              _buildQuestion(
+                                title: '6. How many times, on average, do you think you have worn this item',
+                                options: [
+                                  {'text': 'Only once', 'value': 'Only once'},
+                                  {'text': '1 - 5 times', 'value': '1 - 5 times'},
+                                  {'text': '30 - 50 times', 'value': '30 - 50 times'},
+                                  {'text': '50 - 100 times', 'value': '50 - 100 times'},
+                                  {'text': 'more than 100 times', 'value': 'more than 100 times'}
+                                ],
+                                value: _selectedTimesWorn,
+                                onChanged: (v) => setState(() => _selectedTimesWorn = v),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      '7. What was the purchase price of this item?',
+                                      style: TextStyle(color: Colors.white, fontSize: 16),
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _priceController,
+                                            enabled: !_priceUnknown,
+                                            style: const TextStyle(color: Colors.white),
+                                            decoration: InputDecoration(
+                                              hintText: 'Enter price',
+                                              hintStyle: TextStyle(color: Colors.grey[600]),
+                                            ),
+                                            onChanged: (v) => setState(() => _price = v),
+                                          ),
+                                        ),
+                                        Checkbox(
+                                          value: _priceUnknown,
+                                          onChanged: (v) => setState(() {
+                                            _priceUnknown = v!;
+                                            if (_priceUnknown) {
+                                              _price = 'Unknown';
+                                              _priceController.clear();
+                                            } else {
+                                              _price = _priceController.text.isEmpty ? '' : _priceController.text;
+                                            }
+                                            FocusScope.of(context).unfocus();
+                                          }),
+                                        ),
+                                        const Text('Unknown', style: TextStyle(color: Colors.white)),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(20.0),
@@ -442,48 +452,66 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   }
 
   Widget _buildPreviewCircle(File image, int index) {
-    return GestureDetector(
-      onTap: () {
-        // Show dialog to add/edit damage markers
-        _showDamageMarkerDialog(image, index);
-      },
-      child: Stack(
-        children: [
-          Container(
-            width: 120,  // Increased from 100 to 120
-            height: 120,  // Increased from 100 to 120
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-            child: ClipOval(
-              child: Stack(
-                children: [
-                  SizedBox(
-                    width: 120,  // Increased from 100 to 120
-                    height: 120,  // Increased from 100 to 120
-                    child: Image.file(
-                      image,
-                      fit: BoxFit.cover,
-                    ),
+    final bool isTagImage = index == 2; // Check if this is the brand tag image
+    
+    return Stack(
+      children: [
+        // Main image container
+        Container(
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          child: ClipOval(
+            child: Stack(
+              children: [
+                // Image
+                SizedBox(
+                  width: 120,
+                  height: 120,
+                  child: Image.file(
+                    image,
+                    fit: BoxFit.cover,
                   ),
-                  if (_damageMarkers[index].isNotEmpty)
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.pink.withOpacity(0.7),
-                            width: 2,
-                          ),
+                ),
+                
+                // Damage indicator overlay - only for non-tag images
+                if (!isTagImage && _damageMarkers[index].isNotEmpty)
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.pink.withOpacity(0.7),
+                          width: 2,
                         ),
-                        child: Center(
-                          child: Text(
-                            '${_damageMarkers[index].length}',
-                            style: TextStyle(
+                      ),
+                      child: Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${_damageMarkers[index].length}',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                shadows: [
+                                  Shadow(
+                                    offset: Offset(1, 1),
+                                    blurRadius: 3.0,
+                                    color: Colors.black,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.warning_amber_rounded,
                               color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,  // Increased from 14 to 16
+                              size: 18,
                               shadows: [
                                 Shadow(
                                   offset: Offset(1, 1),
@@ -492,32 +520,130 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                                 ),
                               ],
                             ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                // Semi-transparent overlay for tap action indicator - only for non-tag images
+                if (!isTagImage)
+                  Positioned.fill(
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => _showDamageMarkerDialog(image, index),
+                        child: Ink(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                          ),
+                          child: Container(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                // Label for brand tag image
+                if (isTagImage)
+                  Positioned.fill(
+                    child: Center(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'Brand Tag',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
+        ),
+        
+        // Add Damage Marker Button with text - only for non-tag images with no existing damage markers
+        if (!isTagImage && _damageMarkers[index].isEmpty)
           Positioned(
-            top: 15,
-            right: 8,
-            child: GestureDetector(
-              onTap: () => _showImageSourceDialog(index),
-              child: CircleAvatar(
-                backgroundColor: Colors.black.withOpacity(0.6),
-                radius: 16,  // Increased from 14 to 16
-                child: const Icon(
-                  Icons.edit,
-                  size: 18,  // Increased from 16 to 18
-                  color: Colors.white,
+            bottom: 15,
+            right: 0,
+            left: 0,
+            child: Center(
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(15),
+                clipBehavior: Clip.hardEdge,
+                child: InkWell(
+                  onTap: () => _showDamageMarkerDialog(image, index),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: Colors.pink[100]!.withOpacity(0.5), width: 0.5),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.add,
+                          color: Colors.pink[100],
+                          size: 12,
+                        ),
+                        SizedBox(width: 3),
+                        Text(
+                          'damage',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        
+        // Edit Photo Button
+        Positioned(
+          top: 0,
+          right: 0,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _showImageSourceDialog(index),
+              customBorder: CircleBorder(),
+              child: Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  shape: BoxShape.circle,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.edit,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

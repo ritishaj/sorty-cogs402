@@ -331,9 +331,9 @@ class ResultScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'You did it!',
+                      'We recommend you...',
                       style: TextStyle(
-                        fontSize: 32,
+                        fontSize: 28,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF2D2D2D),
                       ),
@@ -367,9 +367,9 @@ class ResultScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Item type',
-                                  style: TextStyle(
+                                Text(
+                                  sortData.decision,
+                                  style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF2D2D2D),
@@ -378,13 +378,6 @@ class ResultScreen extends StatelessWidget {
                                 const SizedBox(height: 12),
                                 Text(
                                   "Condition: ${sortData.conditionScore}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Color(0xFF757575),
-                                  ),
-                                ),
-                                Text(
-                                  "Decision: ${sortData.decision}",
                                   style: const TextStyle(
                                     fontSize: 16,
                                     color: Color(0xFF757575),
