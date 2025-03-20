@@ -14,6 +14,7 @@ migrate_working_dir/
 .macos/
 .windows/
 .linux/
+.pubspec.lock
 
 # IntelliJ related
 *.iml
