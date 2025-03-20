@@ -27,6 +27,7 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
   bool _isDrawing = false;
   Offset? _currentPosition;
   double _currentRadius = 30.0;
+  Key _repaintKey = UniqueKey();
   
   final List<String> _damageTypes = [
     'Stain',
@@ -133,6 +134,8 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
 
   // Show damage type selection dialog
   Future<void> _showDamageTypeDialog(DamageMarker marker) async {
+    final bool isNewMarker = marker.damageType == 'Unlabeled';
+    
     final String? selectedType = await showDialog<String>(
       context: context,
       barrierDismissible: false, // User must select or cancel
@@ -180,6 +183,28 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
             TextButton(
               child: Text('Cancel', style: TextStyle(color: Colors.white)),
               onPressed: () {
+                // For new markers, remove them from the list before closing the dialog
+                if (isNewMarker) {
+                  // Create a reference to the dialog's state to update after dialog closes
+                  final dialogState = context.findAncestorStateOfType<_DamageMarkerDialogState>();
+                  
+                  // Close the dialog first
+                  Navigator.of(context).pop(null);
+                  
+                  // Then trigger a state update on the parent right after dialog is gone
+                  if (dialogState != null && dialogState.mounted) {
+                    // We use a delayed call to make sure we don't interfere with dialog dismissal
+                    Future.delayed(Duration.zero, () {
+                      dialogState.setState(() {
+                        dialogState._markers.removeWhere((m) => m.id == marker.id);
+                        dialogState._repaintKey = UniqueKey();
+                      });
+                    });
+                  }
+                  return; // Return early to avoid the normal dialog close path
+                }
+                
+                // For existing markers
                 Navigator.of(context).pop(null);
               },
             ),
@@ -188,6 +213,7 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
       },
     );
 
+    // If we still have a selected type, update the marker
     if (selectedType != null) {
       // Check if we need to show a severity dialog
       int? severityLevel;
@@ -216,15 +242,15 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
         });
       }
     } else {
-      // User canceled, remove the marker immediately
-      setState(() {
-        _markers.removeWhere((m) => m.id == marker.id);
-      });
-    }
-    
-    // Force an additional rebuild to ensure the UI updates
-    if (mounted) {
-      setState(() {});
+      // Dialog was canceled, double-check that new markers are removed
+      if (isNewMarker) {
+        // For safety, make sure we remove the marker (in case the dialog action didn't work)
+        setState(() {
+          final beforeLength = _markers.length;
+          _markers.removeWhere((m) => m.id == marker.id);
+          _repaintKey = UniqueKey(); // Force repaint
+        });
+      }
     }
   }
 
@@ -328,6 +354,7 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
                       AspectRatio(
                         aspectRatio: 3/4, // Match the same aspect ratio for the painter
                         child: CustomPaint(
+                          key: _repaintKey,
                           size: Size.infinite,
                           painter: DamageMarkerPainter(
                             markers: _markers,

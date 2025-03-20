@@ -1,0 +1,70 @@
+import 'dart:io';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image/image.dart' as img;
+import 'package:path_provider/path_provider.dart';
+
+class StorageService {
+  static final FirebaseStorage _storage = FirebaseStorage.instance;
+
+  // Upload profile image and return download URL
+  static Future<String?> uploadProfileImage(File imageFile, String userId) async {
+    try {
+      // Compress image
+      final compressedFile = await compressImage(imageFile);
+      
+      // Create a reference to the location where we'll store the file
+      final storageRef = _storage.ref().child('profile_images/$userId.jpg');
+      
+      // Upload compressed file
+      await storageRef.putFile(compressedFile);
+      
+      // Get download URL
+      final downloadUrl = await storageRef.getDownloadURL();
+      
+      return downloadUrl;
+    } catch (e) {
+      print('Error uploading profile image: $e');
+      return null;
+    }
+  }
+
+  // Compress image to target size (approximately 100KB)
+  static Future<File> compressImage(File file) async {
+    // Read image file
+    final bytes = await file.readAsBytes();
+    final image = img.decodeImage(bytes);
+    
+    if (image == null) {
+      return file;
+    }
+
+    // Start with quality 85 and adjust if needed
+    int quality = 85;
+    
+    // Check original file size in KB
+    final originalSize = bytes.length / 1024;
+    
+    // Only compress if original is larger than target size
+    if (originalSize <= 100) {
+      return file;
+    }
+    
+    // Calculate target quality to get close to 100KB
+    // This is a simple heuristic - might need tuning for different image types
+    quality = (quality * (100 / originalSize)).round();
+    quality = quality.clamp(20, 90); // Keep quality between 20-90%
+
+    // Encode and compress the image
+    final compressedBytes = img.encodeJpg(image, quality: quality);
+    
+    // Create a temporary file to store the compressed image
+    final tempDir = await getTemporaryDirectory();
+    final tempPath = '${tempDir.path}/compressed_profile_image.jpg';
+    final compressedFile = File(tempPath);
+    
+    // Write compressed data to file
+    await compressedFile.writeAsBytes(compressedBytes);
+    
+    return compressedFile;
+  }
+} 

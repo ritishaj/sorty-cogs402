@@ -15,6 +15,7 @@ final sortData = SortData(
     thrifted: true,
     style: "Athleisure",
     timesWorn: "1 - 5 times",
+    price: "49.99",
   ),
   manualInputData: ManualInputData(
     damage: true,
