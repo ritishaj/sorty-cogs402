@@ -3,6 +3,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:io' show Platform;
 
+import 'package:sorty/screens/main_navigation.dart';
+
 class MapScreen extends StatefulWidget {
   final String? decision;
   const MapScreen({super.key, this.decision});
@@ -411,7 +413,18 @@ class MapScreenState extends State<MapScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             _removeOverlay();
-            Navigator.pop(context);
+            if (widget.decision == null) {
+              Navigator.pop(context);
+            } else {
+              // Navigate to home
+              Navigator.of(context).popUntil((route) => route.isFirst);
+              
+              // Use navigation key to go to home tab
+              final mainNavState = MainNavigation.navigationKey.currentState;
+              if (mainNavState != null) {
+                mainNavState.updateIndex(0);
+              }
+            }
           },
         ),
         title: Text(widget.decision != null 
