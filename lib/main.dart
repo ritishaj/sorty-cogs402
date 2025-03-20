@@ -50,7 +50,9 @@ class MyApp extends StatelessWidget {
               );
             }, 
             error: (error, __) => const Text('error loading auth status.'), 
-            loading: () => const Text('loading...'),
+            loading: () => const Scaffold(
+              backgroundColor: Colors.white,
+            ),
           );
         }
       ),
