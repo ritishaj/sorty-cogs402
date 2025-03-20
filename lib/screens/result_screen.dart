@@ -407,21 +407,7 @@ class ResultScreen extends StatelessWidget {
                     _buildActionButton(
                       'ACCEPT',
                       const Color(0xFFB39DDB),
-                      () {},
-                    ),
-                    const SizedBox(height: 16),
-                    _buildActionButton(
-                      'See where you can take your clothes',
-                      const Color(0xFFFCE4EC),
-                      () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => MapScreen(decision: sortData.decision),
-                          ),
-                        );
-                      },
-                      icon: Icons.map_outlined,
+                      () => _showAcceptanceDialog(context),
                     ),
                     const SizedBox(height: 16),
                     _buildActionButton(
@@ -488,6 +474,59 @@ class ResultScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  // Add new method to show acceptance dialog
+  void _showAcceptanceDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFFFFF3E0),
+          title: const Text(
+            'Thank you!',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2D2D2D),
+            ),
+          ),
+          content: const Text(
+            'Thank you for using Sorty, you have helped save the planet!',
+            style: TextStyle(
+              color: Color(0xFF2D2D2D),
+            ),
+          ),
+          actions: [
+            TextButton(
+              child: const Text(
+                'Close',
+                style: TextStyle(color: Color(0xFF757575)),
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+                _navigateToHome(context);
+              },
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFB39DDB),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('See where you can take your clothes'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MapScreen(decision: sortData.decision),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 
