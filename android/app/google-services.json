@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "864889282071",
+    "project_id": "sorty-ec203",
+    "storage_bucket": "sorty-ec203.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:864889282071:android:92379580c8d57dcfd48652",
+        "android_client_info": {
+          "package_name": "com.example.sorty"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjqCCcqL4X4ltJTBz-xp-M6Ctl3pKSwvk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
