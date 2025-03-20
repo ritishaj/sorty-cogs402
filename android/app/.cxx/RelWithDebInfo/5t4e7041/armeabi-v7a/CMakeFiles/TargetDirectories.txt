@@ -1,0 +1,2 @@
+/Users/peterscholtens/Desktop/sorty/android/app/.cxx/RelWithDebInfo/5t4e7041/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/peterscholtens/Desktop/sorty/android/app/.cxx/RelWithDebInfo/5t4e7041/armeabi-v7a/CMakeFiles/rebuild_cache.dir
