@@ -4,6 +4,7 @@ import 'package:sorty/screens/settings/get_help_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/screens/settings/our_story_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/services/auth_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -101,6 +102,120 @@ class SettingsScreen extends StatelessWidget {
                             MaterialPageRoute(builder: (context) => const OurStoryScreen()),
                           ),
                           const Color(0xFFF5F5F5),
+                        ),
+                        const SizedBox(height: 24),
+                        
+                        // Log Out Button
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.08),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            child: InkWell(
+                              onTap: () {
+                                // Show confirmation dialog
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return AlertDialog(
+                                      title: Text(
+                                        'Log Out',
+                                        style: GoogleFonts.poppins(
+                                          textStyle: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF2D2D2D),
+                                          ),
+                                        ),
+                                      ),
+                                      content: Text(
+                                        'Are you sure you want to log out?',
+                                        style: GoogleFonts.poppins(
+                                          textStyle: const TextStyle(
+                                            color: Color(0xFF2D2D2D),
+                                          ),
+                                        ),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.of(context).pop(),
+                                          child: Text(
+                                            'Cancel',
+                                            style: GoogleFonts.poppins(
+                                              textStyle: const TextStyle(
+                                                color: Color(0xFF8E7FFF),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).pop();
+                                            AuthService.signOut();
+                                          },
+                                          child: Text(
+                                            'Log Out',
+                                            style: GoogleFonts.poppins(
+                                              textStyle: const TextStyle(
+                                                color: Colors.red,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(16),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red.withOpacity(0.15),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: const Icon(
+                                        Icons.logout,
+                                        size: 24,
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Text(
+                                      'Log Out',
+                                      style: GoogleFonts.poppins(
+                                        textStyle: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    const Icon(
+                                      Icons.arrow_forward_ios,
+                                      size: 16,
+                                      color: Colors.red,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 24),
                       ],
