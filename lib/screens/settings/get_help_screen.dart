@@ -1,9 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 
 class GetHelpScreen extends StatelessWidget {
   const GetHelpScreen({super.key});
+
+  void _showToast(BuildContext context) {
+    final overlay = Overlay.of(context);
+    final toast = OverlayEntry(
+      builder: (context) => Positioned(
+        bottom: 50,
+        left: 0,
+        right: 0,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(25),
+            ),
+            child: Text(
+              'Email address Copied!',
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 14,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    overlay.insert(toast);
+
+    Future.delayed(const Duration(seconds: 2), () {
+      toast.remove();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,19 +117,19 @@ class GetHelpScreen extends StatelessWidget {
                         const SizedBox(height: 16),
                         InkWell(
                           borderRadius: BorderRadius.circular(16),
+                          onTap: () async {
+                            await Clipboard.setData(const ClipboardData(text: 'info@dreamstill.ca'));
+                            if (context.mounted) {
+                              _showToast(context);
+                            }
+                          },
                           child: _buildContactInfo(
                             'Email',
                             'info@dreamstill.ca',
                             Icons.email,
                             const Color(0xFFF5F5F5),
+                            showCopyIcon: true,
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildContactInfo(
-                          'Phone',
-                          '+1 778 888 8541',
-                          Icons.phone,
-                          const Color(0xFFF5F5F5),
                         ),
                         const SizedBox(height: 24),
                       ],
@@ -110,7 +144,7 @@ class GetHelpScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContactInfo(String label, String value, IconData icon, Color backgroundColor, {bool isClickable = false}) {
+  Widget _buildContactInfo(String label, String value, IconData icon, Color backgroundColor, {bool isClickable = false, bool showCopyIcon = false}) {
     return Container(
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -171,10 +205,10 @@ class GetHelpScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              if (isClickable)
+              if (showCopyIcon)
                 const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
+                  Icons.copy,
+                  size: 20,
                   color: Color(0xFF8E7FFF),
                 ),
             ],
