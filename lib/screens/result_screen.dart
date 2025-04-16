@@ -4,6 +4,7 @@ import 'package:sorty/models/sort_data.dart';
 import 'dart:io';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/map.dart';
+import 'package:sorty/services/sort_service.dart';
 
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
@@ -325,10 +326,6 @@ class ResultScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.expand_more),
-                      onPressed: () => Navigator.pop(context),
-                    ),
                     const SizedBox(height: 20),
                     const Text(
                       'We recommend you...',
@@ -472,7 +469,7 @@ class ResultScreen extends StatelessWidget {
 
   // Add new method to show acceptance dialog
   void _showAcceptanceDialog(BuildContext context) {
-    showDialog(
+showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -510,6 +507,19 @@ class ResultScreen extends StatelessWidget {
                 style: TextStyle(color: Color(0xFF757575)),
               ),
               onPressed: () {
+                SortService.updateSortData(
+                  sortData.sid,
+                  {
+                    'conditionScore': sortData.conditionScore,
+                    'decision': sortData.decision
+                  }
+                ).then((success) {
+                if (success) {
+                  print('Condition score and decision updated in Firebase');
+                } else {
+                  print('Failed to update final decision data in Firebase');
+                }
+              });
                 Navigator.of(context).pop();
                 _navigateToHome(context);
               },
@@ -521,6 +531,19 @@ class ResultScreen extends StatelessWidget {
               ),
               child: const Text('See the Map'),
               onPressed: () {
+                  SortService.updateSortData(
+                  sortData.sid,
+                  {
+                    'conditionScore': sortData.conditionScore,
+                    'decision': sortData.decision
+                  }
+                ).then((success) {
+                if (success) {
+                  print('Condition score and decision updated in Firebase');
+                } else {
+                  print('Failed to update final decision data in Firebase');
+                }
+              });
                 Navigator.of(context).pop(); // Close the dialog
                 
                 // Simply push to the map screen
@@ -595,6 +618,9 @@ class ResultScreen extends StatelessWidget {
                 style: TextStyle(color: Color(0xFF757575)),
               ),
               onPressed: () {
+                // Save sort data with rejection without reason
+                _saveRejectionData(sortData, null);
+                
                 // Navigate to home screen without feedback
                 Navigator.of(context).pop();
                 _navigateToHome(context);
@@ -607,8 +633,8 @@ class ResultScreen extends StatelessWidget {
               ),
               child: const Text('Submit Feedback'),
               onPressed: () {
-                // Here you would process the feedback if needed
-                print('Rejection reason: $rejectionReason');
+                // Save sort data with rejection reason
+                _saveRejectionData(sortData, rejectionReason);
                 
                 // Navigate to home screen after submitting feedback
                 Navigator.of(context).pop();
@@ -621,6 +647,37 @@ class ResultScreen extends StatelessWidget {
     );
   }
   
+  // Helper method to save rejection data to Firebase
+  void _saveRejectionData(SortData sortData, String? rejectionReason) {
+    // Update sortData with rejection status
+    sortData.decision = 'Rejected';
+    
+    // Save to Firebase with additional rejection info
+
+          SortService.updateSortData(
+        sortData.sid,
+        {
+          'conditionScore': sortData.conditionScore,
+          'decision': sortData.decision
+        }
+      ).then((success) {
+      if (success) {
+        // Add rejection reason to the sort document
+        if (rejectionReason != null && rejectionReason.isNotEmpty) {
+          SortService.addRejectionFeedback(sortData.sid, rejectionReason).then((_) {
+            print('Sort data with rejection feedback saved to Firebase');
+          }).catchError((error) {
+            print('Error saving rejection feedback: $error');
+          });
+        } else {
+          print('Sort data with rejection status saved to Firebase');
+        }
+      } else {
+        print('Failed to save rejection data to Firebase');
+      }
+    });
+  }
+  
   // Method to navigate back to the home screen
   void _navigateToHome(BuildContext context) {
     // This is a more direct approach to navigate to the home screen
@@ -630,10 +687,8 @@ class ResultScreen extends StatelessWidget {
     try {
       final mainNavState = MainNavigation.navigationKey.currentState;
       if (mainNavState != null) {
-        // Use setState to ensure the UI updates
-        mainNavState.setState(() {
-          mainNavState.updateIndex(0); // Use the public method to update index
-        });
+        // Call the public method directly
+        mainNavState.updateIndex(0);
       } else {
         print('MainNavigation state is null');
       }

@@ -52,6 +52,7 @@ dependencies:
   path_provider: ^2.1.5
   cached_network_image: ^3.4.1
   url_launcher: ^6.2.5          # For launching URLs and email links
+  uuid: ^4.3.3                  # For generating unique IDs
 
 dev_dependencies:
   flutter_test:

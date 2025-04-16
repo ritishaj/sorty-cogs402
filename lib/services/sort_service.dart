@@ -1,0 +1,343 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:sorty/models/damage_marker.dart';
+import 'package:sorty/models/manual_input_data.dart';
+import 'package:sorty/models/sort_data.dart';
+import 'package:sorty/models/survey_data.dart';
+import 'package:sorty/services/storage_service.dart';
+import 'package:uuid/uuid.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:path_provider/path_provider.dart';
+
+class SortService {
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final FirebaseStorage _storage = FirebaseStorage.instance;
+  static final CollectionReference _sortsCollection = _firestore.collection('sorts');
+  
+  // Store sort data in Firestore and images in Storage
+  static Future<bool> storeSortData(SortData sortData) async {
+    try {
+      // Get current user ID
+      final userId = FirebaseAuth.instance.currentUser?.uid;
+      if (userId == null) {
+        print('No authenticated user found');
+        return false;
+      }
+      
+      // Generate a unique ID for this sort if not already set
+      final String sortId = sortData.sid != 'fake_123' ? sortData.sid : const Uuid().v4();
+      
+      // Upload images to Firebase Storage
+      final Map<String, String> imageUrls = await _uploadSortImages(
+        sortId: sortId,
+        userId: userId,
+        front: sortData.front,
+        back: sortData.back,
+        tag: sortData.tag,
+      );
+      
+      // Prepare damage markers for Firestore
+      final List<Map<String, dynamic>> damageMarkersData = sortData.manualInputData.damageMarkers.map(
+        (marker) => marker.toMap()
+      ).toList();
+      
+      // Create survey data map
+      final Map<String, dynamic> surveyDataMap = {
+        'reason': sortData.surveyData.reason,
+        'timeOwning': sortData.surveyData.timeOwning,
+        'brand': sortData.surveyData.brand,
+        'thrifted': sortData.surveyData.thrifted,
+        'style': sortData.surveyData.style,
+        'timesWorn': sortData.surveyData.timesWorn,
+        'price': sortData.surveyData.price,
+      };
+      
+      // Create manual input data map
+      final Map<String, dynamic> manualInputDataMap = {
+        'damage': sortData.manualInputData.damage,
+        'tearsMoreThan2': sortData.manualInputData.tearsMoreThan2,
+        'tearsSizeMoreThan3': sortData.manualInputData.tearsSizeMoreThan3,
+        'seamBreakageSizeMoreThan5': sortData.manualInputData.seamBreakageSizeMoreThan5,
+        'damageMarkers': damageMarkersData,
+      };
+      
+      // Create the sort data document
+      await _sortsCollection.doc(sortId).set({
+        'userId': userId,
+        'sortId': sortId,
+        'imageUrls': imageUrls,
+        'surveyData': surveyDataMap,
+        'manualInputData': manualInputDataMap,
+        'decision': sortData.decision,
+        'conditionScore': sortData.conditionScore,
+        'price': sortData.price,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      
+      print('Sort data successfully stored with ID: $sortId');
+      return true;
+    } catch (e) {
+      print('Error storing sort data: $e');
+      return false;
+    }
+  }
+  
+  // Add rejection feedback to an existing sort record
+  static Future<bool> addRejectionFeedback(String sortId, String feedback) async {
+    try {
+      await _sortsCollection.doc(sortId).update({
+        'rejectionFeedback': feedback,
+        'rejectedAt': FieldValue.serverTimestamp(),
+      });
+      return true;
+    } catch (e) {
+      print('Error adding rejection feedback: $e');
+      return false;
+    }
+  }
+  
+  // Upload sort images to Firebase Storage
+  static Future<Map<String, String>> _uploadSortImages({
+    required String sortId,
+    required String userId,
+    required XFile? front,
+    required XFile? back,
+    required XFile? tag,
+  }) async {
+    final Map<String, String> imageUrls = {};
+    
+    // Helper function to upload a single image
+    Future<String?> uploadImage(XFile? imageFile, String imageName) async {
+      if (imageFile == null) return null;
+      
+      try {
+        // Convert XFile to File
+        final File file = File(imageFile.path);
+        
+        // Compress the image before uploading (target ~100KB)
+        final File compressedFile = await StorageService.compressImage(file);
+        
+        // Create a reference to where we'll store the file
+        final ref = _storage.ref().child('sorts/$userId/$sortId/$imageName.jpg');
+        
+        // Upload the compressed file
+        await ref.putFile(compressedFile);
+        
+        // Get the download URL
+        final downloadUrl = await ref.getDownloadURL();
+        
+        // Print file size information for debugging
+        final originalSize = file.lengthSync() / 1024;
+        final compressedSize = compressedFile.lengthSync() / 1024;
+        print('$imageName - Original: ${originalSize.toStringAsFixed(2)}KB, Compressed: ${compressedSize.toStringAsFixed(2)}KB');
+        
+        return downloadUrl;
+      } catch (e) {
+        print('Error uploading $imageName image: $e');
+        return null;
+      }
+    }
+    
+    // Upload each image
+    final frontUrl = await uploadImage(front, 'front');
+    if (frontUrl != null) imageUrls['front'] = frontUrl;
+    
+    final backUrl = await uploadImage(back, 'back');
+    if (backUrl != null) imageUrls['back'] = backUrl;
+    
+    final tagUrl = await uploadImage(tag, 'tag');
+    if (tagUrl != null) imageUrls['tag'] = tagUrl;
+    
+    return imageUrls;
+  }
+  
+  // Get all sort records for a user
+  static Stream<QuerySnapshot> getUserSorts(String userId) {
+    return _sortsCollection
+        .where('userId', isEqualTo: userId)
+        .orderBy('createdAt', descending: true)
+        .snapshots();
+  }
+  
+  // Get a specific sort record
+  static Future<DocumentSnapshot?> getSortById(String sortId) async {
+    try {
+      return await _sortsCollection.doc(sortId).get();
+    } catch (e) {
+      print('Error getting sort data: $e');
+      return null;
+    }
+  }
+  
+  // Get all sort records for dataset analysis
+  static Future<QuerySnapshot> getAllSorts({int limit = 100}) async {
+    try {
+      return await _sortsCollection
+          .orderBy('createdAt', descending: true)
+          .limit(limit)
+          .get();
+    } catch (e) {
+      print('Error getting all sort data: $e');
+      throw e;
+    }
+  }
+  
+  // Get sorts by decision type (for dataset analysis)
+  static Future<QuerySnapshot> getSortsByDecision(String decision) async {
+    try {
+      return await _sortsCollection
+          .where('decision', isEqualTo: decision)
+          .orderBy('createdAt', descending: true)
+          .get();
+    } catch (e) {
+      print('Error getting sorts by decision: $e');
+      throw e;
+    }
+  }
+  
+  // Export dataset in a format useful for machine learning
+  static Future<List<Map<String, dynamic>>> exportDatasetForML() async {
+    try {
+      final QuerySnapshot snapshot = await _sortsCollection.get();
+      final List<Map<String, dynamic>> dataset = [];
+      
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        
+        // Create a simplified dataset entry with key information
+        final entry = {
+          'sortId': data['sortId'],
+          'decision': data['decision'],
+          'conditionScore': data['conditionScore'],
+          'hasDamage': data['manualInputData']?['damage'] ?? false,
+          'damageTypes': _extractDamageTypes(data),
+          'brand': data['surveyData']?['brand'],
+          'imageUrls': data['imageUrls'],
+          'timeOwning': data['surveyData']?['timeOwning'],
+          'timesWorn': data['surveyData']?['timesWorn'],
+          'createdAt': data['createdAt'],
+          'rejectionFeedback': data['rejectionFeedback'],
+        };
+        
+        dataset.add(entry);
+      }
+      
+      return dataset;
+    } catch (e) {
+      print('Error exporting dataset: $e');
+      throw e;
+    }
+  }
+  
+  // Helper method to extract damage types from Firestore document
+  static List<String>? _extractDamageTypes(Map<String, dynamic> data) {
+    try {
+      final damageMarkers = data['manualInputData']?['damageMarkers'] as List<dynamic>?;
+      if (damageMarkers == null || damageMarkers.isEmpty) return null;
+      
+      // Extract unique damage types from all markers
+      final damageTypes = damageMarkers
+          .map((marker) => marker['damageType'] as String)
+          .toSet()
+          .toList();
+          
+      return damageTypes;
+    } catch (e) {
+      print('Error extracting damage types: $e');
+      return null;
+    }
+  }
+  
+  // Upload images with visible damage markers for dataset purposes
+  static Future<Map<String, String>> uploadMarkedImages({
+    required String sortId,
+    required String userId,
+    required List<ui.Image?> markedImages,
+    required List<String> imageTypes,
+  }) async {
+    final Map<String, String> markedImageUrls = {};
+    
+    for (int i = 0; i < markedImages.length; i++) {
+      if (markedImages[i] != null) {
+        try {
+          final ui.Image image = markedImages[i]!;
+          final String imageType = '${imageTypes[i]}_marked';
+          
+          // Convert ui.Image to bytes
+          final data = await _imageToBytes(image);
+          
+          // Create a temporary file to store the image
+          final tempDir = await getTemporaryDirectory();
+          final tempFile = File('${tempDir.path}/$imageType.png');
+          await tempFile.writeAsBytes(data);
+          
+          // Compress the image
+          final compressedFile = await StorageService.compressImage(tempFile);
+          
+          // Upload to Firebase Storage
+          final ref = _storage.ref().child('sorts/$userId/$sortId/$imageType.png');
+          await ref.putFile(compressedFile);
+          
+          // Get download URL
+          final url = await ref.getDownloadURL();
+          markedImageUrls[imageType] = url;
+          
+          print('Uploaded marked image: $imageType');
+        } catch (e) {
+          print('Error uploading marked image ${imageTypes[i]}: $e');
+        }
+      }
+    }
+    
+    // Update the sort document with marked image URLs if any were uploaded
+    if (markedImageUrls.isNotEmpty) {
+      try {
+        await _sortsCollection.doc(sortId).update({
+          'markedImageUrls': markedImageUrls,
+        });
+        print('Updated sort document with marked image URLs');
+      } catch (e) {
+        print('Error updating sort document with marked image URLs: $e');
+      }
+    }
+    
+    return markedImageUrls;
+  }
+  
+  // Helper method to convert ui.Image to bytes
+  static Future<Uint8List> _imageToBytes(ui.Image image) async {
+    final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    return byteData!.buffer.asUint8List();
+  }
+  
+  // Captures a screenshot of a widget containing damage markers
+  static Future<ui.Image?> captureMarkedImage(GlobalKey widgetKey) async {
+    try {
+      final RenderRepaintBoundary boundary = 
+          widgetKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      return image;
+    } catch (e) {
+      print('Error capturing marked image: $e');
+      return null;
+    }
+  }
+  
+  // Update specific fields in an existing sort document
+  static Future<bool> updateSortData(String sortId, Map<String, dynamic> updateData) async {
+    try {
+      await _sortsCollection.doc(sortId).update(updateData);
+      print('Successfully updated sort data for $sortId');
+      return true;
+    } catch (e) {
+      print('Error updating sort data: $e');
+      return false;
+    }
+  }
+} 
