@@ -6,8 +6,11 @@ import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/models/survey_data.dart';
 import 'package:sorty/widgets/damage_marker_dialog.dart';
 import 'dart:io';
+import 'package:sorty/services/sort_service.dart';
 
 import 'package:sorty/screens/result_screen.dart';
+import 'package:uuid/uuid.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SortClothesScreen extends StatefulWidget {
   const SortClothesScreen({super.key});
@@ -34,6 +37,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   final _priceController = TextEditingController();
   bool _priceUnknown = false;
   String? _price = '';
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -350,14 +354,35 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.all(20.0),
-                          child: ElevatedButton(
-                            onPressed: _validateAndSubmit,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.pink[100],
-                              foregroundColor: Colors.black,
-                              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                          child: Container(
+                            width: 250, // Fixed width to prevent size changes
+                            height: 60, // Fixed height
+                            child: ElevatedButton(
+                              onPressed: _validateAndSubmit,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.pink[100],
+                                foregroundColor: Colors.black,
+                                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                                // Add minimumSize to prevent the button from shrinking
+                                minimumSize: Size(250, 60),
+                              ),
+                              child: _isSubmitting 
+                                  ? Row(
+                                      mainAxisAlignment: MainAxisAlignment.center, // Center the content
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.0,
+                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : const Center(child: Text('Submit Assessment')), // Wrap in Center for consistency
                             ),
-                            child: const Text('Submit Assessment'),
                           ),
                         ),
                       ],
@@ -411,16 +436,41 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   Widget _buildTrianglePreview() {
     return Column(
       children: [
-        const SizedBox(height: 8),
-        const Text(
-          "Tap any image to mark damage areas",
-          style: TextStyle(
-            color: Colors.grey,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
+        const SizedBox(height: 16),
+        Container(
+          width: MediaQuery.of(context).size.width * 0.85, // Constrain width to prevent overflow
+          padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.pink[100]!.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.pink[100]!, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.touch_app,
+                color: Colors.pink[100],
+                size: 20,
+              ),
+              SizedBox(width: 6),
+              Flexible(
+                child: const Text(
+                  "Tap images to mark damage areas",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.2,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
         SizedBox(
           width: 300,  // Increased from 250 to 300
           height: 250,  // Increased from 200 to 250
@@ -463,6 +513,13 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: Colors.white, width: 2),
+            boxShadow: !isTagImage && _damageMarkers[index].isEmpty ? [
+              BoxShadow(
+                color: Colors.pink[100]!.withOpacity(0.6),
+                blurRadius: 8,
+                spreadRadius: 1,
+              )
+            ] : null,
           ),
           child: ClipOval(
             child: Stack(
@@ -572,38 +629,46 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
         // Add Damage Marker Button with text - only for non-tag images with no existing damage markers
         if (!isTagImage && _damageMarkers[index].isEmpty)
           Positioned(
-            bottom: 15,
-            right: 0,
-            left: 0,
+            bottom: 10,
+            right: 10,
+            left: 10,
             child: Center(
               child: Material(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(16),
                 clipBehavior: Clip.hardEdge,
                 child: InkWell(
                   onTap: () => _showDamageMarkerDialog(image, index),
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    width: 100, // Further reduced width to prevent overflow
+                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: Colors.pink[100]!.withOpacity(0.5), width: 0.5),
+                      color: Colors.pink[100]!.withOpacity(0.9),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 5,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.add,
-                          color: Colors.pink[100],
+                          Icons.add_circle_outline,
+                          color: Colors.white,
                           size: 12,
                         ),
-                        SizedBox(width: 3),
                         Text(
-                          'damage',
+                          'ADD DAMAGE',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 10,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
@@ -680,6 +745,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   }
 
   void _validateAndSubmit() {
+    print('BUTTON DEBUG: _validateAndSubmit called');
     // Check if any survey fields were filled but not all (only validate if user started the survey)
     bool partialSurvey = _selectedReason != null || 
                          _selectedTimeOwning != null || 
@@ -736,6 +802,13 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   }
 
   void _submitAllData() {
+    print('BUTTON DEBUG: _submitAllData started');
+    // Set loading state to true before starting the upload
+    setState(() {
+      _isSubmitting = true;
+    });
+    print('BUTTON DEBUG: _isSubmitting set to true: $_isSubmitting');
+    
     // Get all damage markers from all images
     List<DamageMarker> allMarkers = [
       ..._damageMarkers[0],
@@ -781,8 +854,11 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
           )
         : null;
     
+    // Generate a unique ID for this sort session
+    final String sortId = const Uuid().v4();
+    
     SortData sortData = SortData(
-      sid: 'fake_123',
+      sid: sortId,
       front: _images[0] != null ? XFile(_images[0]!.path) : null,
       back: _images[1] != null ? XFile(_images[1]!.path) : null,
       tag: _images[2] != null ? XFile(_images[2]!.path) : null,
@@ -801,12 +877,75 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       conditionScore: 0,
     );
     
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ResultScreen(sortData: sortData),
-      ),
-    );
+    print('BUTTON DEBUG: About to call SortService.storeSortData');
+    
+    // Store the sort data to Firebase
+    SortService.storeSortData(sortData).then((success) async {
+      print('BUTTON DEBUG: SortService.storeSortData completed with success: $success');
+      print('BUTTON DEBUG: _isSubmitting should still be true: $_isSubmitting');
+      
+      if (success) {
+        print('Sort data stored successfully in Firebase');
+        
+        // If there are marked images, upload them as well
+        final markedImages = DamageMarkerCache.getAllMarkedImages();
+        if (markedImages.any((img) => img != null)) {
+          print('BUTTON DEBUG: About to upload marked images');
+          try {
+            // Get current user ID
+            final userId = FirebaseAuth.instance.currentUser?.uid;
+            if (userId != null) {
+              // Upload the marked images
+              await SortService.uploadMarkedImages(
+                sortId: sortId,
+                userId: userId,
+                markedImages: markedImages,
+                imageTypes: ['front', 'back', 'tag'],
+              );
+              print('BUTTON DEBUG: Marked images uploaded successfully');
+              print('BUTTON DEBUG: _isSubmitting should still be true: $_isSubmitting');
+            }
+          } catch (e) {
+            print('Error uploading marked images: $e');
+          } finally {
+            // Clear the cached marked images
+            DamageMarkerCache.clearAll();
+          }
+        }
+      } else {
+        print('Failed to store sort data in Firebase');
+        // Show error message to user
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to save data to cloud - proceeding anyway')),
+        );
+      }
+      
+      print('BUTTON DEBUG: About to navigate to ResultScreen');
+      print('BUTTON DEBUG: _isSubmitting before navigation: $_isSubmitting');
+      
+      // Continue with navigation to results screen - don't reset _isSubmitting here
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ResultScreen(sortData: sortData),
+          ),
+        );
+      }
+      
+    }).catchError((error) {
+      // Handle any errors and reset the loading state
+      print('BUTTON DEBUG: Error in submitAllData: $error');
+      if (mounted) {
+        setState(() {
+          // _isSubmitting = false;
+        });
+        print('BUTTON DEBUG: _isSubmitting reset to false due to error: $_isSubmitting');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('An error occurred while submitting data')),
+        );
+      }
+    });
   }
 
   // Add method to show damage marker dialog

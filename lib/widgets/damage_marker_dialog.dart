@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:sorty/models/damage_marker.dart';
+import 'package:sorty/services/sort_service.dart';
+import 'dart:ui' as ui;
 
 class DamageMarkerDialog extends StatefulWidget {
   final File imageFile;
@@ -28,6 +30,9 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
   Offset? _currentPosition;
   double _currentRadius = 30.0;
   Key _repaintKey = UniqueKey();
+  
+  // Add a GlobalKey to capture the image with markers
+  final GlobalKey _imageKey = GlobalKey();
   
   final List<String> _damageTypes = [
     'Stain',
@@ -337,34 +342,37 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
                       }
                     }
                   },
-                  child: Stack(
-                    children: [
-                      AspectRatio(
-                        aspectRatio: 3/4, // Fixed 3:4 aspect ratio (width:height)
-                        child: Container(
-                          width: double.infinity,
-                          height: double.infinity,
-                          child: Image.file(
-                            widget.imageFile,
-                            fit: BoxFit.cover, // Use cover to crop if needed
-                            alignment: Alignment.center, // Center the image
+                  child: RepaintBoundary(
+                    key: _imageKey,
+                    child: Stack(
+                      children: [
+                        AspectRatio(
+                          aspectRatio: 3/4, // Fixed 3:4 aspect ratio (width:height)
+                          child: Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            child: Image.file(
+                              widget.imageFile,
+                              fit: BoxFit.cover, // Use cover to crop if needed
+                              alignment: Alignment.center, // Center the image
+                            ),
                           ),
                         ),
-                      ),
-                      AspectRatio(
-                        aspectRatio: 3/4, // Match the same aspect ratio for the painter
-                        child: CustomPaint(
-                          key: _repaintKey,
-                          size: Size.infinite,
-                          painter: DamageMarkerPainter(
-                            markers: _markers,
-                            currentPosition: _currentPosition,
-                            currentRadius: _currentRadius,
-                            isDrawing: _isDrawing,
+                        AspectRatio(
+                          aspectRatio: 3/4, // Match the same aspect ratio for the painter
+                          child: CustomPaint(
+                            key: _repaintKey,
+                            size: Size.infinite,
+                            painter: DamageMarkerPainter(
+                              markers: _markers,
+                              currentPosition: _currentPosition,
+                              currentRadius: _currentRadius,
+                              isDrawing: _isDrawing,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -403,6 +411,9 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
                       return;
                     }
                     
+                    // Capture the image with markers for dataset
+                    _captureMarkedImage();
+                    
                     widget.onSaveMarkers(_markers);
                     Navigator.of(context).pop();
                   },
@@ -418,6 +429,46 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
         ),
       ),
     );
+  }
+  
+  // New method to capture the image with damage markers
+  Future<void> _captureMarkedImage() async {
+    try {
+      final markedImage = await SortService.captureMarkedImage(_imageKey);
+      if (markedImage != null) {
+        // Store the captured image in a temporary variable - the parent component
+        // will handle the actual uploading via SortService.uploadMarkedImages
+        DamageMarkerCache.setMarkedImage(widget.imageIndex, markedImage);
+        print('Captured image with markers for index ${widget.imageIndex}');
+      }
+    } catch (e) {
+      print('Error capturing image with markers: $e');
+    }
+  }
+}
+
+// Helper class to store captured marked images between components
+class DamageMarkerCache {
+  static final Map<int, ui.Image> _markedImages = {};
+  
+  static void setMarkedImage(int index, ui.Image image) {
+    _markedImages[index] = image;
+  }
+  
+  static ui.Image? getMarkedImage(int index) {
+    return _markedImages[index];
+  }
+  
+  static List<ui.Image?> getAllMarkedImages() {
+    return [
+      _markedImages[0],
+      _markedImages[1],
+      _markedImages[2],
+    ];
+  }
+  
+  static void clearAll() {
+    _markedImages.clear();
   }
 }
 
