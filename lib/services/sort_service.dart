@@ -101,7 +101,7 @@ class SortService {
     }
   }
   
-  // Upload sort images to Firebase Storage
+  // Upload sort images to Firebase Storage with parallel processing
   static Future<Map<String, String>> _uploadSortImages({
     required String sortId,
     required String userId,
@@ -138,17 +138,35 @@ class SortService {
       }
     }
     
-    // Upload each image
-    final frontUrl = await uploadImage(front, 'front');
-    if (frontUrl != null) imageUrls['front'] = frontUrl;
+    // Start all uploads in parallel
+    final frontUpload = uploadImage(front, 'front');
+    final backUpload = uploadImage(back, 'back');
+    final tagUpload = uploadImage(tag, 'tag');
     
-    final backUrl = await uploadImage(back, 'back');
-    if (backUrl != null) imageUrls['back'] = backUrl;
+    // Wait for all uploads to complete
+    final results = await Future.wait([frontUpload, backUpload, tagUpload]);
     
-    final tagUrl = await uploadImage(tag, 'tag');
-    if (tagUrl != null) imageUrls['tag'] = tagUrl;
+    // Assign results to the map
+    if (results[0] != null) imageUrls['front'] = results[0]!;
+    if (results[1] != null) imageUrls['back'] = results[1]!;
+    if (results[2] != null) imageUrls['tag'] = results[2]!;
     
     return imageUrls;
+  }
+  
+  // Background upload for sort data and images
+  static Future<void> backgroundStoreSortData(SortData sortData, Function(bool) onComplete) async {
+    // Create an isolate or compute to handle the upload in the background
+    // For now we'll use a microtask to move it off the main thread
+    Future.microtask(() async {
+      try {
+        final result = await storeSortData(sortData);
+        onComplete(result);
+      } catch (e) {
+        print('Error in background upload: $e');
+        onComplete(false);
+      }
+    });
   }
   
   // Get all sort records for a user
@@ -299,6 +317,86 @@ class SortService {
     }
     
     return markedImageUrls;
+  }
+  
+  // Upload marked images in parallel
+  static Future<Map<String, String>> uploadMarkedImagesParallel({
+    required String sortId,
+    required String userId,
+    required List<ui.Image?> markedImages,
+    required List<String> imageTypes,
+  }) async {
+    final Map<String, String> markedImageUrls = {};
+    final List<Future<MapEntry<String, String>?>> uploadTasks = [];
+    
+    for (int i = 0; i < markedImages.length; i++) {
+      if (markedImages[i] != null) {
+        final upload = _uploadMarkedImage(
+          sortId: sortId,
+          userId: userId,
+          image: markedImages[i]!,
+          imageType: imageTypes[i],
+        );
+        uploadTasks.add(upload);
+      }
+    }
+    
+    // Wait for all uploads to complete
+    final results = await Future.wait(uploadTasks);
+    
+    // Process results
+    for (final entry in results) {
+      if (entry != null) {
+        markedImageUrls[entry.key] = entry.value;
+      }
+    }
+    
+    // Update the sort document with marked image URLs if any were uploaded
+    if (markedImageUrls.isNotEmpty) {
+      try {
+        await _sortsCollection.doc(sortId).update({
+          'markedImageUrls': markedImageUrls,
+        });
+      } catch (e) {
+        print('Error updating sort document with marked image URLs: $e');
+      }
+    }
+    
+    return markedImageUrls;
+  }
+  
+  // Helper method to upload a single marked image
+  static Future<MapEntry<String, String>?> _uploadMarkedImage({
+    required String sortId,
+    required String userId,
+    required ui.Image image,
+    required String imageType,
+  }) async {
+    try {
+      final String markedImageType = '${imageType}_marked';
+      
+      // Convert ui.Image to bytes
+      final data = await _imageToBytes(image);
+      
+      // Create a temporary file to store the image
+      final tempDir = await getTemporaryDirectory();
+      final tempFile = File('${tempDir.path}/$markedImageType.png');
+      await tempFile.writeAsBytes(data);
+      
+      // Compress the image
+      final compressedFile = await StorageService.compressImage(tempFile);
+      
+      // Upload to Firebase Storage
+      final ref = _storage.ref().child('sorts/$userId/$sortId/$markedImageType.png');
+      await ref.putFile(compressedFile);
+      
+      // Get download URL
+      final url = await ref.getDownloadURL();
+      return MapEntry(markedImageType, url);
+    } catch (e) {
+      print('Error uploading marked image $imageType: $e');
+      return null;
+    }
   }
   
   // Helper method to convert ui.Image to bytes

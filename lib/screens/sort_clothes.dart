@@ -848,39 +848,12 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       conditionScore: 0,
     );
     
-    // Store the sort data to Firebase
-    SortService.storeSortData(sortData).then((success) async {
-      if (success) {
-        // If there are marked images, upload them as well
-        final markedImages = DamageMarkerCache.getAllMarkedImages();
-        if (markedImages.any((img) => img != null)) {
-          try {
-            // Get current user ID
-            final userId = FirebaseAuth.instance.currentUser?.uid;
-            if (userId != null) {
-              // Upload the marked images
-              await SortService.uploadMarkedImages(
-                sortId: sortId,
-                userId: userId,
-                markedImages: markedImages,
-                imageTypes: ['front', 'back', 'tag'],
-              );
-            }
-          } catch (e) {
-            // Handle error silently
-          } finally {
-            // Clear the cached marked images
-            DamageMarkerCache.clearAll();
-          }
-        }
-      } else {
-        // Show error message to user
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to save data to cloud - proceeding anyway')),
-        );
-      }
-      
-      // Continue with navigation to results screen - don't reset _isSubmitting here
+    // Cache marked images for background upload
+    final markedImages = DamageMarkerCache.getAllMarkedImages();
+  
+    
+    // Navigate to results screen first
+    Future.delayed(const Duration(milliseconds: 1200), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -889,17 +862,62 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
           ),
         );
       }
-      
-    }).catchError((error) {
-      // Handle any errors and reset the loading state
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('An error occurred while submitting data')),
-        );
+    });
+    
+    // Start background upload
+    SortService.backgroundStoreSortData(sortData, (success) async {
+      if (success) {
+        if (markedImages.any((img) => img != null)) {
+          try {
+            // Get current user ID
+            final userId = FirebaseAuth.instance.currentUser?.uid;
+            if (userId != null) {
+              // Upload the marked images in parallel
+              await SortService.uploadMarkedImagesParallel(
+                sortId: sortId,
+                userId: userId,
+                markedImages: markedImages,
+                imageTypes: ['front', 'back', 'tag'],
+              ).catchError((e) {
+                // If marked images fail, show a notification but don't stop the flow
+                _showBackgroundUploadError("Some damage markers couldn't be uploaded");
+              });
+            }
+          } catch (e) {
+            print('Error uploading marked images: $e');
+            _showBackgroundUploadError("Some damage markers couldn't be uploaded");
+          } finally {
+            // Clear the cached marked images
+            DamageMarkerCache.clearAll();
+          }
+        }
+      } else {
+        // Show error notification for main data upload failure
+        _showBackgroundUploadError('Failed to save your data to the cloud');
       }
+    });
+  }
+  
+  // Helper method to show a background upload error notification
+  void _showBackgroundUploadError(String message) {
+    // This will be called from a background context, so we need to run it on the UI thread if possible
+    if (!mounted) return;
+    
+    // Use a post callback to ensure we're on the UI thread
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final scaffoldMessenger = ScaffoldMessenger.of(context);
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.red[700],
+          duration: const Duration(seconds: 3),
+          action: SnackBarAction(
+            label: 'DISMISS',
+            textColor: Colors.white,
+            onPressed: () => scaffoldMessenger.hideCurrentSnackBar(),
+          ),
+        ),
+      );
     });
   }
 
