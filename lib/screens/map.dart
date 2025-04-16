@@ -414,16 +414,24 @@ class MapScreenState extends State<MapScreen> {
           onPressed: () {
             _removeOverlay();
             if (widget.decision == null) {
+              print('Navigating back to home');
               Navigator.pop(context);
+
             } else {
-              // Navigate to home
-              Navigator.of(context).popUntil((route) => route.isFirst);
-              
-              // Use navigation key to go to home tab
-              final mainNavState = MainNavigation.navigationKey.currentState;
-              if (mainNavState != null) {
-                mainNavState.updateIndex(0);
-              }
+                  Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+    
+    // Use the main navigation key to force the index to 0 (home)
+    try {
+      final mainNavState = MainNavigation.navigationKey.currentState;
+      if (mainNavState != null) {
+        // Call the public method directly
+        mainNavState.updateIndex(0);
+      } else {
+        print('MainNavigation state is null');
+      }
+    } catch (e) {
+      print('Could not access MainNavigation: $e');
+    }
             }
           },
         ),

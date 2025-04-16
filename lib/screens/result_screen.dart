@@ -566,7 +566,7 @@ showDialog(
     
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           backgroundColor: const Color(0xFFFFF3E0),
           title: const Text(
@@ -621,8 +621,10 @@ showDialog(
                 // Save sort data with rejection without reason
                 _saveRejectionData(sortData, null);
                 
-                // Navigate to home screen without feedback
-                Navigator.of(context).pop();
+                // Close dialog first
+                Navigator.of(dialogContext).pop();
+                
+                // Then navigate to home screen without feedback
                 _navigateToHome(context);
               },
             ),
@@ -636,8 +638,10 @@ showDialog(
                 // Save sort data with rejection reason
                 _saveRejectionData(sortData, rejectionReason);
                 
-                // Navigate to home screen after submitting feedback
-                Navigator.of(context).pop();
+                // Close dialog first
+                Navigator.of(dialogContext).pop();
+                
+                // Then navigate to home screen after submitting feedback
                 _navigateToHome(context);
               },
             ),
@@ -653,14 +657,13 @@ showDialog(
     sortData.decision = 'Rejected';
     
     // Save to Firebase with additional rejection info
-
-          SortService.updateSortData(
-        sortData.sid,
-        {
-          'conditionScore': sortData.conditionScore,
-          'decision': sortData.decision
-        }
-      ).then((success) {
+    SortService.updateSortData(
+      sortData.sid,
+      {
+        'conditionScore': sortData.conditionScore,
+        'decision': sortData.decision
+      }
+    ).then((success) {
       if (success) {
         // Add rejection reason to the sort document
         if (rejectionReason != null && rejectionReason.isNotEmpty) {
@@ -680,8 +683,8 @@ showDialog(
   
   // Method to navigate back to the home screen
   void _navigateToHome(BuildContext context) {
-    // This is a more direct approach to navigate to the home screen
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    // Navigate to the first route (home) and clear the stack
+    Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
     
     // Use the main navigation key to force the index to 0 (home)
     try {

@@ -745,7 +745,6 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   }
 
   void _validateAndSubmit() {
-    print('BUTTON DEBUG: _validateAndSubmit called');
     // Check if any survey fields were filled but not all (only validate if user started the survey)
     bool partialSurvey = _selectedReason != null || 
                          _selectedTimeOwning != null || 
@@ -771,43 +770,15 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       return;
     }
     
-    // Print out all selected data
-    print('\n===== SELECTED DATA =====');
-    print('Survey Data:');
-    print('- Reason: ${_selectedReason ?? "Not provided"}');
-    print('- Time Owning: ${_selectedTimeOwning ?? "Not provided"}');
-    print('- Brand: ${(_brandName != null && _brandName!.isNotEmpty) ? _brandName : "Not provided"}');
-    print('- Thrifted: ${_isThrifted == null ? "Not provided" : (_isThrifted! ? "Yes" : "No")}');
-    print('- Style: ${_selectedStyle ?? "Not provided"}');
-    print('- Times Worn: ${_selectedTimesWorn ?? "Not provided"}');
-    print('- Price: ${(_price != null && _price!.isNotEmpty) ? _price : "Not provided"}');
-    
-    print('\nDamage Markers:');
-    for (int i = 0; i < _damageMarkers.length; i++) {
-      String imageType = i == 0 ? "Front" : (i == 1 ? "Back" : "Tag");
-      print('- $imageType Image: ${_damageMarkers[i].length} damage markers');
-      
-      for (int j = 0; j < _damageMarkers[i].length; j++) {
-        DamageMarker marker = _damageMarkers[i][j];
-        String severityText = marker.severityLevel != null 
-            ? "(Severity: ${marker.severityLevel})" 
-            : "";
-        print('  ${j + 1}. ${marker.damageType} $severityText');
-      }
-    }
-    print('==========================\n');
-    
     // Proceed with data submission
     _submitAllData();
   }
 
   void _submitAllData() {
-    print('BUTTON DEBUG: _submitAllData started');
     // Set loading state to true before starting the upload
     setState(() {
       _isSubmitting = true;
     });
-    print('BUTTON DEBUG: _isSubmitting set to true: $_isSubmitting');
     
     // Get all damage markers from all images
     List<DamageMarker> allMarkers = [
@@ -877,20 +848,12 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       conditionScore: 0,
     );
     
-    print('BUTTON DEBUG: About to call SortService.storeSortData');
-    
     // Store the sort data to Firebase
     SortService.storeSortData(sortData).then((success) async {
-      print('BUTTON DEBUG: SortService.storeSortData completed with success: $success');
-      print('BUTTON DEBUG: _isSubmitting should still be true: $_isSubmitting');
-      
       if (success) {
-        print('Sort data stored successfully in Firebase');
-        
         // If there are marked images, upload them as well
         final markedImages = DamageMarkerCache.getAllMarkedImages();
         if (markedImages.any((img) => img != null)) {
-          print('BUTTON DEBUG: About to upload marked images');
           try {
             // Get current user ID
             final userId = FirebaseAuth.instance.currentUser?.uid;
@@ -902,26 +865,20 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                 markedImages: markedImages,
                 imageTypes: ['front', 'back', 'tag'],
               );
-              print('BUTTON DEBUG: Marked images uploaded successfully');
-              print('BUTTON DEBUG: _isSubmitting should still be true: $_isSubmitting');
             }
           } catch (e) {
-            print('Error uploading marked images: $e');
+            // Handle error silently
           } finally {
             // Clear the cached marked images
             DamageMarkerCache.clearAll();
           }
         }
       } else {
-        print('Failed to store sort data in Firebase');
         // Show error message to user
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to save data to cloud - proceeding anyway')),
         );
       }
-      
-      print('BUTTON DEBUG: About to navigate to ResultScreen');
-      print('BUTTON DEBUG: _isSubmitting before navigation: $_isSubmitting');
       
       // Continue with navigation to results screen - don't reset _isSubmitting here
       if (mounted) {
@@ -935,12 +892,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       
     }).catchError((error) {
       // Handle any errors and reset the loading state
-      print('BUTTON DEBUG: Error in submitAllData: $error');
       if (mounted) {
         setState(() {
-          // _isSubmitting = false;
+          _isSubmitting = false;
         });
-        print('BUTTON DEBUG: _isSubmitting reset to false due to error: $_isSubmitting');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('An error occurred while submitting data')),
         );
