@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/map.dart';
 import 'package:sorty/services/sort_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
@@ -484,7 +485,71 @@ class ResultScreen extends StatelessWidget {
 
   // Add new method to show acceptance dialog
   void _showAcceptanceDialog(BuildContext context) {
-showDialog(
+    // First check if the decision is recycle
+    if (sortData.decision == 'Recycle') {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            backgroundColor: const Color(0xFFFFF3E0),
+            title: const Text(
+              'Consider Upcycling!',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2D2D2D),
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Before checking the map and seeing where you can recycle your item, have you considered upcycling?',
+                  style: TextStyle(
+                    color: Color(0xFF2D2D2D),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                InkWell(
+                  onTap: () async {
+                    final url = Uri.parse('https://greensuggest.com/product/#download-app');
+                    if (await canLaunchUrl(url)) {
+                      await launchUrl(url);
+                    }
+                  },
+                  child: const Text(
+                    'Learn more about upcycling options',
+                    style: TextStyle(
+                      color: Colors.blue,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                child: const Text(
+                  'Continue to Map',
+                  style: TextStyle(color: Color(0xFF757575)),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  _showOriginalAcceptanceDialog(context);
+                },
+              ),
+            ],
+          );
+        },
+      );
+    } else {
+      _showOriginalAcceptanceDialog(context);
+    }
+  }
+
+  // Move the original dialog logic to a separate method
+  void _showOriginalAcceptanceDialog(BuildContext context) {
+    showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -529,12 +594,12 @@ showDialog(
                     'decision': sortData.decision
                   }
                 ).then((success) {
-                if (success) {
-                  print('Condition score and decision updated in Firebase');
-                } else {
-                  print('Failed to update final decision data in Firebase');
-                }
-              });
+                  if (success) {
+                    print('Condition score and decision updated in Firebase');
+                  } else {
+                    print('Failed to update final decision data in Firebase');
+                  }
+                });
                 Navigator.of(context).pop();
                 _navigateToHome(context);
               },
@@ -546,22 +611,20 @@ showDialog(
               ),
               child: const Text('See the Map'),
               onPressed: () {
-                  SortService.updateSortData(
+                SortService.updateSortData(
                   sortData.sid,
                   {
                     'conditionScore': sortData.conditionScore,
                     'decision': sortData.decision
                   }
                 ).then((success) {
-                if (success) {
-                  print('Condition score and decision updated in Firebase');
-                } else {
-                  print('Failed to update final decision data in Firebase');
-                }
-              });
-                Navigator.of(context).pop(); // Close the dialog
-                
-                // Simply push to the map screen
+                  if (success) {
+                    print('Condition score and decision updated in Firebase');
+                  } else {
+                    print('Failed to update final decision data in Firebase');
+                  }
+                });
+                Navigator.of(context).pop();
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) => MapScreen(decision: sortData.decision),
