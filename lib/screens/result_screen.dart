@@ -61,8 +61,11 @@ class ResultScreen extends StatelessWidget {
       
       // If damage is shrinkage at any level, then donate
       if(sortData.manualInputData.damageType!.contains('Shrinkage')){
-        if(sortData.manualInputData.shrinkageDamageLevel! < finalConditionScore){
-          finalConditionScore = sortData.manualInputData.shrinkageDamageLevel!;
+        // Default to damage level 2 if not specified or null
+        int shrinkageDamageLevel = sortData.manualInputData.shrinkageDamageLevel ?? 2;
+        
+        if(shrinkageDamageLevel < finalConditionScore){
+          finalConditionScore = shrinkageDamageLevel;
           finalDecision = 'Donate';
           finalPrice = await getEstimatedPrice(sortData.front!);
         }
@@ -70,8 +73,11 @@ class ResultScreen extends StatelessWidget {
 
       // if damage is stain
       if(sortData.manualInputData.damageType!.contains('Stain')){
+        // Default to damage level 2 if not specified or null
+        int stainDamageLevel = sortData.manualInputData.stainDamageLevel ?? 2;
+        
         // If condition equals 4, then run it through google api and find out how much did the original item cost
-        if(sortData.manualInputData.stainDamageLevel == 4){
+        if(stainDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
 
           if(price > 20){
@@ -92,7 +98,7 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If condition equals 3, then donate
-        if(sortData.manualInputData.stainDamageLevel == 3){
+        if(stainDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
             finalDecision = 'Donate';
@@ -101,9 +107,9 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If conditions equals 2 or less, then recycle
-        if(sortData.manualInputData.stainDamageLevel! <= 2){
-          if(sortData.manualInputData.stainDamageLevel! < finalConditionScore){
-            finalConditionScore = sortData.manualInputData.stainDamageLevel!;
+        if(stainDamageLevel <= 2){
+          if(stainDamageLevel < finalConditionScore){
+            finalConditionScore = stainDamageLevel;
             finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
@@ -112,8 +118,11 @@ class ResultScreen extends StatelessWidget {
 
       // if damage is Damaged Text
       if(sortData.manualInputData.damageType!.contains('Damaged Text')){
+        // Default to damage level 2 if not specified or null
+        int textDamageLevel = sortData.manualInputData.textDamageLevel ?? 2;
+        
         // If condition equals 4, then run it through google api and find out how much did the original item cost
-        if(sortData.manualInputData.textDamageLevel == 4){
+        if(textDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
 
           if(price > 20){
@@ -134,7 +143,7 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If condition equals 3, then donate
-        if(sortData.manualInputData.textDamageLevel == 3){
+        if(textDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
             finalDecision = 'Donate';
@@ -143,9 +152,9 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If conditions equals 2 or less, then recycle
-        if(sortData.manualInputData.textDamageLevel! <= 2){
-          if(sortData.manualInputData.textDamageLevel! < finalConditionScore){
-            finalConditionScore = sortData.manualInputData.textDamageLevel!;
+        if(textDamageLevel <= 2){
+          if(textDamageLevel < finalConditionScore){
+            finalConditionScore = textDamageLevel;
             finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
@@ -154,8 +163,11 @@ class ResultScreen extends StatelessWidget {
 
       // if damage is faded color
       if(sortData.manualInputData.damageType!.contains('Faded Colour')){
+        // Default to damage level 2 if not specified or null
+        int fadedColourDamageLevel = sortData.manualInputData.fadedColourDamageLevel ?? 2;
+        
         // If condition equals 4, then run it through google api and find out how much did the original item cost
-        if(sortData.manualInputData.fadedColourDamageLevel == 4){
+        if(fadedColourDamageLevel == 4){
           int price  = await getEstimatedPrice(sortData.front!);
 
           if(price > 20){
@@ -176,7 +188,7 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If condition equals 3, then donate
-        if(sortData.manualInputData.fadedColourDamageLevel == 3){
+        if(fadedColourDamageLevel == 3){
           if(3 < finalConditionScore){
             finalConditionScore = 3;
             finalDecision = 'Donate';
@@ -185,9 +197,9 @@ class ResultScreen extends StatelessWidget {
         }
 
         // If conditions equals 2 or less, then recycle
-        if(sortData.manualInputData.fadedColourDamageLevel! <= 2){
-          if(sortData.manualInputData.fadedColourDamageLevel! < finalConditionScore){
-            finalConditionScore = sortData.manualInputData.fadedColourDamageLevel!;
+        if(fadedColourDamageLevel <= 2){
+          if(fadedColourDamageLevel < finalConditionScore){
+            finalConditionScore = fadedColourDamageLevel;
             finalDecision = 'Recycle';
             finalPrice = await getEstimatedPrice(sortData.front!);
           }
@@ -253,9 +265,12 @@ class ResultScreen extends StatelessWidget {
 
       // If damage is: Pilling, what is the level of pilling?
       if(sortData.manualInputData.damageType!.contains('Pilling')){
-        if(sortData.manualInputData.pillinglevel! < finalConditionScore){
-          finalConditionScore = sortData.manualInputData.pillinglevel!;
-          finalDecision = sortData.manualInputData.pillinglevel==1 ? 'Recycle' : 'Repair';
+        // Default to damage level 2 if not specified or null
+        int pillingLevel = sortData.manualInputData.pillinglevel ?? 2;
+        
+        if(pillingLevel < finalConditionScore){
+          finalConditionScore = pillingLevel;
+          finalDecision = pillingLevel == 1 ? 'Recycle' : 'Repair';
           finalPrice = await getEstimatedPrice(sortData.front!);
         }
       }
