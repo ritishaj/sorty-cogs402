@@ -80,7 +80,6 @@ class SortService {
         'createdAt': FieldValue.serverTimestamp(),
       });
       
-      print('Sort data successfully stored with ID: $sortId');
       return true;
     } catch (e) {
       print('Error storing sort data: $e');
@@ -131,11 +130,6 @@ class SortService {
         
         // Get the download URL
         final downloadUrl = await ref.getDownloadURL();
-        
-        // Print file size information for debugging
-        final originalSize = file.lengthSync() / 1024;
-        final compressedSize = compressedFile.lengthSync() / 1024;
-        print('$imageName - Original: ${originalSize.toStringAsFixed(2)}KB, Compressed: ${compressedSize.toStringAsFixed(2)}KB');
         
         return downloadUrl;
       } catch (e) {
@@ -287,8 +281,6 @@ class SortService {
           // Get download URL
           final url = await ref.getDownloadURL();
           markedImageUrls[imageType] = url;
-          
-          print('Uploaded marked image: $imageType');
         } catch (e) {
           print('Error uploading marked image ${imageTypes[i]}: $e');
         }
@@ -301,7 +293,6 @@ class SortService {
         await _sortsCollection.doc(sortId).update({
           'markedImageUrls': markedImageUrls,
         });
-        print('Updated sort document with marked image URLs');
       } catch (e) {
         print('Error updating sort document with marked image URLs: $e');
       }
@@ -333,7 +324,6 @@ class SortService {
   static Future<bool> updateSortData(String sortId, Map<String, dynamic> updateData) async {
     try {
       await _sortsCollection.doc(sortId).update(updateData);
-      print('Successfully updated sort data for $sortId');
       return true;
     } catch (e) {
       print('Error updating sort data: $e');

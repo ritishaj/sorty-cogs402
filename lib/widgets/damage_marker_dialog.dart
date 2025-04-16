@@ -439,7 +439,6 @@ class _DamageMarkerDialogState extends State<DamageMarkerDialog> {
         // Store the captured image in a temporary variable - the parent component
         // will handle the actual uploading via SortService.uploadMarkedImages
         DamageMarkerCache.setMarkedImage(widget.imageIndex, markedImage);
-        print('Captured image with markers for index ${widget.imageIndex}');
       }
     } catch (e) {
       print('Error capturing image with markers: $e');
