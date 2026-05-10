@@ -2,10 +2,12 @@ import 'package:sorty/screens/welcome/sign_in.dart';
 import 'package:sorty/screens/welcome/sign_up.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/theme/app_colors.dart';
+
+const Color dreamstillOrange = Color(0xFFD4762C);
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
-
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
@@ -16,58 +18,49 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(243, 189, 126, 1),
+      backgroundColor: AppColors.background,
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
-        child: SingleChildScrollView(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: 40),
-                Text('Welcome to Sorty',
-                    style: GoogleFonts.poppins(
-                      fontSize: 32,
-                      color: const Color.fromRGBO(55, 27, 52, 1),
-                      fontWeight: FontWeight.bold,
-                    )),
-                const SizedBox(height: 40),
-                if (isSignUpForm) _buildAuthForm(isSignUp: true),
-                if (!isSignUpForm) _buildAuthForm(isSignUp: false),
                 const SizedBox(height: 20),
+                Container(
+                  width: 64, height: 64,
+                  decoration: BoxDecoration(
+                    color: dreamstillOrange.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(Icons.eco, color: dreamstillOrange, size: 32),
+                ),
+                const SizedBox(height: 16),
+                Text('Welcome to Sorty', style: GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                const SizedBox(height: 4),
+                Text('by Dreamstill', style: GoogleFonts.poppins(fontSize: 14, color: dreamstillOrange, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 32),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 20, offset: const Offset(0, 4))],
+                  ),
+                  child: isSignUpForm ? const SignUpForm() : const SignInForm(),
+                ),
+                const SizedBox(height: 16),
                 TextButton(
                   onPressed: () => setState(() => isSignUpForm = !isSignUpForm),
                   child: Text(
-                    isSignUpForm
-                        ? 'Already have an account? Sign In'
-                        : 'Need an account? Sign Up',
-                    style: GoogleFonts.poppins(
-                        color: const Color.fromRGBO(55, 27, 52, 1),
-                        fontWeight: FontWeight.w500),
+                    isSignUpForm ? 'Already have an account? Sign In' : 'Need an account? Sign Up',
+                    style: GoogleFonts.poppins(color: dreamstillOrange, fontWeight: FontWeight.w500, fontSize: 14),
                   ),
-                )
+                ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildAuthForm({required bool isSignUp}) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border:
-            Border.all(color: const Color.fromRGBO(55, 27, 52, 1), width: 2),
-      ),
-      child: Column(
-        children: [
-          isSignUp ? const SignUpForm() : const SignInForm(),
-        ],
       ),
     );
   }

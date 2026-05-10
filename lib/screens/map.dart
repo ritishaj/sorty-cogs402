@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:geolocator/geolocator.dart';
-import 'dart:io' show Platform;
-
+import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:sorty/screens/main_navigation.dart';
+import 'package:sorty/theme/app_colors.dart';
+
+const Color dreamstillOrange = Color(0xFFD4762C);
+const String _googleMapUrl = 'https://www.google.com/maps/d/u/0/viewer?ll=49.26109323073162%2C-123.13315022156513&z=13&mid=1WXXfq41FiZDKdUmWJeq09lVuv_wBK-Q';
+const String _googleMapEmbed = 'https://www.google.com/maps/d/u/0/embed?ll=49.26109323073162%2C-123.13315022156513&z=13&mid=1WXXfq41FiZDKdUmWJeq09lVuv_wBK-Q';
 
 class MapScreen extends StatefulWidget {
   final String? decision;
@@ -14,462 +18,269 @@ class MapScreen extends StatefulWidget {
 }
 
 class MapScreenState extends State<MapScreen> {
-  static const LatLng _initialPosition = LatLng(49.2827, -123.1207);
-  late GoogleMapController _mapController;
-  LatLng? _userLocation;
-  String? _selectedMarkerTitle;
-  OverlayEntry? _overlayEntry;
-  final GlobalKey _mapKey = GlobalKey();
-  String? _pendingInfoWindow;
-  LatLng? _pendingPosition;
-  String? _lastTappedMarkerId;
+  String? _selectedCategory;
 
-  // Define location categories
-  final Map<String, List<Map<String, dynamic>>> _locationCategories = {
+  final Map<String, List<_LocationItem>> _locationCategories = {
     'Resell': [
-      {
-        'id': 'hunter_hare',
-        'name': 'Hunter & Hare',
-        'position': const LatLng(49.28100, -123.11623),
-      },
-      {
-        'id': 'mintage_vintage',
-        'name': 'Mintage Vintage',
-        'position': const LatLng(49.27670, -123.12160),
-      },
-      {
-        'id': 'front_and_company',
-        'name': 'Front & Company',
-        'position': const LatLng(49.25751, -123.10123),
-      },
-      {
-        'id': 'turnabout_luxury_resale',
-        'name': 'Turnabout Luxury Resale',
-        'position': const LatLng(49.26821, -123.15697),
-      },
-      {
-        'id': 'mine_and_yours',
-        'name': 'Mine & Yours',
-        'position': const LatLng(49.28285, -123.12489),
-      },
+      _LocationItem('Hunter & Hare', '311 W Cordova St, Gastown', Icons.sell_outlined),
+      _LocationItem('Mintage Vintage', '242 E Hastings St', Icons.sell_outlined),
+      _LocationItem('Front & Company', '3772 Main St', Icons.sell_outlined),
+      _LocationItem('Turnabout Luxury Resale', '3121 Granville St', Icons.sell_outlined),
+      _LocationItem('Mine & Yours', '2302 Main St', Icons.sell_outlined),
     ],
     'Donate': [
-      {
-        'id': 'salvation_army',
-        'name': 'Salvation Army Thrift Store',
-        'position': const LatLng(49.16659, -122.84488),
-      },
-      {
-        'id': 'value_village_vancouver',
-        'name': 'Value Village Vancouver',
-        'position': const LatLng(49.26821, -123.15697),
-      },
-      {
-        'id': 'big_brothers',
-        'name': 'Big Brothers Clothing Donation',
-        'position': const LatLng(49.26347, -123.13813),
-      },
-      {
-        'id': 'downtown_eastside_women',
-        'name': 'Downtown Eastside Women\'s Centre',
-        'position': const LatLng(49.28161, -123.09873),
-      },
+      _LocationItem('Salvation Army Thrift Store', 'Multiple locations', Icons.volunteer_activism_outlined),
+      _LocationItem('Value Village Vancouver', '1820 E Hastings St', Icons.volunteer_activism_outlined),
+      _LocationItem('Big Brothers Clothing', '1338 W 6th Ave', Icons.volunteer_activism_outlined),
+      _LocationItem('DTES Women\'s Centre', '302 Columbia St', Icons.volunteer_activism_outlined),
     ],
     'Recycle': [
-      {
-        'id': 'our_social_fabric',
-        'name': 'Our Social Fabric',
-        'position': const LatLng(49.28297, -123.10858),
-      },
-      {
-        'id': 'fabcycle',
-        'name': 'FabCycle',
-        'position': const LatLng(49.28190, -123.11934),
-      },
-      {
-        'id': 'h_and_m',
-        'name': 'H&M Clothing Recycling',
-        'position': const LatLng(49.28285, -123.12489),
-      },
-      {
-        'id': 'uniqlo',
-        'name': 'UNIQLO Clothing Recycling',
-        'position': const LatLng(49.28346, -123.11822),
-      },
+      _LocationItem('Our Social Fabric', '310 W Hastings St', Icons.recycling),
+      _LocationItem('FabCycle', '312 Main St', Icons.recycling),
+      _LocationItem('H&M Clothing Recycling', 'Robson St', Icons.recycling),
+      _LocationItem('UNIQLO Recycling', '725 Granville St', Icons.recycling),
+    ],
+    'Repair': [
+      _LocationItem('Busy Bee Tailor', '2183 W 4th Ave, Kitsilano', Icons.build_outlined),
+      _LocationItem('Main Street Mending Co.', '4391 Main St', Icons.build_outlined),
+      _LocationItem('Vancouver Repair Café', 'Various community centres', Icons.build_outlined),
+      _LocationItem('Sew & Sew Alterations', '873 Beatty St', Icons.build_outlined),
     ],
   };
-
-  // Get filtered markers based on decision
-  Set<Marker> get _markers {
-    if (widget.decision == null) {
-      // If no decision is provided, show all markers
-      return _getAllMarkers();
-    }
-
-    // Get locations for the specific decision
-    final locations = _locationCategories[widget.decision] ?? [];
-    return locations.map((location) {
-      return Marker(
-        markerId: MarkerId(location['id']),
-        position: location['position'],
-        infoWindow: Platform.isAndroid 
-          ? InfoWindow(title: location['name']) 
-          : const InfoWindow(),
-        onTap: () => _handleMarkerTap(
-          location['name'],
-          location['position'],
-          location['id'],
-        ),
-      );
-    }).toSet();
-  }
-
-  // Get all markers
-  Set<Marker> _getAllMarkers() {
-    final allMarkers = <Marker>{};
-    
-    _locationCategories.forEach((category, locations) {
-      locations.forEach((location) {
-        allMarkers.add(Marker(
-          markerId: MarkerId(location['id']),
-          position: location['position'],
-          infoWindow: Platform.isAndroid 
-            ? InfoWindow(title: location['name']) 
-            : const InfoWindow(),
-          onTap: () => _handleMarkerTap(
-            location['name'],
-            location['position'],
-            location['id'],
-          ),
-        ));
-      });
-    });
-
-    return allMarkers;
-  }
-
-  void _showInfoWindow(String title, LatLng position) async {
-    print('_showInfoWindow called for title: $title');
-    print('Current selectedMarkerTitle: $_selectedMarkerTitle');
-    print('Current overlayEntry: $_overlayEntry');
-    
-    _removeOverlay();
-    
-    // Get the render box of the map
-    final RenderBox? renderBox = _mapKey.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox == null) return;
-
-    // Create a GlobalKey to measure the box size
-    final GlobalKey boxKey = GlobalKey();
-    
-    _overlayEntry = OverlayEntry(
-      builder: (context) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          final RenderBox? box = boxKey.currentContext?.findRenderObject() as RenderBox?;
-          if (box != null) {
-            final boxWidth = box.size.width;
-            final boxHeight = box.size.height;
-            print('Info window size: $boxWidth x $boxHeight');
-            _overlayEntry?.markNeedsBuild();
-          }
-        });
-
-        final size = MediaQuery.of(context).size;
-        final RenderBox? box = boxKey.currentContext?.findRenderObject() as RenderBox?;
-        final offset = box != null 
-            ? Offset(-box.size.width / 2, -box.size.height / 2)
-            : const Offset(0, 0);
-
-        return Positioned(
-          left: size.width / 2,
-          top: size.height / 2,
-          child: Transform.translate(
-            offset: offset,
-            child: Material(
-              key: boxKey,
-              elevation: 4,
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.white,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                constraints: const BoxConstraints(maxWidth: 150),
-                child: Text(
-                  title,
-                  style: const TextStyle(fontSize: 10),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-
-    Overlay.of(context).insert(_overlayEntry!);
-    setState(() {
-      _selectedMarkerTitle = title;
-    });
-    print('Info window shown. New selectedMarkerTitle: $_selectedMarkerTitle');
-  }
-
-  void _removeOverlay() {
-    print('_removeOverlay called. Current selectedMarkerTitle: $_selectedMarkerTitle');
-    if (_overlayEntry != null) {
-      _overlayEntry?.remove();
-      _overlayEntry = null;
-      _pendingInfoWindow = null;
-      _pendingPosition = null;
-      setState(() {
-        _selectedMarkerTitle = null;
-      });
-      print('Overlay removed. New selectedMarkerTitle: $_selectedMarkerTitle');
-    }
-  }
-
-  void _handleMarkerTap(String title, LatLng position, String markerId) async {
-    print('\n_handleMarkerTap called for: $title');
-    print('Current selectedMarkerTitle: $_selectedMarkerTitle');
-    print('Last tapped marker: $_lastTappedMarkerId');
-    print('Current marker: $markerId');
-    
-    if (Platform.isIOS) {
-      final currentPosition = await _mapController.getLatLng(
-        ScreenCoordinate(
-          x: MediaQuery.of(context).size.width ~/ 2,
-          y: MediaQuery.of(context).size.height ~/ 2,
-        ),
-      );
-      
-      bool isMarkerCentered = (currentPosition.latitude - position.latitude).abs() <= 0.001 && 
-                             (currentPosition.longitude - position.longitude).abs() <= 0.001;
-      
-      print('Is marker centered? $isMarkerCentered');
-      
-      if (!isMarkerCentered) {
-        // If marker is not centered, always move to it
-        print('Marker not centered - moving camera');
-        _removeOverlay();
-        _pendingInfoWindow = title;
-        _pendingPosition = position;
-        _mapController.animateCamera(
-          CameraUpdate.newLatLng(position)
-        );
-      } else if (_lastTappedMarkerId == markerId && _overlayEntry == null) {
-        // If marker is centered and it's the same marker being tapped again with no overlay
-        print('Same centered marker tapped again - showing info window');
-        _showInfoWindow(title, position);
-      }
-      _lastTappedMarkerId = markerId;
-    } else {
-      _mapController.animateCamera(
-        CameraUpdate.newLatLng(position)
-      );
-    }
-  }
 
   @override
   void initState() {
     super.initState();
-    _checkAndRequestPermission();
+    _selectedCategory = widget.decision;
   }
 
-  Future<void> _checkAndRequestPermission() async {
-    LocationPermission permission;
-    bool serviceEnabled;
-
-    try {
-      // Test if location services are enabled.
-      serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        // Location services are not enabled
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text("Location Services Disabled"),
-            content: const Text(
-              "Location services are disabled. Please enable location services in your device settings to use this feature.",
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("OK"),
-              ),
-            ],
-          ),
-        );
-        return;
-      }
-
-      permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) {
-          // Permissions are denied, next time you could try requesting permissions again
-          _showPermissionDeniedDialog();
-          return;
-        }
-      }
-
-      if (permission == LocationPermission.deniedForever) {
-        // Permissions are permanently denied, handle appropriately
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text("Location Permission Permanently Denied"),
-            content: const Text(
-              "Location permissions are permanently denied. Please enable them in your device settings.",
-            ),
-            actions: [
-              TextButton(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  await Geolocator.openAppSettings();
-                },
-                child: const Text("Open Settings"),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel"),
-              ),
-            ],
-          ),
-        );
-        return;
-      }
-
-      // If we get here, permissions are granted, get the location
-      await _getUserLocation();
-    } catch (e) {
-      print("Error checking location permission: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Error checking location permissions. Please try again."),
-        ),
-      );
+  Color _getCategoryColor(String category) {
+    switch (category) {
+      case 'Resell': return AppColors.resell;
+      case 'Donate': return AppColors.donate;
+      case 'Recycle': return AppColors.recycle;
+      case 'Repair': return dreamstillOrange;
+      default: return AppColors.primary;
     }
   }
 
-  Future<void> _getUserLocation() async {
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
-      setState(() {
-        _userLocation = LatLng(position.latitude, position.longitude);
-      });
-
-      // Move the camera to the user's location
-      _mapController.animateCamera(
-        CameraUpdate.newLatLng(_userLocation!),
-      );
-    } catch (e) {
-      print("Error getting location: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Failed to get current location. Please try again."),
-        ),
-      );
+  IconData _getCategoryIcon(String category) {
+    switch (category) {
+      case 'Resell': return Icons.sell_outlined;
+      case 'Donate': return Icons.volunteer_activism_outlined;
+      case 'Recycle': return Icons.recycling;
+      case 'Repair': return Icons.build_outlined;
+      default: return Icons.location_on;
     }
   }
 
-  // Show a dialog if location permission is denied
-  void _showPermissionDeniedDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Location Permission Required"),
-        content: const Text(
-          "This app needs location permission to show your position on the map. "
-          "Please grant location permission when prompted.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("OK"),
-          ),
-        ],
-      ),
-    );
+  Future<void> _openMap() async {
+    final uri = Uri.parse(_googleMapUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
-  // Initialize Google Maps Controller
-  void _onMapCreated(GoogleMapController controller) {
-    _mapController = controller;
-  }
-
-  @override
-  void dispose() {
-    _removeOverlay();
-    _selectedMarkerTitle = null;
-    super.dispose();
+  Future<void> _searchLocation(String name, String address) async {
+    final query = Uri.encodeComponent('$name $address Vancouver BC');
+    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () {
-            _removeOverlay();
-            if (widget.decision == null) {
-              print('Navigating back to home');
-              Navigator.pop(context);
-
+            if (widget.decision != null) {
+              Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+              MainNavigation.navigationKey.currentState?.updateIndex(0);
             } else {
-                  Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-    
-    // Use the main navigation key to force the index to 0 (home)
-    try {
-      final mainNavState = MainNavigation.navigationKey.currentState;
-      if (mainNavState != null) {
-        // Call the public method directly
-        mainNavState.updateIndex(0);
-      } else {
-        print('MainNavigation state is null');
-      }
-    } catch (e) {
-      print('Could not access MainNavigation: $e');
-    }
+              Navigator.pop(context);
             }
           },
         ),
-        title: Text(widget.decision != null 
-          ? '${widget.decision} Locations' 
-          : 'All Locations'),
+        title: Text(
+          widget.decision != null ? '${widget.decision} Locations' : 'Find Locations',
+          style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.my_location),
-            onPressed: _checkAndRequestPermission,
+          TextButton.icon(
+            onPressed: _openMap,
+            icon: const Icon(Icons.open_in_new, size: 18, color: dreamstillOrange),
+            label: Text('Full Map', style: GoogleFonts.poppins(fontSize: 13, color: dreamstillOrange, fontWeight: FontWeight.w500)),
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.divider),
+        ),
       ),
-      body: Stack(
+      body: Column(
         children: [
-          GoogleMap(
-            key: _mapKey,
-            onMapCreated: _onMapCreated,
-            initialCameraPosition: const CameraPosition(
-              target: _initialPosition,
-              zoom: 12,
+          // Map preview
+          GestureDetector(
+            onTap: _openMap,
+            child: Container(
+              height: 220,
+              width: double.infinity,
+              color: Colors.grey[200],
+              child: kIsWeb
+                  ? HtmlElementView(viewType: 'map-iframe-$_googleMapEmbed')
+                  : Stack(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                              colors: [dreamstillOrange.withValues(alpha: 0.1), dreamstillOrange.withValues(alpha: 0.05)],
+                            ),
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.map_rounded, size: 48, color: dreamstillOrange.withValues(alpha: 0.5)),
+                                const SizedBox(height: 8),
+                                Text('Tap to open interactive map', style: GoogleFonts.poppins(fontSize: 14, color: dreamstillOrange, fontWeight: FontWeight.w500)),
+                                const SizedBox(height: 4),
+                                Text('Vancouver drop-off locations', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textTertiary)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
             ),
-            markers: _markers,
-            myLocationEnabled: true,
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            onTap: (_) => _removeOverlay(),
-            onCameraMove: (_) => _removeOverlay(),
-            onCameraIdle: () {
-              if (_pendingInfoWindow != null && _pendingPosition != null) {
-                _showInfoWindow(_pendingInfoWindow!, _pendingPosition!);
-                _pendingInfoWindow = null;
-                _pendingPosition = null;
-              }
-            },
           ),
+          // Category filter
+          _buildCategoryFilter(),
+          // Location list
+          Expanded(child: _buildLocationList()),
         ],
       ),
     );
   }
+
+  Widget _buildCategoryFilter() {
+    final categories = ['Resell', 'Donate', 'Recycle', 'Repair'];
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      color: Colors.white,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            _buildFilterChip(null, 'All', AppColors.primary),
+            ...categories.map((c) => _buildFilterChip(c, c, _getCategoryColor(c))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String? value, String label, Color color) {
+    final isSelected = _selectedCategory == value;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: FilterChip(
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value != null) ...[
+              Icon(_getCategoryIcon(value), size: 14, color: isSelected ? Colors.white : color),
+              const SizedBox(width: 4),
+            ],
+            Text(label),
+          ],
+        ),
+        labelStyle: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: isSelected ? Colors.white : AppColors.textSecondary),
+        selected: isSelected,
+        selectedColor: color,
+        backgroundColor: AppColors.surfaceVariant,
+        showCheckmark: false,
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        onSelected: (_) => setState(() => _selectedCategory = _selectedCategory == value ? null : value),
+      ),
+    );
+  }
+
+  Widget _buildLocationList() {
+    final entries = _selectedCategory != null
+        ? {_selectedCategory!: _locationCategories[_selectedCategory!] ?? []}
+        : _locationCategories;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: entries.entries.expand((entry) {
+        final category = entry.key;
+        final locations = entry.value;
+        final color = _getCategoryColor(category);
+        return [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8, top: 8),
+            child: Row(children: [
+              Icon(_getCategoryIcon(category), size: 18, color: color),
+              const SizedBox(width: 8),
+              Text(category, style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+                child: Text('${locations.length}', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+              ),
+            ]),
+          ),
+          ...locations.map((loc) => _buildLocationCard(loc, color)),
+          const SizedBox(height: 4),
+        ];
+      }).toList(),
+    );
+  }
+
+  Widget _buildLocationCard(_LocationItem location, Color color) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2))],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        leading: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+          child: Icon(location.icon, color: color, size: 20),
+        ),
+        title: Text(location.name, style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+        subtitle: Text(location.address, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textTertiary)),
+        trailing: GestureDetector(
+          onTap: () => _searchLocation(location.name, location.address),
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: dreamstillOrange.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+            child: const Icon(Icons.directions, color: dreamstillOrange, size: 20),
+          ),
+        ),
+        onTap: () => _searchLocation(location.name, location.address),
+      ),
+    );
+  }
+}
+
+class _LocationItem {
+  final String name;
+  final String address;
+  final IconData icon;
+  const _LocationItem(this.name, this.address, this.icon);
 }

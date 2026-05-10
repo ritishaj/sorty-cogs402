@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'dart:io';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/map.dart';
+import 'package:sorty/screens/online_resellers.dart';
+import 'package:sorty/screens/my_bundles.dart';
 import 'package:sorty/services/sort_service.dart';
+import 'package:sorty/theme/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+const Color dreamstillOrange = Color(0xFFD4762C);
 
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
@@ -322,114 +328,175 @@ class ResultScreen extends StatelessWidget {
     }
   }
 
+  Color _getDecisionColor(String decision) {
+    switch (decision) {
+      case 'Resell': return AppColors.resell;
+      case 'Donate': return AppColors.donate;
+      case 'Recycle': return AppColors.recycle;
+      case 'Repair': return dreamstillOrange;
+      default: return AppColors.primary;
+    }
+  }
+
+  IconData _getDecisionIcon(String decision) {
+    switch (decision) {
+      case 'Resell': return Icons.sell_outlined;
+      case 'Donate': return Icons.volunteer_activism_outlined;
+      case 'Recycle': return Icons.recycling;
+      case 'Repair': return Icons.build_outlined;
+      default: return Icons.help_outline;
+    }
+  }
+
+  int _getEstimatedResellPrice(int conditionScore) {
+    switch (conditionScore) {
+      case 5: return 25;
+      case 4: return 20;
+      case 3: return 12;
+      default: return 8;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-
     return FutureBuilder(
       future: setScoreAndActionAndPrice(sortData),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
-        } else if (snapshot.hasData) {
           return Scaffold(
-            backgroundColor: const Color(0xFFFFF3E0), // Light peachy background
+            backgroundColor: AppColors.background,
+            body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const CircularProgressIndicator(color: dreamstillOrange),
+              const SizedBox(height: 16),
+              Text('Analyzing your garment...', style: GoogleFonts.poppins(fontSize: 16, color: AppColors.textSecondary)),
+            ])),
+          );
+        } else if (snapshot.hasError) {
+          return Scaffold(backgroundColor: AppColors.background, body: Center(child: Text('Error: ${snapshot.error}')));
+        } else if (snapshot.hasData) {
+          final color = _getDecisionColor(sortData.decision);
+          final icon = _getDecisionIcon(sortData.decision);
+          final isResell = sortData.decision == 'Resell';
+          final resellPrice = isResell ? _getEstimatedResellPrice(sortData.conditionScore) : 0;
+
+          return Scaffold(
+            backgroundColor: AppColors.background,
             body: SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text('Your Result', style: GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                     const SizedBox(height: 20),
-                    const Text(
-                      'We recommend you...',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2D2D2D),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
+                    // Decision card
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFCE4EC), // Light pink background
-                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(colors: [color, color.withValues(alpha: 0.7)]),
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
                       ),
-                      child: Row(
+                      child: Column(
                         children: [
-                          Container(
-                            width: screenWidth * 0.3,
-                            height: screenWidth * 0.3,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.black, width: 2),
+                          Icon(icon, size: 48, color: Colors.white),
+                          const SizedBox(height: 12),
+                          Text('We recommend you', style: GoogleFonts.poppins(fontSize: 14, color: Colors.white.withValues(alpha: 0.85))),
+                          Text(sortData.decision, style: GoogleFonts.poppins(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white)),
+                          const SizedBox(height: 8),
+                          Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(4, (i) =>
+                            Icon(i < sortData.conditionScore ? Icons.star_rounded : Icons.star_outline_rounded, size: 24, color: Colors.white.withValues(alpha: i < sortData.conditionScore ? 1 : 0.4)))),
+                          if (isResell) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
+                              child: Text('Estimated value: \$${resellPrice} - \$${resellPrice + 10}', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                             ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Image.file(
-                                File(sortData.front!.path),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  sortData.decision,
-                                  style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2D2D2D),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  "Condition: ${sortData.conditionScore}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Color(0xFF757575),
-                                  ),
-                                ),
-                                Text(
-                                  "Price: ${sortData.price}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Color(0xFF757575),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    _buildActionButton(
-                      'ACCEPT',
-                      const Color(0xFFB39DDB),
-                      () => _showAcceptanceDialog(context),
+                    const SizedBox(height: 20),
+                    // Resell: share & sell online
+                    if (isResell) ...[
+                      Container(
+                        width: double.infinity, padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10)]),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Sell Online', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                          const SizedBox(height: 8),
+                          Text('List your item on popular resale platforms', style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textTertiary)),
+                          const SizedBox(height: 12),
+                          SizedBox(width: double.infinity, child: ElevatedButton.icon(
+                            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OnlineResellersScreen())),
+                            icon: const Icon(Icons.storefront, size: 20),
+                            label: Text('Browse Resale Platforms', style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.resell, foregroundColor: Colors.white, elevation: 0, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                          )),
+                        ]),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    // Location preview
+                    GestureDetector(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: sortData.decision))),
+                      child: Container(
+                        width: double.infinity, padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10)]),
+                        child: Row(children: [
+                          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.map_outlined, color: color, size: 24)),
+                          const SizedBox(width: 14),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('Find Nearby Locations', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                            Text('${sortData.decision} drop-off points near you', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textTertiary)),
+                          ])),
+                          Icon(Icons.chevron_right, color: AppColors.textTertiary),
+                        ]),
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    _buildActionButton(
-                      'REJECT',
-                      const Color(0xFFDEB887),
-                      () {
-                        _showRejectionDialog(context);
-                      },
+                    // Bundle
+                    GestureDetector(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyBundlesScreen())),
+                      child: Container(
+                        width: double.infinity, padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10)]),
+                        child: Row(children: [
+                          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: dreamstillOrange.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.inventory_2_outlined, color: dreamstillOrange, size: 24)),
+                          const SizedBox(width: 14),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('Add to My Bundles', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                            Text('Group items by drop-off location', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textTertiary)),
+                          ])),
+                          Icon(Icons.chevron_right, color: AppColors.textTertiary),
+                        ]),
+                      ),
                     ),
+                    const SizedBox(height: 24),
+                    // Action buttons
+                    Row(children: [
+                      Expanded(child: SizedBox(height: 52, child: ElevatedButton(
+                        onPressed: () => _showAcceptanceDialog(context),
+                        style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                        child: Text('Accept', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
+                      ))),
+                      const SizedBox(width: 12),
+                      Expanded(child: SizedBox(height: 52, child: OutlinedButton(
+                        onPressed: () => _showRejectionDialog(context),
+                        style: OutlinedButton.styleFrom(foregroundColor: AppColors.textSecondary, side: BorderSide(color: AppColors.divider, width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                        child: Text('Not Right', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
+                      ))),
+                    ]),
+                    const SizedBox(height: 30),
                   ],
                 ),
               ),
             ),
           );
         } else {
-          return const Center(child: Text("No data available"));
+          return const Scaffold(body: Center(child: Text("No data available")));
         }
       },
     );

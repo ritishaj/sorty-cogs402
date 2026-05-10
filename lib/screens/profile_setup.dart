@@ -1,256 +1,234 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/services/storage_service.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/screens/main_navigation.dart';
+import 'package:sorty/screens/avatar_setup.dart';
 import 'package:sorty/models/app_user.dart';
+import 'package:sorty/theme/app_colors.dart';
+
+const Color dreamstillOrange = Color(0xFFD4762C);
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
-
   @override
   State<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _nameController = TextEditingController();
+  final _nameController = TextEditingController();
+  final _pronounsController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _iceCreamController = TextEditingController();
+  final _thriftStoreController = TextEditingController();
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
   String? _errorFeedback;
   bool _isLoading = false;
+  int _currentStep = 0;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _pronounsController.dispose();
+    _locationController.dispose();
+    _iceCreamController.dispose();
+    _thriftStoreController.dispose();
+    super.dispose();
+  }
 
   Future<void> _pickImage() async {
     try {
-      final XFile? pickedFile = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
-        maxWidth: 800,
-        maxHeight: 800,
-      );
-      
-      if (pickedFile != null) {
-        setState(() {
-          _profileImage = File(pickedFile.path);
-        });
-      }
-    } catch (e) {
-      if (!mounted) return;
-      
-      setState(() {
-        _errorFeedback = 'Failed to select image. Please try again.';
-      });
-      debugPrint('Error picking image: $e');
+      final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 800, maxHeight: 800);
+      if (pickedFile != null) setState(() => _profileImage = File(pickedFile.path));
+    } catch (_) {
+      setState(() => _errorFeedback = 'Failed to select image.');
     }
   }
 
   Future<void> _submit() async {
-    if (_formKey.currentState!.validate()) {
-      if (_profileImage == null) {
-        setState(() {
-          _errorFeedback = 'Please select a profile image';
-        });
-        return;
+    if (!_formKey.currentState!.validate()) return;
+
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) { setState(() => _errorFeedback = 'Please sign in again.'); return; }
+
+    setState(() { _isLoading = true; _errorFeedback = null; });
+
+    try {
+      String? profileImageUrl;
+      if (_profileImage != null) {
+        profileImageUrl = await StorageService.uploadProfileImage(_profileImage!, currentUser.uid);
       }
-      
-      // Get current user
-      final User? currentUser = FirebaseAuth.instance.currentUser;
-      if (currentUser == null) {
-        setState(() {
-          _errorFeedback = 'No user is signed in. Please sign in again.';
-        });
-        return;
+
+      await UserService.saveUserProfile(
+        uid: currentUser.uid,
+        email: currentUser.email ?? '',
+        name: _nameController.text.trim(),
+        profileImageUrl: profileImageUrl ?? '',
+      );
+
+      if (!mounted) return;
+
+      final updatedUser = AppUser(
+        uid: currentUser.uid,
+        email: currentUser.email ?? '',
+        name: _nameController.text.trim(),
+        profileImageUrl: profileImageUrl,
+      );
+
+      await FirebaseAuth.instance.currentUser?.reload();
+      await UserService.clearUserCache(currentUser.uid);
+      await UserService.setUserCache(currentUser.uid, updatedUser);
+
+      if (MainNavigation.navigationKey.currentState != null) {
+        MainNavigation.navigationKey.currentState!.forceRebuildAllScreens(updatedUser);
+        MainNavigation.navigationKey.currentState!.updateIndex(0);
       }
-      
-      // Show loading state
-      setState(() {
-        _isLoading = true;
-        _errorFeedback = null;
-      });
-      
-      try {
-        // Upload image to Firebase Storage
-        final String? profileImageUrl = await StorageService.uploadProfileImage(
-          _profileImage!,
-          currentUser.uid,
-        );
-        
-        if (profileImageUrl == null) {
-          throw Exception('Failed to upload profile image');
-        }
-        
-        // Save user data to Firestore
-        final bool success = await UserService.saveUserProfile(
-          uid: currentUser.uid,
-          email: currentUser.email ?? '',
-          name: _nameController.text.trim(),
-          profileImageUrl: profileImageUrl,
-        );
-        
-        if (!success) {
-          throw Exception('Failed to save user profile');
-        }
-        
-        if (!mounted) return;
-        
-        // Create the new user object with updated information
-        final AppUser updatedUser = AppUser(
-          uid: currentUser.uid,
-          email: currentUser.email ?? '',
-          name: _nameController.text.trim(),
-          profileImageUrl: profileImageUrl,
-        );
-        
-        // Try a radically different approach:
-        // 1. Force Firebase Auth refresh
-        await FirebaseAuth.instance.currentUser?.reload();
-        
-        // 2. Clear all caches
-        await UserService.clearUserCache(currentUser.uid);
-        
-        // 3. Pre-populate the cache with our fresh data to avoid Firestore delays
-        await UserService.setUserCache(currentUser.uid, updatedUser);
-        
-        if (MainNavigation.navigationKey.currentState != null) {
-          // 4. Force recreation of all screens with our new data
-          MainNavigation.navigationKey.currentState!.forceRebuildAllScreens(updatedUser);
-          
-          // 5. Set the app to the home tab
-          MainNavigation.navigationKey.currentState!.updateIndex(0);
-        }
-        
-        if (!mounted) return;
-        
-        // Navigate away - successful profile setup  
-        Navigator.pop(context);
-        
-      } catch (e) {
-        if (!mounted) return;
-        
-        setState(() {
-          _isLoading = false;
-          _errorFeedback = 'Error: ${e.toString()}';
-        });
-        debugPrint('Error during profile setup: $e');
-      }
+
+      if (!mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _isLoading = false; _errorFeedback = 'Error: ${e.toString()}'; });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(243, 189, 126, 1),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(icon: const Icon(Icons.close, color: AppColors.textPrimary), onPressed: () => Navigator.pop(context)),
+        title: Text('Create Profile', style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+      ),
       body: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-        },
+        onTap: () => FocusScope.of(context).unfocus(),
         child: Form(
           key: _formKey,
-          child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [              
-              GestureDetector(
-                onTap: _isLoading ? null : _pickImage,
-                child: Container(
-                  width: 150,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(75),
-                    border: Border.all(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildProfilePhoto(),
+                const SizedBox(height: 28),
+                _buildSection('About You', [
+                  _buildTextField(_nameController, 'Full Name', Icons.person_outline, validator: (v) => v == null || v.trim().isEmpty ? 'Please enter your name' : null),
+                  _buildTextField(_pronounsController, 'Pronouns (e.g. she/her, he/him, they/them)', Icons.badge_outlined),
+                  _buildTextField(_locationController, 'Location (e.g. Vancouver, BC)', Icons.location_on_outlined),
+                ]),
+                const SizedBox(height: 24),
+                _buildSection('Fun Facts', [
+                  _buildTextField(_iceCreamController, 'What\'s your favourite ice cream flavour? 🍦', Icons.icecream_outlined),
+                  _buildTextField(_thriftStoreController, 'What\'s your favourite local thrift store? 🛍️', Icons.storefront_outlined),
+                ]),
+                const SizedBox(height: 24),
+                if (_errorFeedback != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                    child: Text(_errorFeedback!, style: GoogleFonts.poppins(fontSize: 13, color: AppColors.error)),
                   ),
-                  child: _profileImage == null
-                      ? const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.add_a_photo, size: 30, color: Color.fromRGBO(55, 27, 52, 1)),
-                            Text('Upload Photo', style: 
-                            TextStyle(fontSize: 12,
-                             color:Color.fromRGBO(55, 27, 52, 1))),
-                          ],
-                        )
-                      : ClipRRect(
-                          borderRadius: BorderRadius.circular(75),
-                          child: Image.file(_profileImage!, fit: BoxFit.cover),
-                          
-                        ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: 300,
-                child: TextFormField(
-                  controller: _nameController,
-                  enabled: !_isLoading,
-                  decoration: InputDecoration(
-                    labelText: 'First Name', 
-                    labelStyle: TextStyle(color: Color.fromRGBO(55, 27, 52, 1)), 
-                    fillColor: Colors.white,
-                    filled: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-                    ),
-                    disabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(color: Colors.red, width: 2),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-                    ),
-                    ),
-                  style: const TextStyle(color: Color.fromRGBO(55, 27, 52, 1)),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your first name';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              
-              if (_errorFeedback != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text(
-                    _errorFeedback!,
-                    style: const TextStyle(color: Colors.red),
+                SizedBox(
+                  width: double.infinity, height: 56,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _submit,
+                    style: ElevatedButton.styleFrom(backgroundColor: dreamstillOrange, foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), disabledBackgroundColor: dreamstillOrange.withValues(alpha: 0.5)),
+                    child: _isLoading
+                        ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+                        : Text('Save Profile', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                 ),
-              
-              const SizedBox(height: 20),
-              _isLoading
-                ? const CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(Color.fromRGBO(55, 27, 52, 1)),
-                  )
-                : ElevatedButton(
-                    onPressed: _submit,
-                    child: Text('Done', style: TextStyle(color: Color.fromRGBO(55, 27, 52, 1))),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        side: BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-                      ),
-                    ),
+                const SizedBox(height: 12),
+                Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('Skip for now', style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textTertiary)),
                   ),
-            ],
+                ),
+                const SizedBox(height: 30),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildProfilePhoto() {
+    return Center(
+      child: Column(
+        children: [
+          GestureDetector(
+            onTap: _isLoading ? null : _pickImage,
+            child: Container(
+              width: 110, height: 110,
+              decoration: BoxDecoration(
+                color: dreamstillOrange.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+                border: Border.all(color: dreamstillOrange.withValues(alpha: 0.3), width: 3),
+                image: _profileImage != null ? DecorationImage(image: FileImage(_profileImage!), fit: BoxFit.cover) : null,
+              ),
+              child: _profileImage == null
+                  ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(Icons.camera_alt_outlined, size: 28, color: dreamstillOrange),
+                      const SizedBox(height: 4),
+                      Text('Add Photo', style: GoogleFonts.poppins(fontSize: 10, color: dreamstillOrange, fontWeight: FontWeight.w500)),
+                    ])
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text('Optional', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textTertiary)),
+          const SizedBox(height: 4),
+          GestureDetector(
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AvatarSetupScreen())),
+            child: Text('Or create an avatar →', style: GoogleFonts.poppins(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w500)),
+          ),
+        ],
       ),
     );
   }
-} 
+
+  Widget _buildSection(String title, List<Widget> children) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        const SizedBox(height: 12),
+        ...children,
+      ],
+    );
+  }
+
+  Widget _buildTextField(TextEditingController controller, String hint, IconData icon, {String? Function(String?)? validator}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextFormField(
+        controller: controller,
+        enabled: !_isLoading,
+        validator: validator,
+        style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textPrimary),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: GoogleFonts.poppins(fontSize: 14, color: AppColors.textTertiary),
+          prefixIcon: Icon(icon, color: AppColors.textTertiary, size: 20),
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.divider)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.divider)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: dreamstillOrange, width: 2)),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+      ),
+    );
+  }
+}

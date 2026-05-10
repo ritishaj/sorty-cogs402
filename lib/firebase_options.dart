@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -64,6 +61,15 @@ class DefaultFirebaseOptions {
     projectId: 'sorty-ec203',
     storageBucket: 'sorty-ec203.firebasestorage.app',
     iosBundleId: 'com.example.sorty',
+  );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDjqCCcqL4X4ltJTBz-xp-M6Ctl3pKSwvk',
+    appId: '1:864889282071:web:sortywebapp',
+    messagingSenderId: '864889282071',
+    projectId: 'sorty-ec203',
+    storageBucket: 'sorty-ec203.firebasestorage.app',
+    authDomain: 'sorty-ec203.firebaseapp.com',
   );
 
 }

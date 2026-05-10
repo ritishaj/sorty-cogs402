@@ -3,8 +3,10 @@ import 'package:sorty/screens/settings/terms_policies_screen.dart';
 import 'package:sorty/screens/settings/get_help_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/screens/settings/our_story_screen.dart';
+import 'package:sorty/screens/admin_console.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/services/auth_service.dart';
+import 'package:sorty/theme/app_colors.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -12,304 +14,280 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFAEAFF7),
-              Color(0xFF8E7FFF),
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Settings',
+                style: GoogleFonts.poppins(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Manage your preferences',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+              const SizedBox(height: 24),
+              _buildSection('General', [
+                _SettingsItem(
+                  icon: Icons.bar_chart_rounded,
+                  title: 'Your Impact',
+                  subtitle: 'View sustainability stats',
+                  color: AppColors.resell,
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const StatsScreen())),
+                ),
+                _SettingsItem(
+                  icon: Icons.auto_stories_rounded,
+                  title: 'Our Story',
+                  subtitle: 'Learn about DreamStill',
+                  color: AppColors.primary,
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const OurStoryScreen())),
+                ),
+              ]),
+              const SizedBox(height: 20),
+              _buildSection('Support', [
+                _SettingsItem(
+                  icon: Icons.help_outline_rounded,
+                  title: 'Get Help',
+                  subtitle: 'Contact us for support',
+                  color: AppColors.donate,
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const GetHelpScreen())),
+                ),
+                _SettingsItem(
+                  icon: Icons.description_outlined,
+                  title: 'Terms & Policies',
+                  subtitle: 'Privacy and terms of service',
+                  color: AppColors.warning,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsPoliciesScreen())),
+                ),
+              ]),
+              const SizedBox(height: 20),
+              _buildSection('Admin', [
+                _SettingsItem(
+                  icon: Icons.admin_panel_settings_outlined,
+                  title: 'Admin Console',
+                  subtitle: 'Manage events, challenges, facts',
+                  color: AppColors.primary,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminConsoleScreen())),
+                ),
+              ]),
+              const SizedBox(height: 20),
+              _buildSection('Account', [
+                _SettingsItem(
+                  icon: Icons.logout_rounded,
+                  title: 'Log Out',
+                  subtitle: 'Sign out of your account',
+                  color: AppColors.error,
+                  isDestructive: true,
+                  onTap: () => _showLogoutDialog(context),
+                ),
+              ]),
+              const SizedBox(height: 24),
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      'Sorty v1.0.0',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Made with 💚 by DreamStill',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
             ],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Settings',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Manage your app preferences',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      children: [
-                        _buildSettingsCard(
-                          context,
-                          'Terms and Policies',
-                          Icons.description_outlined,
-                          'Learn about our terms of service and privacy policies',
-                          () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const TermsPoliciesScreen()),
-                          ),
-                          const Color(0xFFF5F5F5),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildSettingsCard(
-                          context,
-                          'Get Help',
-                          Icons.help_outline,
-                          'Contact us for support or inquiries',
-                          () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const GetHelpScreen()),
-                          ),
-                          const Color(0xFFF5F5F5),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildSettingsCard(
-                          context,
-                          'Stats',
-                          Icons.bar_chart,
-                          'View your contribution to sustainability',
-                          () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const StatsScreen()),
-                          ),
-                          const Color(0xFFF5F5F5),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildSettingsCard(
-                          context,
-                          'Our Story',
-                          Icons.auto_stories,
-                          'Learn about DreamStill\'s journey',
-                          () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const OurStoryScreen()),
-                          ),
-                          const Color(0xFFF5F5F5),
-                        ),
-                        const SizedBox(height: 24),
-                        
-                        // Log Out Button
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Material(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            child: InkWell(
-                              onTap: () {
-                                // Show confirmation dialog
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return AlertDialog(
-                                      title: Text(
-                                        'Log Out',
-                                        style: GoogleFonts.poppins(
-                                          textStyle: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            color: Color(0xFF2D2D2D),
-                                          ),
-                                        ),
-                                      ),
-                                      content: Text(
-                                        'Are you sure you want to log out?',
-                                        style: GoogleFonts.poppins(
-                                          textStyle: const TextStyle(
-                                            color: Color(0xFF2D2D2D),
-                                          ),
-                                        ),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.of(context).pop(),
-                                          child: Text(
-                                            'Cancel',
-                                            style: GoogleFonts.poppins(
-                                              textStyle: const TextStyle(
-                                                color: Color(0xFF8E7FFF),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).pop();
-                                            AuthService.signOut();
-                                          },
-                                          child: Text(
-                                            'Log Out',
-                                            style: GoogleFonts.poppins(
-                                              textStyle: const TextStyle(
-                                                color: Colors.red,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                );
-                              },
-                              borderRadius: BorderRadius.circular(16),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: Colors.red.withOpacity(0.15),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: const Icon(
-                                        Icons.logout,
-                                        size: 24,
-                                        color: Colors.red,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 16),
-                                    Text(
-                                      'Log Out',
-                                      style: GoogleFonts.poppins(
-                                        textStyle: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.red,
-                                        ),
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    const Icon(
-                                      Icons.arrow_forward_ios,
-                                      size: 16,
-                                      color: Colors.red,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSettingsCard(
-    BuildContext context,
-    String title,
-    IconData icon,
-    String subtitle,
-    VoidCallback onTap,
-    Color backgroundColor,
-  ) {
-    return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF8E7FFF).withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 24,
-                    color: const Color(0xFF8E7FFF),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF2D2D2D),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF757575),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: Color(0xFF8E7FFF),
-                ),
-              ],
+  Widget _buildSection(String title, List<_SettingsItem> items) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 10),
+          child: Text(
+            title.toUpperCase(),
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textTertiary,
+              letterSpacing: 1.2,
             ),
           ),
         ),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            children: List.generate(items.length, (index) {
+              final item = items[index];
+              return Column(
+                children: [
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: item.onTap,
+                      borderRadius: BorderRadius.circular(
+                        index == 0 && index == items.length - 1
+                            ? 16
+                            : index == 0
+                                ? 16
+                                : index == items.length - 1
+                                    ? 16
+                                    : 0,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 14),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: item.color.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(item.icon,
+                                  size: 20, color: item.color),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                      color: item.isDestructive
+                                          ? AppColors.error
+                                          : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    item.subtitle,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      color: AppColors.textTertiary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: item.isDestructive
+                                  ? AppColors.error.withValues(alpha: 0.5)
+                                  : AppColors.textTertiary,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (index < items.length - 1)
+                    const Padding(
+                      padding: EdgeInsets.only(left: 60),
+                      child: Divider(height: 1, color: AppColors.divider),
+                    ),
+                ],
+              );
+            }),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          'Log Out',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+        ),
+        content: Text(
+          'Are you sure you want to log out?',
+          style: GoogleFonts.poppins(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.poppins(color: AppColors.textSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              AuthService.signOut();
+            },
+            child: Text(
+              'Log Out',
+              style: GoogleFonts.poppins(
+                  color: AppColors.error, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }
-} 
+}
+
+class _SettingsItem {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+  final bool isDestructive;
+
+  const _SettingsItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+    this.isDestructive = false,
+  });
+}
