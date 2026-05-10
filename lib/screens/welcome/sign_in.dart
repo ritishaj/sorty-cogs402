@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/services/auth_service.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/theme/app_colors.dart';
+
+const Color dreamstillOrange = Color(0xFFD4762C);
 
 class SignInForm extends StatefulWidget {
   const SignInForm({super.key});
-
   @override
   State<SignInForm> createState() => _SignInFormState();
 }
 
 class _SignInFormState extends State<SignInForm> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   String? _errorFeedback;
 
   @override
@@ -23,121 +23,61 @@ class _SignInFormState extends State<SignInForm> {
       key: _formKey,
       child: Column(
         children: [
-          Text('Welcome Back',
-              style: GoogleFonts.poppins(
-                fontSize: 24,
-                color: const Color.fromRGBO(55, 27, 52, 1),
-                fontWeight: FontWeight.bold,
-              )),
+          Text('Welcome Back', style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           const SizedBox(height: 24),
-          _buildInputField(
-            controller: _emailController,
-            label: 'Email',
-            validator: (value) =>
-                value?.isEmpty ?? true ? 'Please enter your email' : null,
-          ),
-          const SizedBox(height: 16),
-          _buildInputField(
-            controller: _passwordController,
-            label: 'Password',
-            obscureText: true,
-            validator: (value) =>
-                value?.isEmpty ?? true ? 'Please enter your password' : null,
-          ),
-          const SizedBox(height: 24),
+          _buildField(_emailController, 'Email', Icons.email_outlined, false,
+              (v) => v == null || v.isEmpty ? 'Please enter your email' : null),
+          const SizedBox(height: 14),
+          _buildField(_passwordController, 'Password', Icons.lock_outline, true,
+              (v) => v == null || v.isEmpty ? 'Please enter your password' : null),
+          const SizedBox(height: 20),
           if (_errorFeedback != null)
-            Text(_errorFeedback!, style: const TextStyle(color: Colors.red)),
-          const SizedBox(height: 16),
-          _buildAuthButton('Sign In'),
+            Container(
+              width: double.infinity, padding: const EdgeInsets.all(10), margin: const EdgeInsets.only(bottom: 14),
+              decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+              child: Text(_errorFeedback!, style: GoogleFonts.poppins(fontSize: 13, color: AppColors.error), textAlign: TextAlign.center),
+            ),
+          SizedBox(
+            width: double.infinity, height: 52,
+            child: ElevatedButton(
+              onPressed: _signIn,
+              style: ElevatedButton.styleFrom(backgroundColor: dreamstillOrange, foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              child: Text('Sign In', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 16)),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String label,
-    bool obscureText = false,
-    required String? Function(String?) validator,
-  }) {
+  Widget _buildField(TextEditingController ctrl, String hint, IconData icon, bool obscure, String? Function(String?) validator) {
     return TextFormField(
-      controller: controller,
-      obscureText: obscureText,
+      controller: ctrl, obscureText: obscure, validator: validator,
+      style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Color.fromRGBO(55, 27, 52, 1)),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide: BorderSide(color: Colors.red, width: 2),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(30),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-        ),
+        hintText: hint, hintStyle: GoogleFonts.poppins(color: AppColors.textTertiary),
+        prefixIcon: Icon(icon, color: AppColors.textTertiary, size: 20),
+        filled: true, fillColor: AppColors.surfaceVariant,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: dreamstillOrange, width: 2)),
+        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.error, width: 1.5)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
-      validator: validator,
     );
   }
 
-  Widget _buildAuthButton(String text) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.white,
-        minimumSize: const Size(double.infinity, 50),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
-          side:
-              const BorderSide(color: Color.fromRGBO(55, 27, 52, 1), width: 2),
-        ),
-      ),
-      onPressed: () async {
-        if (_formKey.currentState!.validate()) {
-          setState(() {
-            _errorFeedback = null;
-          });
-
-          final email = _emailController.text.trim();
-          final password = _passwordController.text.trim();
-
-          try {
-            final user = await AuthService.signIn(email, password);
-            if (user != null) {
-              Navigator.pop(context);
-            } else {
-              setState(() {
-                _errorFeedback = 'Incorrect login credentials.';
-              });
-            }
-          } catch (e) {
-            setState(() {
-              _errorFeedback = e.toString().split(']')[1];
-            });
-          }
-        }
-      },
-      child: Text(text,
-          style: GoogleFonts.poppins(
-            color: const Color.fromRGBO(55, 27, 52, 1),
-            fontWeight: FontWeight.bold,
-          )),
-    );
+  Future<void> _signIn() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _errorFeedback = null);
+    try {
+      final user = await AuthService.signIn(_emailController.text.trim(), _passwordController.text.trim());
+      if (user != null) {
+        if (context.mounted) Navigator.pop(context);
+      } else {
+        setState(() => _errorFeedback = 'Incorrect login credentials.');
+      }
+    } catch (e) {
+      setState(() => _errorFeedback = e.toString().contains(']') ? e.toString().split(']')[1] : e.toString());
+    }
   }
 }

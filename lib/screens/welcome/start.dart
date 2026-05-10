@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/screens/welcome/welcome.dart';
+import 'package:sorty/theme/app_colors.dart';
 
 class StartScreen extends StatelessWidget {
   const StartScreen({super.key});
@@ -11,96 +13,114 @@ class StartScreen extends StatelessWidget {
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
             colors: [
-              Color(0xFFAEAFF7),
-              Color(0xFF8E7FFF),
+              Color(0xFF6C63FF),
+              Color(0xFF9D97FF),
+              Color(0xFFB8B3FF),
             ],
           ),
         ),
         child: SafeArea(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 40),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.0),
+              const Spacer(flex: 2),
+              // Logo and title
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: const Icon(
+                  Icons.checkroom,
+                  color: Colors.white,
+                  size: 40,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Sorty',
+                style: GoogleFonts.poppins(
+                  fontSize: 42,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 1,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Sustainable fashion starts here',
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+              const Spacer(flex: 2),
+              // Feature highlights
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      'Hello!',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                    _buildFeatureRow(
+                      Icons.camera_alt_outlined,
+                      'Snap a photo of your garment',
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Lets get to sorting',
-                      style: TextStyle(
-                        fontSize: 24,
-                        color: Colors.white,
-                      ),
+                    const SizedBox(height: 16),
+                    _buildFeatureRow(
+                      Icons.auto_awesome,
+                      'Get instant sorting recommendation',
+                    ),
+                    const SizedBox(height: 16),
+                    _buildFeatureRow(
+                      Icons.map_outlined,
+                      'Find nearby drop-off locations',
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              Transform.translate(
-                offset: const Offset(0, 0),
-                child: Stack(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      top: 40,
-                      left: -120,
-                      child: Container(
-                        width: 432,
-                        height: 432,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color.fromARGB(255, 198, 185, 240),
-                        ),
+              const Spacer(flex: 2),
+              // CTA button
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const WelcomeScreen()),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    Image.asset(
-                      'assets/img/person.png',
-                      height: MediaQuery.of(context).size.height * 0.74,
-                      width: MediaQuery.of(context).size.width,
-                      fit: BoxFit.contain,
-                    ),
-                    Positioned(
-                      bottom: 150,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context, 
-                            MaterialPageRoute(builder: (context) => const WelcomeScreen())
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF371B34),
-                          minimumSize: const Size(293, 70),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text(
-                          'divert your clothes now',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                    child: Text(
+                      'Get Started',
+                      style: GoogleFonts.poppins(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Join the circular fashion movement',
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  color: Colors.white.withValues(alpha: 0.6),
                 ),
               ),
               const Spacer(),
@@ -108,6 +128,32 @@ class StartScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFeatureRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: Colors.white, size: 20),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Text(
+            text,
+            style: GoogleFonts.poppins(
+              fontSize: 15,
+              color: Colors.white.withValues(alpha: 0.9),
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

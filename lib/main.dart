@@ -1,20 +1,48 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/providers/auth_provider.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/welcome/start.dart';
+import 'package:sorty/theme/app_theme.dart';
+import 'package:sorty/theme/app_colors.dart';
 
-// firebase
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'firebase_options.dart';
+
+import 'web_registrations_stub.dart'
+    if (dart.library.html) 'web_registrations.dart';
+
+const bool useEmulators = bool.fromEnvironment('USE_FIREBASE_EMULATORS');
+
+Future<void> _connectToEmulators() async {
+  const host = String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
+  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+  await FirebaseStorage.instance.useStorageEmulator(host, 9199);
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  if (kIsWeb) {
+    registerWebViews();
+  }
+  
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  if (useEmulators) {
+    await _connectToEmulators();
+    if (kDebugMode) {
+      print('Connected to Firebase Emulators');
+    }
+  }
 
   runApp(
     const ProviderScope(
@@ -26,15 +54,12 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
+      title: 'Sorty',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
       home: Consumer(
         builder: (context, ref, child) {
           final AsyncValue<AppUser?> user = ref.watch(authProvider);
@@ -49,9 +74,20 @@ class MyApp extends StatelessWidget {
                 user: user,
               );
             }, 
-            error: (error, __) => const Text('error loading auth status.'), 
+            error: (error, __) => Scaffold(
+              backgroundColor: AppColors.background,
+              body: Center(
+                child: Text(
+                  'Unable to load. Please try again.',
+                  style: TextStyle(color: AppColors.error),
+                ),
+              ),
+            ),
             loading: () => const Scaffold(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.background,
+              body: Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
             ),
           );
         }

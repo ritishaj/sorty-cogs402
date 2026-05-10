@@ -1,1 +1,53 @@
-{"firestore":{"rules":"firestore.rules","indexes":"firestore.indexes.json"},"flutter":{"platforms":{"android":{"default":{"projectId":"sorty-ec203","appId":"1:864889282071:android:92379580c8d57dcfd48652","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"sorty-ec203","appId":"1:864889282071:ios:ef737a9008ea0dbad48652","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"sorty-ec203","configurations":{"android":"1:864889282071:android:92379580c8d57dcfd48652","ios":"1:864889282071:ios:ef737a9008ea0dbad48652"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "singleProjectMode": true
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "sorty-ec203",
+          "appId": "1:864889282071:android:92379580c8d57dcfd48652",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "sorty-ec203",
+          "appId": "1:864889282071:ios:ef737a9008ea0dbad48652",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "sorty-ec203",
+          "configurations": {
+            "android": "1:864889282071:android:92379580c8d57dcfd48652",
+            "ios": "1:864889282071:ios:ef737a9008ea0dbad48652"
+          }
+        }
+      }
+    }
+  }
+}
