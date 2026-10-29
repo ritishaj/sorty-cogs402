@@ -1,16 +1,17 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sorty/models/damage_marker.dart';
 import 'package:sorty/models/manual_input_data.dart';
 import 'package:sorty/models/sort_data.dart';
+import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/models/survey_data.dart';
 import 'package:sorty/services/storage_service.dart';
 import 'package:uuid/uuid.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
@@ -20,7 +21,9 @@ class SortService {
   static final FirebaseStorage _storage = FirebaseStorage.instance;
   static final CollectionReference _sortsCollection = _firestore.collection('sorts');
   
-  // Store sort data in Firestore and images in Storage
+  // Store sort data in Firestore and images in Storage.
+  // The document is written before the images upload, so status updates made
+  // right after (accept / reject) are never overwritten.
   static Future<bool> storeSortData(SortData sortData) async {
     try {
       // Get current user ID
@@ -32,15 +35,6 @@ class SortService {
       
       // Generate a unique ID for this sort if not already set
       final String sortId = sortData.sid != 'fake_123' ? sortData.sid : const Uuid().v4();
-      
-      // Upload images to Firebase Storage
-      final Map<String, String> imageUrls = await _uploadSortImages(
-        sortId: sortId,
-        userId: userId,
-        front: sortData.front,
-        back: sortData.back,
-        tag: sortData.tag,
-      );
       
       // Prepare damage markers for Firestore
       final List<Map<String, dynamic>> damageMarkersData = sortData.manualInputData.damageMarkers.map(
@@ -61,6 +55,7 @@ class SortService {
       // Create manual input data map
       final Map<String, dynamic> manualInputDataMap = {
         'damage': sortData.manualInputData.damage,
+        'damageType': sortData.manualInputData.damageType,
         'tearsMoreThan2': sortData.manualInputData.tearsMoreThan2,
         'tearsSizeMoreThan3': sortData.manualInputData.tearsSizeMoreThan3,
         'seamBreakageSizeMoreThan5': sortData.manualInputData.seamBreakageSizeMoreThan5,
@@ -68,21 +63,56 @@ class SortService {
       };
       
       // Create the sort data document
-      await _sortsCollection.doc(sortId).set({
+      final doc = _sortsCollection.doc(sortId);
+      final write = doc.set({
         'userId': userId,
         'sortId': sortId,
-        'imageUrls': imageUrls,
         'surveyData': surveyDataMap,
         'manualInputData': manualInputDataMap,
         'decision': sortData.decision,
+        'recommendedDecision': sortData.decision,
+        'status': 'suggested',
         'conditionScore': sortData.conditionScore,
         'price': sortData.price,
+        'resaleLow': sortData.resaleLow,
+        'resaleHigh': sortData.resaleHigh,
+        'itemType': sortData.itemType,
+        'materials': sortData.materials.map((m) => m.toMap()).toList(),
         'createdAt': FieldValue.serverTimestamp(),
-      });
+      }, SetOptions(merge: true));
+      
+      // Upload images to Firebase Storage
+      final Map<String, String> imageUrls = await _uploadSortImages(
+        sortId: sortId,
+        userId: userId,
+        front: sortData.front,
+        back: sortData.back,
+        tag: sortData.tag,
+      );
+      await write;
+      if (imageUrls.isNotEmpty) {
+        await doc.set({'imageUrls': imageUrls}, SetOptions(merge: true));
+      }
       
       return true;
     } catch (e) {
       print('Error storing sort data: $e');
+      return false;
+    }
+  }
+
+  // Record what the user did with a recommendation: status is 'accepted' or
+  // 'rejected'; extra holds e.g. rejectReasons or wishlistChoice.
+  static Future<bool> recordOutcome(String sortId, String status, [Map<String, dynamic> extra = const {}]) async {
+    try {
+      await _sortsCollection.doc(sortId).set({
+        'status': status,
+        '${status}At': FieldValue.serverTimestamp(),
+        ...extra,
+      }, SetOptions(merge: true));
+      return true;
+    } catch (e) {
+      print('Error recording outcome: $e');
       return false;
     }
   }
@@ -116,14 +146,19 @@ class SortService {
       if (imageFile == null) return null;
       
       try {
+        final ref = _storage.ref().child('sorts/$userId/$sortId/$imageName.jpg');
+
+        // On the web there is no file path, so upload the bytes directly.
+        if (kIsWeb) {
+          await ref.putData(await imageFile.readAsBytes(), SettableMetadata(contentType: imageFile.mimeType ?? 'image/jpeg'));
+          return await ref.getDownloadURL();
+        }
+
         // Convert XFile to File
         final File file = File(imageFile.path);
         
         // Compress the image before uploading (target ~100KB)
         final File compressedFile = await StorageService.compressImage(file);
-        
-        // Create a reference to where we'll store the file
-        final ref = _storage.ref().child('sorts/$userId/$sortId/$imageName.jpg');
         
         // Upload the compressed file
         await ref.putFile(compressedFile);
@@ -169,6 +204,56 @@ class SortService {
     });
   }
   
+  // Live list of one user's sorts, newest first (sorted on the device, so no
+  // composite index is needed).
+  static Stream<List<SortRecord>> userSortRecords(String userId) {
+    return _sortsCollection.where('userId', isEqualTo: userId).snapshots().map(_newestFirst);
+  }
+
+  // Live list of items posted to Community → Up for grabs.
+  static Stream<List<SortRecord>> listedSortRecords() {
+    return _sortsCollection.where('listed', isEqualTo: true).snapshots().map(_newestFirst);
+  }
+
+  static List<SortRecord> _newestFirst(QuerySnapshot snap) {
+    final records = snap.docs.map(SortRecord.fromDoc).toList();
+    records.sort((a, b) => (b.createdAt ?? DateTime.now()).compareTo(a.createdAt ?? DateTime.now()));
+    return records;
+  }
+
+  // Post an item to (or remove it from) Up for grabs.
+  static Future<bool> setListed(String sortId, bool listed) async {
+    try {
+      await _sortsCollection.doc(sortId).set({
+        'listed': listed,
+        if (listed) 'listedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      return true;
+    } catch (e) {
+      print('Error updating listing: $e');
+      return false;
+    }
+  }
+
+  // Claim someone else's listed item for pick-up at a partner hub.
+  static Future<bool> claimListing(String sortId, String hub) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return false;
+    try {
+      return await _firestore.runTransaction((tx) async {
+        final ref = _sortsCollection.doc(sortId);
+        final snap = await tx.get(ref);
+        final data = snap.data() as Map<String, dynamic>?;
+        if (data == null || data['claimedBy'] != null) return false; // first claim wins
+        tx.update(ref, {'claimedBy': uid, 'claimHub': hub, 'claimedAt': FieldValue.serverTimestamp()});
+        return true;
+      });
+    } catch (e) {
+      print('Error claiming listing: $e');
+      return false;
+    }
+  }
+
   // Get all sort records for a user
   static Stream<QuerySnapshot> getUserSorts(String userId) {
     return _sortsCollection

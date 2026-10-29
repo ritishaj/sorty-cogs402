@@ -1,698 +1,360 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:sorty/screens/contact_page.dart';
-import 'package:sorty/theme/app_colors.dart';
+import 'package:sorty/data/demo_wishlists.dart';
+import 'package:sorty/models/app_user.dart';
+import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/screens/my_sorts.dart';
+import 'package:sorty/services/decision_service.dart';
+import 'package:sorty/services/sort_service.dart';
+import 'package:sorty/screens/home.dart';
+import 'package:sorty/screens/main_navigation.dart';
+import 'package:sorty/services/user_service.dart';
+import 'package:sorty/theme/figma.dart';
 
+/// Community board (no Figma frame yet). Wishlists and listings are mock data
+/// for the user-testing walkthrough. Only organizations post wishlists; an
+/// organization's own wishlist is saved to its profile.
 class CommunityScreen extends StatefulWidget {
-  const CommunityScreen({super.key});
+  const CommunityScreen({super.key, required this.user});
+  final AppUser user;
 
   @override
   State<CommunityScreen> createState() => _CommunityScreenState();
 }
 
 class _CommunityScreenState extends State<CommunityScreen> {
-  final List<_EventData> _events = const [
-    _EventData(
-      name: 'Clothing Swap Party',
-      date: 'Jun 14, 2026',
-      location: 'Community Hall, Main St',
-      icon: Icons.swap_horiz,
-      color: AppColors.cardPink,
-      iconColor: AppColors.accent,
-    ),
-    _EventData(
-      name: 'Repair Café',
-      date: 'Jun 21, 2026',
-      location: 'Green Space Hub',
-      icon: Icons.build_outlined,
-      color: AppColors.cardOrange,
-      iconColor: AppColors.repair,
-    ),
-    _EventData(
-      name: 'Sustainable Fashion Workshop',
-      date: 'Jul 5, 2026',
-      location: 'City Library, Room 4B',
-      icon: Icons.design_services_outlined,
-      color: AppColors.cardPurple,
-      iconColor: AppColors.primary,
-    ),
-    _EventData(
-      name: 'Community Clean-Up',
-      date: 'Jul 12, 2026',
-      location: 'Riverside Park',
-      icon: Icons.eco_outlined,
-      color: AppColors.cardGreen,
-      iconColor: AppColors.resell,
-    ),
-  ];
+  int _tab = 0; // 0 = wanted nearby, 1 = up for grabs
+  late List<String> _wishlist = widget.user.wishlist;
+  final Set<String> _claimed = {};
+  final Stream<List<SortRecord>> _listings = SortService.listedSortRecords();
 
-  final List<_TipData> _tips = const [
-    _TipData(
-      author: 'Emma R.',
-      text:
-          'I turned my old jeans into a tote bag — super easy and it saves so much waste!',
-      likes: 42,
-      icon: Icons.volunteer_activism,
-      color: AppColors.donate,
-    ),
-    _TipData(
-      author: 'Carlos M.',
-      text:
-          'Cold water washing extends clothing life by years. My favourite shirts still look brand new.',
-      likes: 38,
-      icon: Icons.water_drop_outlined,
-      color: AppColors.info,
-    ),
-    _TipData(
-      author: 'Aisha K.',
-      text:
-          'Buying secondhand doesn\'t mean compromising on style — I found a vintage blazer for \$5!',
-      likes: 55,
-      icon: Icons.shopping_bag_outlined,
-      color: AppColors.resell,
-    ),
-    _TipData(
-      author: 'Liam T.',
-      text:
-          'Iron-on patches are a game changer for small holes. Adds character too!',
-      likes: 29,
-      icon: Icons.auto_fix_high,
-      color: AppColors.repair,
-    ),
-  ];
+  @override
+  void didUpdateWidget(CommunityScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user != widget.user) _wishlist = widget.user.wishlist;
+  }
 
-  final List<_InitiativeData> _initiatives = const [
-    _InitiativeData(
-      title: 'Textile Recycling Program',
-      description: 'Drop off worn-out textiles at 12 locations across the city.',
-      icon: Icons.recycling,
-      color: AppColors.recycle,
-      cardColor: AppColors.cardOrange,
-    ),
-    _InitiativeData(
-      title: 'Community Repair Workshops',
-      description:
-          'Free monthly sessions — learn to mend zippers, buttons & hems.',
-      icon: Icons.handyman_outlined,
-      color: AppColors.repair,
-      cardColor: AppColors.cardPink,
-    ),
-    _InitiativeData(
-      title: 'Clothing Donation Drives',
-      description:
-          'Quarterly drives partnered with local shelters and charities.',
-      icon: Icons.card_giftcard,
-      color: AppColors.donate,
-      cardColor: AppColors.cardBlue,
-    ),
-  ];
+  Future<void> _editWishlist() async {
+    final selected = Set<String>.from(_wishlist);
+    final saved = await showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('What can you use?', style: Figma.heading(24)),
+              const SizedBox(height: 4),
+              Text('We’ll tell people nearby when they sort something on your list.', style: Figma.body(14)),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: itemTypes.map((t) {
+                  final on = selected.contains(t);
+                  return FilterChip(
+                    label: Text(t),
+                    selected: on,
+                    onSelected: (_) => setSheet(() => on ? selected.remove(t) : selected.add(t)),
+                    labelStyle: Figma.body(14, color: Figma.ink),
+                    selectedColor: Figma.pink,
+                    backgroundColor: Colors.white,
+                    side: BorderSide(color: on ? Figma.lavenderDark : const Color(0xFFE2DDE6)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(ctx, itemTypes.where(selected.contains).toList()),
+                  style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  child: Text('Save wishlist', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    if (saved == null) return;
+    setState(() => _wishlist = saved);
+    final ok = await UserService.saveWishlist(widget.user.uid, saved);
+    if (!mounted) return;
+    if (ok) {
+      MainNavigation.navigationKey.currentState?.refreshUserData();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save your wishlist.')));
+    }
+  }
+
+  Future<String?> _pickHub() {
+    return showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Pick it up at a hub', style: Figma.heading(22)),
+            const SizedBox(height: 4),
+            Text('The owner drops it off. You never share an address.', style: Figma.body(14)),
+            const SizedBox(height: 8),
+            for (final h in demoHubs)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.storefront_outlined, color: Figma.ink),
+                title: Text(h, style: Figma.body(15, color: Figma.ink)),
+                onTap: () => Navigator.pop(ctx, h),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _claimSample(CommunityListing listing) async {
+    final hub = await _pickHub();
+    if (hub == null || !mounted) return;
+    setState(() => _claimed.add(listing.title));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Claimed! Pick it up at $hub')));
+  }
+
+  Future<void> _claimReal(SortRecord r) async {
+    final hub = await _pickHub();
+    if (hub == null || !mounted) return;
+    final ok = await SortService.claimListing(r.id, hub);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'Claimed! Pick it up at $hub' : 'Someone else already claimed this one.'),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 24),
-              _buildUpcomingEvents(),
-              const SizedBox(height: 28),
-              _buildCommunityTips(),
-              const SizedBox(height: 28),
-              _buildLocalInitiatives(),
-              const SizedBox(height: 28),
-              _buildJoinBanner(),
-              const SizedBox(height: 20),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          children: [
+            Align(alignment: Alignment.centerRight, child: ProfileAvatar(user: widget.user)),
+            const SizedBox(height: 12),
+            Text('Community', style: Figma.heading(30)),
+            const SizedBox(height: 4),
+            Text('See what local organizations need, and find a home for your clothes.', style: Figma.body(15)),
+            if (widget.user.isOrganization) ...[
+              const SizedBox(height: 18),
+              _myWishlist(),
             ],
-          ),
+            const SizedBox(height: 20),
+            SegmentedButton<int>(
+              segments: const [
+                ButtonSegment(value: 0, label: Text('Wanted nearby')),
+                ButtonSegment(value: 1, label: Text('Up for grabs')),
+              ],
+              selected: {_tab},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() => _tab = s.first),
+              style: SegmentedButton.styleFrom(
+                selectedBackgroundColor: Figma.pink,
+                selectedForegroundColor: Figma.ink,
+                foregroundColor: Figma.inkSoft,
+                textStyle: Figma.body(15, weight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_tab == 0) ...[
+              ...demoWishlists.map(_wishlistTile),
+              const SizedBox(height: 12),
+              Text('Sample organizations for this demo.', style: Figma.body(12, color: Figma.muted), textAlign: TextAlign.center),
+            ] else
+              _upForGrabs(),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Community',
-                style: GoogleFonts.poppins(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Connect, share & make an impact together',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: const Icon(Icons.groups_outlined,
-              color: AppColors.primary, size: 26),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildUpcomingEvents() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              'Upcoming Events',
-              style: GoogleFonts.poppins(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              'See all',
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 180,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _events.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 14),
-            itemBuilder: (context, index) {
-              final event = _events[index];
-              return _buildEventCard(event);
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEventCard(_EventData event) {
-    return Container(
-      width: 220,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: event.color,
+  Widget _myWishlist() {
+    return Material(
+      color: Figma.peach,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: event.iconColor.withValues(alpha: 0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(event.icon, color: event.iconColor, size: 22),
-              ),
-              const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'Free',
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: event.iconColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            event.name,
-            style: GoogleFonts.poppins(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const Spacer(),
-          Row(
-            children: [
-              Icon(Icons.calendar_today,
-                  size: 12, color: AppColors.textTertiary),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  event.date,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Icon(Icons.location_on_outlined,
-                  size: 12, color: AppColors.textTertiary),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  event.location,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: AppColors.textTertiary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCommunityTips() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              'Community Tips',
-              style: GoogleFonts.poppins(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.add, size: 14, color: AppColors.primary),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Share',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        ...List.generate(_tips.length, (index) {
-          final tip = _tips[index];
-          return Padding(
-            padding: EdgeInsets.only(bottom: index < _tips.length - 1 ? 12 : 0),
-            child: _buildTipCard(tip),
-          );
-        }),
-      ],
-    );
-  }
-
-  Widget _buildTipCard(_TipData tip) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: tip.color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(tip.icon, color: tip.color, size: 20),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      tip.author,
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const Spacer(),
-                    Icon(Icons.favorite,
-                        size: 14,
-                        color: AppColors.accent.withValues(alpha: 0.7)),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${tip.likes}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: AppColors.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  tip.text,
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLocalInitiatives() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Local Initiatives',
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 14),
-        ...List.generate(_initiatives.length, (index) {
-          final initiative = _initiatives[index];
-          return Padding(
-            padding: EdgeInsets.only(
-                bottom: index < _initiatives.length - 1 ? 12 : 0),
-            child: _buildInitiativeCard(initiative),
-          );
-        }),
-      ],
-    );
-  }
-
-  Widget _buildInitiativeCard(_InitiativeData initiative) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: initiative.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: initiative.color.withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Icon(initiative.icon, color: initiative.color, size: 24),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  initiative.title,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
+        onTap: _editWishlist,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Your organization’s wishlist', style: Figma.heading(21)),
                 const SizedBox(height: 4),
                 Text(
-                  initiative.description,
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                    height: 1.3,
-                  ),
+                  _wishlist.isEmpty ? 'Tell people what your organization can use.' : _wishlist.join(' · '),
+                  style: Figma.body(14),
                 ),
+              ]),
+            ),
+            Icon(_wishlist.isEmpty ? Icons.add_circle_outline : Icons.edit_outlined, size: 32, color: Figma.ink),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _wishlistTile(WishlistEntry w) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: Figma.card(Figma.pink, radius: 16),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CircleAvatar(
+          backgroundColor: Colors.white,
+          child: const Icon(Icons.storefront_outlined, color: Figma.ink),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(w.who, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+            Text('${w.profileType} · ${w.distance} away', style: Figma.body(12, color: Figma.muted)),
+            const SizedBox(height: 6),
+            Text('Looking for: ${w.wants}', style: Figma.body(14, color: Figma.ink)),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _upForGrabs() {
+    final uid = widget.user.uid;
+    return StreamBuilder<List<SortRecord>>(
+      stream: _listings,
+      builder: (context, snapshot) {
+        final real = snapshot.data ?? const <SortRecord>[];
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (snapshot.connectionState == ConnectionState.waiting && real.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator(color: Figma.lavenderDark)),
+            ),
+          for (final r in real)
+            _grabCard(
+              photo: GarmentPhoto(url: r.frontUrl),
+              title: r.itemType ?? 'Item',
+              tags: [
+                if (r.itemType != null) r.itemType!,
+                DecisionService.conditionLabel(r.conditionScore),
+                'Sorty says: ${r.recommendation}',
               ],
+              wantedBy: matchWishlists(r.itemType, r.recommendation).length,
+              posted: SortRecord.ago(r.createdAt),
+              claimed: r.isClaimed,
+              mine: r.userId == uid,
+              onClaim: () => _claimReal(r),
+              onTap: r.userId == uid
+                  ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r)))
+                  : null,
             ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.arrow_forward_ios,
-                size: 14, color: AppColors.textTertiary),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildJoinBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child:
-                const Icon(Icons.favorite_outline, color: Colors.white, size: 32),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Join the Movement',
-            style: GoogleFonts.poppins(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Together we can reduce textile waste and build a more sustainable future. '
-            'Every small action counts!',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.85),
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatBadge('2.4k', 'Members'),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatBadge('180+', 'Events'),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatBadge('5 tons', 'Saved'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ContactPage()));
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+          if (real.isEmpty && snapshot.connectionState != ConnectionState.waiting)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
               child: Text(
-                'Get Involved',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                'No one has posted yet. Items appear here when someone offers them after sorting.',
+                style: Figma.body(14),
+                textAlign: TextAlign.center,
               ),
             ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            child: Text('Sample posts', style: Figma.body(13, color: Figma.muted, weight: FontWeight.w600)),
           ),
-        ],
-      ),
+          for (final l in demoListings)
+            _grabCard(
+              photo: l.image != null
+                  ? ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(l.image!, fit: BoxFit.cover))
+                  : const GarmentPhoto(),
+              title: l.title,
+              tags: [l.itemType, 'Size ${l.size}', l.condition, 'Sorty says: ${l.recommendation}'],
+              wantedBy: l.wantedBy,
+              posted: l.postedAgo,
+              claimed: _claimed.contains(l.title),
+              mine: false,
+              onClaim: () => _claimSample(l),
+            ),
+        ]);
+      },
     );
   }
 
-  Widget _buildStatBadge(String value, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: GoogleFonts.poppins(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+  Widget _grabCard({
+    required Widget photo,
+    required String title,
+    required List<String> tags,
+    required int wantedBy,
+    required String posted,
+    required bool claimed,
+    required bool mine,
+    required VoidCallback onClaim,
+    VoidCallback? onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE2DDE6)),
           ),
-          Text(
-            label,
-            style: GoogleFonts.poppins(
-              fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            AspectRatio(aspectRatio: 4 / 3, child: Padding(padding: const EdgeInsets.all(8), child: photo)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text(title, style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700))),
+                  Text(posted, style: Figma.body(12, color: Figma.muted)),
+                ]),
+                const SizedBox(height: 8),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final tag in tags)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: Figma.card(Figma.cream, radius: 12),
+                      child: Text(tag, style: Figma.body(12, color: Figma.ink)),
+                    ),
+                ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  if (wantedBy > 0) ...[
+                    const Icon(Icons.favorite_rounded, size: 16, color: Figma.lavenderDark),
+                    const SizedBox(width: 4),
+                    Text('Wanted by $wantedBy nearby', style: Figma.body(13, color: Figma.ink)),
+                  ],
+                  const Spacer(),
+                  if (claimed)
+                    Text('Claimed ✓', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600))
+                  else if (mine)
+                    Text('Your item', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600))
+                  else
+                    FilledButton(
+                      onPressed: onClaim,
+                      style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+                      child: Text('Claim', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
+                    ),
+                ]),
+              ]),
             ),
-          ),
-        ],
+          ]),
+        ),
       ),
     );
   }
-}
-
-class _EventData {
-  final String name;
-  final String date;
-  final String location;
-  final IconData icon;
-  final Color color;
-  final Color iconColor;
-
-  const _EventData({
-    required this.name,
-    required this.date,
-    required this.location,
-    required this.icon,
-    required this.color,
-    required this.iconColor,
-  });
-}
-
-class _TipData {
-  final String author;
-  final String text;
-  final int likes;
-  final IconData icon;
-  final Color color;
-
-  const _TipData({
-    required this.author,
-    required this.text,
-    required this.likes,
-    required this.icon,
-    required this.color,
-  });
-}
-
-class _InitiativeData {
-  final String title;
-  final String description;
-  final IconData icon;
-  final Color color;
-  final Color cardColor;
-
-  const _InitiativeData({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.color,
-    required this.cardColor,
-  });
 }

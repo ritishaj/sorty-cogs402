@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
@@ -22,6 +24,20 @@ class StorageService {
       final downloadUrl = await storageRef.getDownloadURL();
       
       return downloadUrl;
+    } catch (e) {
+      print('Error uploading profile image: $e');
+      return null;
+    }
+  }
+
+  // Upload a picked profile photo on any platform. On the web there is no
+  // file path, so the bytes are uploaded directly (uncompressed).
+  static Future<String?> uploadProfilePhoto(XFile photo, String userId) async {
+    if (!kIsWeb) return uploadProfileImage(File(photo.path), userId);
+    try {
+      final storageRef = _storage.ref().child('profile_images/$userId.jpg');
+      await storageRef.putData(await photo.readAsBytes(), SettableMetadata(contentType: photo.mimeType ?? 'image/jpeg'));
+      return await storageRef.getDownloadURL();
     } catch (e) {
       print('Error uploading profile image: $e');
       return null;

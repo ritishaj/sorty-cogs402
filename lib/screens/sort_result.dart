@@ -1,0 +1,426 @@
+import 'package:flutter/material.dart';
+import 'package:sorty/data/demo_wishlists.dart';
+import 'package:sorty/models/sort_data.dart';
+import 'package:sorty/screens/map.dart';
+import 'package:sorty/screens/share_screen.dart';
+import 'package:sorty/services/decision_service.dart';
+import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/services/sort_service.dart';
+import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/local_photo.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:sorty/widgets/reject_reason_sheet.dart';
+
+/// Result (Figma: "You did it!"). Pops with `true` once the participant has
+/// accepted or rejected, so the Sort screen can reset.
+class SortResultScreen extends StatefulWidget {
+  const SortResultScreen({super.key, required this.sortData, this.photo});
+  final SortData sortData;
+  final XFile? photo;
+
+  @override
+  State<SortResultScreen> createState() => _SortResultScreenState();
+}
+
+class _SortResultScreenState extends State<SortResultScreen> {
+  bool _accepted = false;
+  bool _completed = false;
+  String? _wishlistChoice; // 'offer' or 'dropoff'
+  String? _hub;
+  /// The option the participant picks; starts on Sorty's recommendation.
+  late String _choice = widget.sortData.decision;
+
+  SortData get _sort => widget.sortData;
+
+  static const _options = ['Resell', 'Donate', 'Recycle', 'Repair'];
+
+  Map<String, dynamic> get _choiceFields => {
+        'chosenDecision': _choice,
+        'followedRecommendation': _choice == _sort.decision,
+      };
+
+  @override
+  void initState() {
+    super.initState();
+    // Saved straight away with status 'suggested'; accept / reject update it.
+    SortService.backgroundStoreSortData(_sort, (ok) {
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save this sort. Check your connection.')));
+      }
+    });
+  }
+
+  Color get _decisionColor => _colorFor(_sort.decision);
+
+  static Color _colorFor(String decision) {
+    switch (decision) {
+      case 'Resell': return const Color(0xFF5E9E6E);
+      case 'Donate': return const Color(0xFF4F7FC0);
+      case 'Recycle': return const Color(0xFFB98A1E);
+      case 'Repair': return const Color(0xFFC0602E);
+      default: return Figma.ink;
+    }
+  }
+
+  Future<void> _accept() async {
+    setState(() => _accepted = true);
+    SortService.recordOutcome(_sort.sid, 'accepted', _choiceFields);
+  }
+
+  /// Impact only counts once the participant confirms the item left the house.
+  Future<void> _complete() async {
+    setState(() => _completed = true);
+    SortService.recordOutcome(_sort.sid, 'completed');
+  }
+
+  Future<void> _reject() async {
+    final feedback = await showRejectReasonSheet(context);
+    if (feedback == null || !mounted) return;
+    SortService.recordOutcome(_sort.sid, 'rejected', feedback.toMap());
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thanks, your feedback was saved.')));
+    Navigator.pop(context, true);
+  }
+
+  Future<void> _offerToWishlist(List<WishlistEntry> matches) async {
+    final hub = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Where do you want to drop it?', style: Figma.heading(22)),
+            const SizedBox(height: 4),
+            Text('Leave it at a partner hub. No need to meet anyone.', style: Figma.body(14)),
+            const SizedBox(height: 12),
+            for (final h in demoHubs)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.storefront_outlined, color: Figma.ink),
+                title: Text(h, style: Figma.body(15, color: Figma.ink)),
+                onTap: () => Navigator.pop(ctx, h),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (hub == null || !mounted) return;
+    setState(() {
+      _wishlistChoice = 'offer';
+      _hub = hub;
+      _accepted = true;
+    });
+    SortService.recordOutcome(_sort.sid, 'accepted', {
+      ..._choiceFields,
+      'wishlistChoice': 'offer',
+      'offeredTo': matches.map((m) => m.who).toList(),
+      'handoverHub': hub,
+      'listed': true,
+      'listedAt': DateTime.now(),
+    });
+  }
+
+  void _usualDropOff() {
+    setState(() => _wishlistChoice = 'dropoff');
+    SortService.recordOutcome(_sort.sid, _accepted ? 'accepted' : 'suggested', {'wishlistChoice': 'dropoff'});
+    Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: _choice)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = matchWishlists(_sort.itemType, _choice);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.pop(context, _accepted);
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Figma.ink, size: 32),
+            onPressed: () => Navigator.pop(context, _accepted),
+          ),
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+            children: [
+              Text('You did it!', style: Figma.heading(30)),
+              const SizedBox(height: 20),
+              _summary(),
+              const SizedBox(height: 20),
+              _optionsList(),
+              if (matches.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _wishlistCard(matches),
+              ],
+              const SizedBox(height: 20),
+              _bigButton(
+                _accepted ? 'ACCEPTED ✓' : 'ACCEPT: ${_choice.toUpperCase()}',
+                Figma.lavender,
+                _accepted ? null : _accept,
+              ),
+              if (_accepted) ...[
+                const SizedBox(height: 12),
+                _impactNote(),
+              ],
+              const SizedBox(height: 16),
+              _mapCard(),
+              const SizedBox(height: 16),
+              _shareRow(),
+              const SizedBox(height: 16),
+              if (_accepted)
+                _bigButton('SORT ANOTHER ITEM', Figma.peach, () => Navigator.pop(context, true))
+              else
+                _bigButton('REJECT', Figma.orange, _reject),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _summary() {
+    final score = _sort.conditionScore;
+    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Container(
+        width: 130,
+        height: 130,
+        decoration: BoxDecoration(
+          color: Figma.pink,
+          borderRadius: BorderRadius.circular(18),
+          image: widget.photo != null ? DecorationImage(image: localPhoto(widget.photo!), fit: BoxFit.cover) : null,
+        ),
+        child: widget.photo == null ? const Icon(Icons.image_outlined, size: 64, color: Figma.ink) : null,
+      ),
+      const SizedBox(width: 18),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_sort.itemType ?? 'Your item', style: Figma.heading(24)),
+          const SizedBox(height: 8),
+          Semantics(
+            label: 'Condition score $score out of 4',
+            child: Row(children: [
+              ...List.generate(4, (i) => Icon(i < score ? Icons.star_rounded : Icons.star_outline_rounded, size: 20, color: Figma.orange)),
+              const SizedBox(width: 6),
+              Text(DecisionService.conditionLabel(score), style: Figma.body(14)),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          Text('Our recommendation', style: Figma.body(12, color: Figma.muted)),
+          Text(_sort.decision, style: Figma.heading(26, color: _decisionColor, weight: FontWeight.w700)),
+          if (_sort.resaleHigh > 0)
+            Text('Est. resale \$${_sort.resaleLow}–\$${_sort.resaleHigh}', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _impactNote() {
+    final i = ImpactService.forItem(_sort.itemType, _choice);
+    final kg = ImpactEstimate.kg(i.kgDiverted);
+    final what = ImpactService.keepsInUse(_choice)
+        ? 'about $kg kg of clothing kept in use, saving about ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e '
+            'and ${ImpactEstimate.litres(i.waterLitres)} L of water'
+        : 'about $kg kg of clothing kept out of landfill';
+    final done = ImpactService.doneLabel(_choice, offered: _wishlistChoice == 'offer');
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: Figma.card(Figma.cream, radius: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          _completed ? 'Added to your impact: $what.' : 'Once it’s done, this adds $what to your impact.',
+          style: Figma.body(15, color: Figma.ink),
+        ),
+        const SizedBox(height: 4),
+        Text('Estimate based on WRAP (2017) and EU JRC (2014) averages.', style: Figma.body(12, color: Figma.muted)),
+        const SizedBox(height: 10),
+        if (_completed)
+          Text('Done ✓', style: Figma.body(15, color: const Color(0xFF5E9E6E), weight: FontWeight.w700))
+        else ...[
+          Text('Not yet? Find it later in the My clothes tab.', style: Figma.body(13)),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: _complete,
+            style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+            child: Text(done, style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  Widget _optionsList() {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Your options', style: Figma.heading(21)),
+      const SizedBox(height: 2),
+      Text(_accepted ? 'You chose $_choice.' : 'Go with our pick, or choose another.', style: Figma.body(13, color: Figma.muted)),
+      const SizedBox(height: 10),
+      for (final o in _options) _optionTile(o),
+    ]);
+  }
+
+  Widget _optionTile(String option) {
+    final selected = _choice == option;
+    final recommended = option == _sort.decision;
+    final color = _colorFor(option);
+    final i = ImpactService.forItem(_sort.itemType, option);
+    final (icon, desc) = switch (option) {
+      'Resell' => (Icons.sell_outlined, _sort.resaleHigh > 0
+          ? 'Sell it online or at a consignment store. Est. \$${_sort.resaleLow}–\$${_sort.resaleHigh}'
+          : 'Sell it online or at a consignment store.'),
+      'Donate' => (Icons.volunteer_activism_outlined, 'Give it to a thrift store or charity.'),
+      'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin.'),
+      _ => (Icons.build_outlined, 'Fix it with a tailor or repair café and keep wearing it.'),
+    };
+    final impact = ImpactService.keepsInUse(option)
+        ? '≈ ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e saved'
+        : '≈ ${ImpactEstimate.kg(i.kgDiverted)} kg kept out of landfill';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        label: '$option${recommended ? ', recommended' : ''}',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: _accepted ? null : () => setState(() => _choice = option),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: selected ? Figma.pink : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: selected ? Figma.lavenderDark : const Color(0xFFE2DDE6), width: selected ? 2 : 1),
+            ),
+            child: Row(children: [
+              Icon(icon, color: color, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Text(option, style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700)),
+                    if (recommended) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: Figma.card(Figma.lavender, radius: 10),
+                        child: Text('Recommended', style: Figma.body(11, color: Figma.ink, weight: FontWeight.w600)),
+                      ),
+                    ],
+                  ]),
+                  Text(desc, style: Figma.body(13)),
+                  Text(impact, style: Figma.body(12, color: Figma.muted)),
+                ]),
+              ),
+              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.lavenderDark : Figma.muted),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _wishlistCard(List<WishlistEntry> matches) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Figma.lavender, width: 1.5),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.favorite_rounded, color: Figma.lavenderDark, size: 20),
+          const SizedBox(width: 6),
+          Text('Wanted by ${matches.length} nearby', style: Figma.heading(19)),
+        ]),
+        Text('Local organizations looking for this', style: Figma.body(12, color: Figma.muted)),
+        const SizedBox(height: 10),
+        for (final m in matches)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text('• ${m.who} (${m.wants.toLowerCase()}) · ${m.distance}', style: Figma.body(14, color: Figma.ink)),
+          ),
+        const SizedBox(height: 10),
+        if (_wishlistChoice == 'offer')
+          Text('Reserved! Drop it at: $_hub', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600))
+        else
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton(
+              onPressed: () => _offerToWishlist(matches),
+              style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, foregroundColor: Colors.white),
+              child: Text('Offer it to them', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+            ),
+            OutlinedButton(
+              onPressed: _usualDropOff,
+              style: OutlinedButton.styleFrom(foregroundColor: Figma.ink),
+              child: Text('Use the usual drop-off', style: Figma.body(15, color: Figma.ink)),
+            ),
+          ]),
+      ]),
+    );
+  }
+
+  Widget _bigButton(String label, Color color, VoidCallback? onTap) {
+    return SizedBox(
+      height: 54,
+      child: ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          disabledBackgroundColor: color.withValues(alpha: 0.6),
+          foregroundColor: Figma.ink,
+          disabledForegroundColor: Figma.ink,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        child: Text(label, style: Figma.heading(22, weight: FontWeight.w600)),
+      ),
+    );
+  }
+
+  Widget _mapCard() {
+    return Material(
+      color: Figma.pink,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: _choice))),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+          child: Column(children: [
+            Text('See where you can take your clothes', style: Figma.body(15, color: Figma.ink), textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            const Icon(Icons.map_outlined, size: 40, color: Figma.ink),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _shareRow() {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ShareScreen(photo: widget.photo, decision: _choice, itemType: _sort.itemType)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(children: [
+          const Icon(Icons.camera_alt_outlined, size: 30, color: Figma.ink),
+          const SizedBox(width: 6),
+          const Icon(Icons.facebook, size: 30, color: Figma.ink),
+          const SizedBox(width: 12),
+          Text('share on your socials', style: Figma.body(16, color: Figma.ink)),
+        ]),
+      ),
+    );
+  }
+}

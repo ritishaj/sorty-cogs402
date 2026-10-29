@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/services/storage_service.dart';
 import 'package:sorty/services/user_service.dart';
@@ -9,11 +8,15 @@ import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/avatar_setup.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/theme/app_colors.dart';
+import 'package:sorty/widgets/local_photo.dart';
+import 'package:sorty/data/demo_wishlists.dart';
 
 const Color dreamstillOrange = Color(0xFFD4762C);
 
 class ProfileSetupScreen extends StatefulWidget {
-  const ProfileSetupScreen({super.key});
+  const ProfileSetupScreen({super.key, this.existing});
+  /// Prefills the form when editing an existing profile.
+  final AppUser? existing;
   @override
   State<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
 }
@@ -25,11 +28,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _locationController = TextEditingController();
   final _iceCreamController = TextEditingController();
   final _thriftStoreController = TextEditingController();
-  File? _profileImage;
+  XFile? _profileImage;
   final ImagePicker _picker = ImagePicker();
   String? _errorFeedback;
   bool _isLoading = false;
   int _currentStep = 0;
+  String _profileType = profileTypes.first;
+
+  @override
+  void initState() {
+    super.initState();
+    final u = widget.existing;
+    if (u != null) {
+      _nameController.text = u.name ?? '';
+      _locationController.text = u.location ?? '';
+      if (u.profileType != null && profileTypes.contains(u.profileType)) _profileType = u.profileType!;
+    }
+  }
 
   @override
   void dispose() {
@@ -44,7 +59,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Future<void> _pickImage() async {
     try {
       final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 800, maxHeight: 800);
-      if (pickedFile != null) setState(() => _profileImage = File(pickedFile.path));
+      if (pickedFile != null) setState(() => _profileImage = pickedFile);
     } catch (_) {
       setState(() => _errorFeedback = 'Failed to select image.');
     }
@@ -61,14 +76,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     try {
       String? profileImageUrl;
       if (_profileImage != null) {
-        profileImageUrl = await StorageService.uploadProfileImage(_profileImage!, currentUser.uid);
+        profileImageUrl = await StorageService.uploadProfilePhoto(_profileImage!, currentUser.uid);
       }
 
       await UserService.saveUserProfile(
         uid: currentUser.uid,
         email: currentUser.email ?? '',
         name: _nameController.text.trim(),
-        profileImageUrl: profileImageUrl ?? '',
+        profileImageUrl: profileImageUrl ?? widget.existing?.profileImageUrl ?? '',
+        profileType: _profileType,
+        location: _locationController.text.trim(),
       );
 
       if (!mounted) return;
@@ -77,7 +94,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         uid: currentUser.uid,
         email: currentUser.email ?? '',
         name: _nameController.text.trim(),
-        profileImageUrl: profileImageUrl,
+        profileImageUrl: profileImageUrl ?? widget.existing?.profileImageUrl,
+        profileType: _profileType,
+        location: _locationController.text.trim(),
+        wishlist: widget.existing?.wishlist ?? const [],
       );
 
       await FirebaseAuth.instance.currentUser?.reload();
@@ -86,7 +106,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
       if (MainNavigation.navigationKey.currentState != null) {
         MainNavigation.navigationKey.currentState!.forceRebuildAllScreens(updatedUser);
-        MainNavigation.navigationKey.currentState!.updateIndex(0);
+        if (widget.existing == null) MainNavigation.navigationKey.currentState!.updateIndex(0);
       }
 
       if (!mounted) return;
@@ -105,7 +125,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(icon: const Icon(Icons.close, color: AppColors.textPrimary), onPressed: () => Navigator.pop(context)),
-        title: Text('Create Profile', style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        title: Text(widget.existing != null ? 'Edit Profile' : 'Create Profile', style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
       ),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
@@ -124,9 +144,21 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   _buildTextField(_locationController, 'Location (e.g. Vancouver, BC)', Icons.location_on_outlined),
                 ]),
                 const SizedBox(height: 24),
-                _buildSection('Fun Facts', [
-                  _buildTextField(_iceCreamController, 'What\'s your favourite ice cream flavour? 🍦', Icons.icecream_outlined),
-                  _buildTextField(_thriftStoreController, 'What\'s your favourite local thrift store? 🛍️', Icons.storefront_outlined),
+                _buildSection('Profile type', [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: profileTypes.map((t) => ChoiceChip(
+                      label: Text(t),
+                      selected: _profileType == t,
+                      showCheckmark: false,
+                      onSelected: _isLoading ? null : (_) => setState(() => _profileType = t),
+                      labelStyle: GoogleFonts.poppins(fontSize: 13, color: AppColors.textPrimary),
+                      selectedColor: dreamstillOrange.withValues(alpha: 0.2),
+                      backgroundColor: Colors.white,
+                      side: BorderSide(color: _profileType == t ? dreamstillOrange : AppColors.divider),
+                    )).toList(),
+                  ),
                 ]),
                 const SizedBox(height: 24),
                 if (_errorFeedback != null)
@@ -175,7 +207,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 color: dreamstillOrange.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
                 border: Border.all(color: dreamstillOrange.withValues(alpha: 0.3), width: 3),
-                image: _profileImage != null ? DecorationImage(image: FileImage(_profileImage!), fit: BoxFit.cover) : null,
+                image: _profileImage != null ? DecorationImage(image: localPhoto(_profileImage!), fit: BoxFit.cover) : null,
               ),
               child: _profileImage == null
                   ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
