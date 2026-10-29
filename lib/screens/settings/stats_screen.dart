@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/theme/app_colors.dart';
+import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/models/sort_record.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
@@ -18,6 +20,7 @@ class _StatsScreenState extends State<StatsScreen> {
   int _donateCount = 0;
   int _recycleCount = 0;
   int _repairCount = 0;
+  ImpactEstimate _impact = const ImpactEstimate(kgDiverted: 0, co2Kg: 0, waterLitres: 0);
 
   @override
   void initState() {
@@ -35,9 +38,12 @@ class _StatsScreenState extends State<StatsScreen> {
           .where('userId', isEqualTo: user.uid)
           .get();
 
+      // Only items the user has dropped off / sold / repaired count (same rule as Profile).
+      final done = snapshot.docs.map(SortRecord.fromDoc).where((r) => r.isCompleted).toList();
+
       int resell = 0, donate = 0, recycle = 0, repair = 0;
-      for (final doc in snapshot.docs) {
-        final decision = doc.data()['decision'] as String?;
+      for (final r in done) {
+        final decision = r.finalDecision;
         switch (decision) {
           case 'Resell':
             resell++;
@@ -56,7 +62,8 @@ class _StatsScreenState extends State<StatsScreen> {
 
       if (mounted) {
         setState(() {
-          _totalSorts = snapshot.docs.length;
+          _totalSorts = done.length;
+          _impact = ImpactService.completed(done);
           _resellCount = resell;
           _donateCount = donate;
           _recycleCount = recycle;
@@ -296,8 +303,8 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   Widget _buildImpactSection() {
-    final estimatedKg = (_totalSorts * 0.5).toStringAsFixed(1);
-    final estimatedWater = (_totalSorts * 2700).toString();
+    final estimatedKg = ImpactEstimate.kg(_impact.kgDiverted);
+    final estimatedWater = ImpactEstimate.litres(_impact.waterLitres);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,16 +336,21 @@ class _StatsScreenState extends State<StatsScreen> {
               _buildImpactRow(
                 Icons.water_drop_outlined,
                 '$estimatedWater L',
-                'of water saved (approx.)',
+                'of water saved (approx., re-used items)',
               ),
               const Divider(height: 24, color: AppColors.divider),
               _buildImpactRow(
                 Icons.co2,
-                '${(_totalSorts * 3.6).toStringAsFixed(1)} kg',
-                'CO₂ emissions avoided (approx.)',
+                '${ImpactEstimate.kg(_impact.co2Kg)} kg',
+                'CO₂e avoided (approx., re-used items)',
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Counts items you’ve marked as dropped off, sold, repaired or handed over. ${ImpactService.sourcesText}',
+          style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textTertiary, height: 1.4),
         ),
       ],
     );

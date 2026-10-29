@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/home.dart';
 import 'package:sorty/screens/community.dart';
 import 'package:sorty/screens/sort_clothes.dart';
-import 'package:sorty/screens/chatbot.dart';
 import 'package:sorty/screens/profile_page.dart';
+import 'package:sorty/screens/my_sorts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/services/user_service.dart';
-import 'package:sorty/theme/app_colors.dart';
-
-const Color dreamstillOrange = Color(0xFFD4762C);
+import 'package:sorty/theme/figma.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key, required this.user});
@@ -21,95 +18,66 @@ class MainNavigation extends StatefulWidget {
 }
 
 class MainNavigationState extends State<MainNavigation> {
-  int _selectedIndex = 0;
-  late final List<Widget> _screens;
-  AppUser? _currentUser;
-  bool _isLoading = true;
+  // Tab order: 0=Home, 1=Sort, 2=My clothes, 3=Community, 4=Profile
+  static const int homeTab = 0, sortTab = 1, closetTab = 2, communityTab = 3, profileTab = 4;
 
-  // Tab order: 0=Home, 1=Community, 2=Sort, 3=Ask, 4=Profile
+  int _selectedIndex = homeTab;
+  late AppUser _currentUser;
+
   @override
   void initState() {
     super.initState();
     _currentUser = widget.user;
-    _screens = [
-      HomeScreen(userData: _currentUser),
-      const CommunityScreen(),
-      const SortClothesScreen(),
-      const ChatbotScreen(),
-      ProfilePage(user: _currentUser ?? widget.user),
-    ];
     _refreshUserData();
   }
 
+  AppUser get currentUser => _currentUser;
+
   Future<void> _refreshUserData() async {
-    final currentUser = FirebaseAuth.instance.currentUser;
-    if (currentUser != null) {
-      try {
-        await UserService.clearUserCache(currentUser.uid);
-        final userData = await UserService.getAppUser(currentUser.uid);
-        if (mounted) {
-          setState(() {
-            if (userData != null) {
-              _currentUser = userData;
-              _screens[0] = HomeScreen(userData: _currentUser);
-              _screens[4] = ProfilePage(user: _currentUser!);
-            }
-            _isLoading = false;
-          });
-        }
-      } catch (_) {
-        if (mounted) setState(() => _isLoading = false);
-      }
-    } else {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    final firebaseUser = FirebaseAuth.instance.currentUser;
+    if (firebaseUser == null) return;
+    try {
+      await UserService.clearUserCache(firebaseUser.uid);
+      final userData = await UserService.getAppUser(firebaseUser.uid);
+      if (userData != null && mounted) setState(() => _currentUser = userData);
+    } catch (_) {}
   }
 
   void _onItemTapped(int index) {
-    if (index == 4) _refreshUserData();
+    if (index == profileTab || index == communityTab) _refreshUserData();
     setState(() => _selectedIndex = index);
   }
 
   void updateIndex(int index) => _onItemTapped(index);
   Future<void> refreshUserData() async => await _refreshUserData();
 
-  void forceRefreshHomeScreen(AppUser updatedUser) {
-    setState(() {
-      _currentUser = updatedUser;
-      _screens[0] = HomeScreen(userData: updatedUser);
-      _screens[4] = ProfilePage(user: updatedUser);
-    });
-  }
-
-  void forceRebuildAllScreens(AppUser updatedUser) {
-    setState(() {
-      _currentUser = updatedUser;
-      _screens[0] = HomeScreen(userData: updatedUser);
-      _screens[4] = ProfilePage(user: updatedUser);
-      _isLoading = false;
-    });
-  }
+  void forceRefreshHomeScreen(AppUser updatedUser) => setState(() => _currentUser = updatedUser);
+  void forceRebuildAllScreens(AppUser updatedUser) => setState(() => _currentUser = updatedUser);
 
   @override
   Widget build(BuildContext context) {
+    final screens = [
+      HomeScreen(userData: _currentUser),
+      const SortClothesScreen(),
+      const MySortsScreen(),
+      CommunityScreen(user: _currentUser),
+      ProfilePage(user: _currentUser),
+    ];
     return Scaffold(
-      body: _screens[_selectedIndex],
+      body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, -4))],
-        ),
+        color: Colors.white,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
-                _buildNavItem(1, Icons.people_outline, Icons.people, 'Community'),
-                _buildSortButton(),
-                _buildNavItem(3, Icons.chat_bubble_outline, Icons.chat_bubble, 'Ask'),
-                _buildNavItem(4, Icons.person_outline, Icons.person, 'Profile'),
+                _navItem(homeTab, Icons.home_outlined, Icons.home_rounded, 'Home'),
+                _navItem(sortTab, Icons.donut_large_outlined, Icons.donut_large_rounded, 'Sort'),
+                _navItem(closetTab, Icons.checkroom_outlined, Icons.checkroom, 'My clothes'),
+                _navItem(communityTab, Icons.people_outline, Icons.people_rounded, 'Community'),
+                _navItem(profileTab, Icons.settings_outlined, Icons.settings, 'Profile'),
               ],
             ),
           ),
@@ -118,48 +86,22 @@ class MainNavigationState extends State<MainNavigation> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {
-    final isSelected = _selectedIndex == index;
-    return GestureDetector(
-      onTap: () => _onItemTapped(index),
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 60,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isSelected ? dreamstillOrange.withValues(alpha: 0.1) : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(isSelected ? activeIcon : icon, color: isSelected ? dreamstillOrange : AppColors.textTertiary, size: 24),
-          ),
-          const SizedBox(height: 2),
-          Text(label, style: GoogleFonts.poppins(fontSize: 10, fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400, color: isSelected ? dreamstillOrange : AppColors.textTertiary)),
-        ]),
-      ),
-    );
-  }
-
-  Widget _buildSortButton() {
-    final isSelected = _selectedIndex == 2;
-    return GestureDetector(
-      onTap: () => _onItemTapped(2),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 52, height: 52,
-          decoration: BoxDecoration(
-            gradient: isSelected ? const LinearGradient(colors: [Color(0xFF6C63FF), Color(0xFF9D97FF)]) : null,
-            color: isSelected ? null : AppColors.surfaceVariant,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: isSelected ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))] : null,
-          ),
-          child: Icon(Icons.checkroom, color: isSelected ? Colors.white : AppColors.textTertiary, size: 24),
+  Widget _navItem(int index, IconData icon, IconData activeIcon, String label) {
+    final selected = _selectedIndex == index;
+    const idle = Figma.muted;
+    const active = Figma.ink;
+    return Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      child: InkResponse(
+        onTap: () => _onItemTapped(index),
+        radius: 28,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Icon(selected ? activeIcon : icon, size: 28, color: selected ? active : idle),
         ),
-        const SizedBox(height: 2),
-        Text('Sort', style: GoogleFonts.poppins(fontSize: 10, fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400, color: isSelected ? AppColors.primary : AppColors.textTertiary)),
-      ]),
+      ),
     );
   }
 }

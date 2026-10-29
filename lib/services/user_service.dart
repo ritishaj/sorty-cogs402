@@ -14,7 +14,9 @@ class UserService {
     required String uid, 
     required String email, 
     required String? name, 
-    required String? profileImageUrl
+    required String? profileImageUrl,
+    String? profileType,
+    String? location,
   }) async {
     try {
       // User data to be stored
@@ -22,6 +24,8 @@ class UserService {
         'email': email,
         'name': name,
         'profileImageUrl': profileImageUrl,
+        if (profileType != null) 'profileType': profileType,
+        if (location != null) 'location': location,
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
@@ -34,6 +38,18 @@ class UserService {
       return true;
     } catch (e) {
       print('Error saving user profile: $e');
+      return false;
+    }
+  }
+
+  // Save the item types a user or organization wants (demo wishlist)
+  static Future<bool> saveWishlist(String uid, List<String> itemTypes) async {
+    try {
+      await _usersCollection.doc(uid).set({'wishlist': itemTypes}, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error saving wishlist: $e');
       return false;
     }
   }
