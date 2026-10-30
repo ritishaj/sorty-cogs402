@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:sorty/data/clear_out.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/sort_service.dart';
@@ -13,13 +15,15 @@ Color decisionColor(String decision) {
     case 'Donate': return const Color(0xFF4F7FC0);
     case 'Recycle': return const Color(0xFFB98A1E);
     case 'Repair': return const Color(0xFFC0602E);
+    case 'Keep': return const Color(0xFF7A5BA6);
     default: return Figma.inkSoft;
   }
 }
 
 String statusLabel(SortRecord r) {
   if (r.isRejected) return 'Rejected';
-  if (r.isCompleted) return 'Done ✓';
+  if (r.isCompleted) return r.completedVia == 'qr' ? 'Checked in ✓' : 'Done ✓';
+  if (r.isKept) return 'Kept';
   if (r.isToDo) return 'To do';
   return 'Undecided';
 }
@@ -68,7 +72,7 @@ class _MySortsScreenState extends State<MySortsScreen> {
 
   static bool _inFilter(String filter, SortRecord r) => switch (filter) {
         'To do' => r.isToDo,
-        'Done' => r.isCompleted,
+        'Done' => r.isCompleted || r.isKept,
         'Rejected' => r.isRejected,
         'Up for grabs' => r.listed,
         _ => true,
@@ -106,7 +110,24 @@ class _MySortsScreenState extends State<MySortsScreen> {
             );
           }
           final shown = all.where(_matches).toList();
+          final bag = all.where((r) => r.inBag).length;
           return Column(children: [
+            if (bag > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: Material(
+                  color: Figma.lavender,
+                  borderRadius: BorderRadius.circular(16),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    leading: const Icon(Icons.shopping_bag_outlined, color: Figma.ink, size: 30),
+                    title: Text('Your clear-out bag', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                    subtitle: Text('$bag item${bag == 1 ? '' : 's'} to drop off · plan one trip', style: Figma.body(13, color: Figma.ink)),
+                    trailing: const Icon(Icons.chevron_right, color: Figma.ink),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClearOutBagScreen())),
+                  ),
+                ),
+              ),
             SizedBox(
               height: 52,
               child: ListView(
@@ -202,7 +223,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
 
   Future<void> _complete() async {
     setState(() => _completed = true);
-    final ok = await SortService.recordOutcome(r.id, 'completed');
+    final ok = await SortService.recordOutcome(r.id, 'completed', {'completedVia': 'self-report'});
     if (!mounted) return;
     if (!ok) {
       setState(() => _completed = false);
@@ -227,7 +248,9 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   Widget build(BuildContext context) {
     final rows = <(String, String)>[
       ('Condition', '${DecisionService.conditionLabel(r.conditionScore)} (${r.conditionScore}/4)'),
-      ('Status', _completed ? 'Done ✓' : r.isRejected ? 'Rejected' : r.isToDo ? 'To do' : 'Not decided yet'),
+      ('Status', _completed ? 'Done ✓' : r.isKept ? 'Kept & wearing it' : r.isRejected ? 'Rejected' : r.isToDo ? 'To do' : 'Not decided yet'),
+      if (r.checkInLocation != null) ('Checked in', r.checkInLocation!),
+      if (r.plannedDropoffAt != null && !_completed) ('Drop-off day', shortDate(r.plannedDropoffAt!)),
       if (r.chosenDecision != null && r.chosenDecision != r.recommendation) ('You chose', r.chosenDecision!),
       if (r.resaleHigh > 0) ('Est. resale', '\$${r.resaleLow}–\$${r.resaleHigh}'),
       if (r.brand != null) ('Brand', r.brand!),

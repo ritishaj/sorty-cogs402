@@ -54,6 +54,34 @@ class UserService {
     }
   }
 
+  // Save the weekly clear-out goal (or that the nudge was dismissed)
+  static Future<bool> saveClearOutGoal(String uid, {required int target, required String status, required String season}) async {
+    try {
+      await _usersCollection.doc(uid).set({
+        'clearOutGoal': {'target': target, 'status': status, 'season': season, 'startedAt': Timestamp.now()},
+        'clearOutGoalHistory': FieldValue.arrayUnion([
+          {'target': target, 'status': status, 'season': season, 'at': Timestamp.now()},
+        ]),
+      }, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error saving clear-out goal: $e');
+      return false;
+    }
+  }
+
+  // Record interest in a DreamStill event
+  static Future<bool> saveEventInterest(String uid, String eventId) async {
+    try {
+      await _usersCollection.doc(uid).set({'interestedEvents': FieldValue.arrayUnion([eventId])}, SetOptions(merge: true));
+      return true;
+    } catch (e) {
+      print('Error saving event interest: $e');
+      return false;
+    }
+  }
+
   // Get user data from Firestore
   static Future<Map<String, dynamic>?> getUserData(String uid) async {
     try {

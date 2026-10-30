@@ -1,3 +1,4 @@
+import 'package:sorty/screens/qr_check_in.dart';
 import 'package:flutter/material.dart';
 import 'package:sorty/screens/settings/terms_policies_screen.dart';
 import 'package:sorty/screens/settings/get_help_screen.dart';
@@ -87,6 +88,13 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: 'Manage events, challenges, facts',
                   color: AppColors.primary,
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminConsoleScreen())),
+                ),
+                _SettingsItem(
+                  icon: Icons.qr_code_2_rounded,
+                  title: 'Check-in QR codes',
+                  subtitle: 'Demo codes for each drop-off spot',
+                  color: AppColors.primary,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PartnerCodesScreen())),
                 ),
               ]),
               const SizedBox(height: 20),

@@ -29,4 +29,23 @@ const List<DropOffLocation> demoLocations = [
   DropOffLocation('Sew & Sew Alterations', '873 Beatty St', 'Repair', LatLng(49.2775, -123.1125)),
 ];
 
+/// Partner hubs where offered items are handed over (names match `demoHubs`).
+const List<DropOffLocation> demoHubLocations = [
+  DropOffLocation('DreamStill pop-up · Sat 11–3 · Mount Pleasant', 'Mount Pleasant Community Centre, 1 Kingsway', 'Hub', LatLng(49.2633, -123.1007)),
+  DropOffLocation('Kits Community Centre front desk · weekdays', '2690 Larch St', 'Hub', LatLng(49.2618, -123.1625)),
+  DropOffLocation('FabCycle drop-off bin · 312 Main St', '312 Main St', 'Hub', LatLng(49.2826, -123.0997)),
+];
+
 const LatLng vancouverCentre = LatLng(49.2700, -123.1100);
+
+/// What the QR code at each location encodes, e.g. "sorty-checkin:fabcycle".
+/// The short part after the colon doubles as a code to type in.
+String checkInCode(DropOffLocation l) =>
+    'sorty-checkin:${l.name.split(' · ').first.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}';
+
+/// Accepts a scanned QR value or a typed short code.
+bool matchesCheckIn(DropOffLocation l, String value) {
+  final code = checkInCode(l);
+  final v = value.trim().toLowerCase();
+  return v == code || 'sorty-checkin:$v' == code;
+}

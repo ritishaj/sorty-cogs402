@@ -76,6 +76,7 @@ class SortService {
         'price': sortData.price,
         'resaleLow': sortData.resaleLow,
         'resaleHigh': sortData.resaleHigh,
+        'recommendationReason': sortData.reason,
         'itemType': sortData.itemType,
         'materials': sortData.materials.map((m) => m.toMap()).toList(),
         'createdAt': FieldValue.serverTimestamp(),
@@ -208,6 +209,45 @@ class SortService {
   // composite index is needed).
   static Stream<List<SortRecord>> userSortRecords(String userId) {
     return _sortsCollection.where('userId', isEqualTo: userId).snapshots().map(_newestFirst);
+  }
+
+  // Save the drop-off day for every item in the clear-out bag.
+  static Future<bool> planDropoff(Map<String, String> stopBySortId, DateTime day) async {
+    try {
+      final batch = _firestore.batch();
+      stopBySortId.forEach((id, stop) {
+        batch.set(_sortsCollection.doc(id), {
+          'plannedDropoffAt': Timestamp.fromDate(day),
+          'plannedStop': stop,
+          'plannedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      });
+      await batch.commit();
+      return true;
+    } catch (e) {
+      print('Error planning drop-off: $e');
+      return false;
+    }
+  }
+
+  // Mark items done. `via` is 'qr' (checked in at the location) or 'self-report'.
+  static Future<bool> completeItems(List<String> sortIds, {required String via, String? location}) async {
+    try {
+      final batch = _firestore.batch();
+      for (final id in sortIds) {
+        batch.set(_sortsCollection.doc(id), {
+          'status': 'completed',
+          'completedAt': FieldValue.serverTimestamp(),
+          'completedVia': via,
+          if (location != null) 'checkInLocation': location,
+        }, SetOptions(merge: true));
+      }
+      await batch.commit();
+      return true;
+    } catch (e) {
+      print('Error completing items: $e');
+      return false;
+    }
   }
 
   // Live list of items posted to Community → Up for grabs.

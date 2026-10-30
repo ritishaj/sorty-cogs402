@@ -21,6 +21,11 @@ class ImpactService {
         records.where((r) => r.isCompleted).map((r) => (itemType: r.itemType, decision: r.finalDecision)),
       );
 
+  /// Closet space made: one hanger per finished item (shoes and accessories
+  /// don't hang, so they don't count).
+  static int hangersFreed(Iterable<SortRecord> records) =>
+      records.where((r) => r.isCompleted && r.itemType != 'Shoes' && r.itemType != 'Accessory').length;
+
   /// What the participant would add once they finish everything on their to-do list.
   static ImpactEstimate pending(Iterable<SortRecord> records) => total(
         records.where((r) => r.isToDo).map((r) => (itemType: r.itemType, decision: r.finalDecision)),

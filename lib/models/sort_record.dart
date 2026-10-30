@@ -25,12 +25,17 @@ class SortRecord {
     this.listed = false,
     this.claimedBy,
     this.claimHub,
+    this.completedAt,
+    this.plannedDropoffAt,
+    this.completedVia,
+    this.checkInLocation,
   });
 
   final String id;
   final String userId;
   final String recommendation;
-  /// 'suggested', 'accepted' (planned, not done yet), 'completed' or 'rejected'.
+  /// 'suggested', 'accepted' (planned, not done yet), 'completed', 'kept'
+  /// (Keep & wear it) or 'rejected'.
   final String status;
   /// The option the participant picked, if different from [recommendation].
   final String? chosenDecision;
@@ -52,11 +57,20 @@ class SortRecord {
   final bool listed;
   final String? claimedBy;
   final String? claimHub;
+  final DateTime? completedAt;
+  /// Day the participant picked in Plan your drop-off.
+  final DateTime? plannedDropoffAt;
+  /// 'qr' (checked in at the location) or 'self-report'.
+  final String? completedVia;
+  final String? checkInLocation;
 
   bool get isRejected => status == 'rejected';
   bool get isCompleted => status == 'completed';
   /// Accepted but not yet dropped off / sold / repaired.
   bool get isToDo => status == 'accepted';
+  bool get isKept => status == 'kept';
+  /// Items waiting in the clear-out bag.
+  bool get inBag => isToDo && finalDecision != 'Keep';
   String get finalDecision => chosenDecision ?? recommendation;
   bool get isClaimed => claimedBy != null;
 
@@ -99,6 +113,10 @@ class SortRecord {
       listed: d['listed'] == true,
       claimedBy: d['claimedBy'] as String?,
       claimHub: d['claimHub'] as String?,
+      completedAt: (d['completedAt'] as Timestamp?)?.toDate(),
+      plannedDropoffAt: (d['plannedDropoffAt'] as Timestamp?)?.toDate(),
+      completedVia: d['completedVia'] as String?,
+      checkInLocation: d['checkInLocation'] as String?,
     );
   }
 
