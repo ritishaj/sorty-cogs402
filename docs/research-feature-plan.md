@@ -92,7 +92,7 @@ On Home and Profile there's now a **Points & rewards** page.
 - **Badges:** 9 to earn, for example "First drop-off", "Checked in", "One-trip wonder" (2 stops in a day), "Goal getter", "Fixer" (repair something) and "Wear it longer" (choose Keep).
 - **Weekly goals:** every goal they said yes to, with whether they completed it.
 
-**Why it's built this way:** rewards only help when they're tied to the actual goal (Aguiar-Castillo, 2019). So points come from follow-through, not from using the app, and verified check-ins earn more than self-reports. The coupons are for thrift stores, so the reward loops back into buying secondhand. Points can also crowd out people's own motivation (Deci, 1999 vs Hsu, 2022), and that's worth asking participants about.
+**Why it's built this way:** points come from follow-through, not from using the app, and verified check-ins earn more than self-reports. The coupons are for thrift stores, so the reward loops back into buying secondhand.
 
 **Running the QR check-in in a session:** open **Profile → Settings → Check-in QR codes** on a second device (or print them). The participant then scans the code for the stop they're "at".
 
@@ -146,7 +146,7 @@ Resell, Donate and Repair all count as "reuse". Recycle only counts the weight, 
 | Clear-out bag + one-trip map | Several drop-off places feel like several errands | Makes the behaviour easier by turning many trips into one |
 | Pick a day + reminder | Bags sit by the door for months (the intention–behaviour gap) | **Action planning** (when and where) plus a **reminder** |
 | QR check-in | Self-reported "I did it" may not be true | Verifies the behaviour, so impact isn't over-counted |
-| Points for follow-through, coupons for thrift stores | Some people need an extra reason to act, but rewards can feel shallow | **Rewards tied to the target behaviour** (Aguiar-Castillo 2019). Verified check-ins earn more. Coupons keep people in secondhand shopping. |
+| Points for follow-through, coupons for thrift stores | Some people need an extra reason to act, but rewards can feel shallow | **Rewards tied to the target behaviour**. Verified check-ins earn more. Coupons keep people in secondhand shopping. |
 | Badges and completed goals | People lose track of what they've already done | **Self-monitoring** and feedback on progress |
 | Hangers freed + swap event | Abstract kg numbers don't feel personal, and people like a real-world community | Feedback people can picture, plus a social, real-world next step |
 
@@ -213,7 +213,7 @@ Ranked roughly from easiest to hardest. The detailed technical version, with dif
 | Replace the fun sign-up questions with "what motivates you?" (money / environment / helping people) | Could show each person the message that fits them | Easy |
 | Download participant data as a spreadsheet | Easier analysis than reading Firebase directly | Easy–medium |
 | Real phone notifications (instead of the calendar reminder) | Fogg says behaviour needs a **prompt** | Medium |
-| Test versions: points vs no points, or specific vs vague impact messages | Tests whether rewards help or "crowd out" real motivation (Deci 1999 vs Hsu 2022) | Medium |
+| Test versions: points vs no points, or specific vs vague impact messages | Tests whether rewards help | Medium |
 | Start the trip from the participant's real location | More realistic route | Easy–medium |
 | Real QR codes posted at partner shops | Makes check-in work outside the study | Hard (needs partner shops) |
 | Real wishlist matching with real organizations, plus "where did my item go?" | Trust and traceability | Hard (needs partners and moderation) |
