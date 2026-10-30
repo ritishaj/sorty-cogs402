@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:sorty/models/manual_input_data.dart';
 import 'package:sorty/models/survey_data.dart';
+import 'package:sorty/services/decision_service.dart';
 
 /// One fibre from the garment's care label, e.g. cotton 80%.
 class MaterialEntry {
@@ -26,6 +27,7 @@ class SortData {
     this.materials = const [],
     this.resaleLow = 0,
     this.resaleHigh = 0,
+    this.reason = '',
   });
 
   final String sid;
@@ -41,4 +43,8 @@ class SortData {
   final List<MaterialEntry> materials;
   final int resaleLow;
   final int resaleHigh;
+  final String reason;
+
+  /// Single headline price, e.g. "~\$25" (0 if not resellable).
+  int get resaleEstimate => resaleHigh == 0 ? 0 : roundTo5((resaleLow + resaleHigh) / 2);
 }

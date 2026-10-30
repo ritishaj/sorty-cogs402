@@ -9,6 +9,8 @@ import 'package:sorty/screens/settings/settings_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/services/rewards_service.dart';
+import 'package:sorty/screens/rewards_screen.dart';
 import 'package:sorty/models/sort_record.dart';
 
 /// Profile (Figma: "Profile").
@@ -22,6 +24,9 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   int? _acceptedCount;
   double _kgDiverted = 0;
+  int _hangers = 0;
+  final Stream<RewardsState>? _rewards =
+      FirebaseAuth.instance.currentUser == null ? null : RewardsService.watch(FirebaseAuth.instance.currentUser!.uid);
 
   @override
   void initState() {
@@ -45,6 +50,7 @@ class _ProfilePageState extends State<ProfilePage> {
       if (mounted) {
         setState(() {
           _acceptedCount = records.where((r) => r.isCompleted).length;
+          _hangers = ImpactService.hangersFreed(records);
           _kgDiverted = impact.kgDiverted;
         });
       }
@@ -69,7 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
         ? 'impact'
         : count == 0
             ? 'impact: nothing dropped off yet'
-            : 'impact: $count item${count == 1 ? '' : 's'} done · about ${ImpactEstimate.kg(_kgDiverted)} kg diverted';
+            : 'impact: ${ImpactEstimate.kg(_kgDiverted)} kg kept out of landfill · $_hangers hanger${_hangers == 1 ? '' : 's'} freed up';
 
     return Scaffold(
       backgroundColor: Figma.profileOrange,
@@ -107,6 +113,17 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 18),
               _row(Icons.location_on_outlined, user.location?.isNotEmpty == true ? user.location! : 'location', _editProfile),
               _row(Icons.checkroom_outlined, impact, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen()))),
+              StreamBuilder<RewardsState>(
+                stream: _rewards,
+                builder: (context, snapshot) {
+                  final s = snapshot.data;
+                  return _row(
+                    Icons.emoji_events_outlined,
+                    s == null ? 'points & badges' : 'points: ${s.balance} · ${s.badgesEarned} badges · ${s.goalsCompleted} goals done',
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen())),
+                  );
+                },
+              ),
               Builder(builder: (rowContext) => _row(Icons.add_circle_outline, 'invite friends', () => _invite(rowContext))),
               _row(Icons.facebook, 'connect your facebook', () {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Facebook connection isn’t part of this demo yet.')));

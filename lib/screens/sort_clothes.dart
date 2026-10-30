@@ -163,6 +163,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       materials: materials,
       resaleLow: result.resaleLow,
       resaleHigh: result.resaleHigh,
+      reason: result.reason,
     );
 
     final finished = await Navigator.push<bool>(

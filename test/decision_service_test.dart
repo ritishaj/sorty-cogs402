@@ -127,4 +127,29 @@ void main() {
     expect(DecisionService.conditionLabel(4), 'Excellent');
     expect(DecisionService.conditionLabel(1), 'Poor');
   });
+
+  group('reasons', () {
+    test('every recommendation comes with a reason', () {
+      final inputs = [
+        noDamage,
+        damage({'Stain': 1}),
+        damage({'Shrinkage': 2}),
+        damage({'Tear': null}),
+        damage({'Missing Button': null}),
+        damage({'Pilling': 3}),
+        damage({'Stain': 2, 'Tear': null}),
+        damage({'Stain': 2, 'Tear': null, 'Pilling': 2}),
+      ];
+      for (final input in inputs) {
+        expect(DecisionService.decide(input, brand: 'Zara').reason, isNotEmpty);
+      }
+    });
+
+    test('resell reason names the brand and gives one headline price', () {
+      final r = DecisionService.decide(noDamage, brand: 'Patagonia');
+      expect(r.reason, contains('Patagonia'));
+      expect(r.resaleEstimate, inInclusiveRange(r.resaleLow, r.resaleHigh));
+      expect(r.resaleEstimate % 5, 0);
+    });
+  });
 }

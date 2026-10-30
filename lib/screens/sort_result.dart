@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/sort_data.dart';
+import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/share_screen.dart';
 import 'package:sorty/services/decision_service.dart';
@@ -32,7 +33,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   SortData get _sort => widget.sortData;
 
-  static const _options = ['Resell', 'Donate', 'Recycle', 'Repair'];
+  static const _options = ['Resell', 'Donate', 'Recycle', 'Repair', 'Keep'];
+
+  bool get _keeping => _choice == 'Keep';
 
   Map<String, dynamic> get _choiceFields => {
         'chosenDecision': _choice,
@@ -58,19 +61,21 @@ class _SortResultScreenState extends State<SortResultScreen> {
       case 'Donate': return const Color(0xFF4F7FC0);
       case 'Recycle': return const Color(0xFFB98A1E);
       case 'Repair': return const Color(0xFFC0602E);
+      case 'Keep': return const Color(0xFF7A5BA6);
       default: return Figma.ink;
     }
   }
 
   Future<void> _accept() async {
     setState(() => _accepted = true);
-    SortService.recordOutcome(_sort.sid, 'accepted', _choiceFields);
+    // Keep & wear it: nothing to drop off, so it skips the bag and earns no impact.
+    SortService.recordOutcome(_sort.sid, _keeping ? 'kept' : 'accepted', _choiceFields);
   }
 
   /// Impact only counts once the participant confirms the item left the house.
   Future<void> _complete() async {
     setState(() => _completed = true);
-    SortService.recordOutcome(_sort.sid, 'completed');
+    SortService.recordOutcome(_sort.sid, 'completed', {'completedVia': 'self-report'});
   }
 
   Future<void> _reject() async {
@@ -129,7 +134,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final matches = matchWishlists(_sort.itemType, _choice);
+    final matches = _keeping ? const <WishlistEntry>[] : matchWishlists(_sort.itemType, _choice);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -153,6 +158,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
               Text('You did it!', style: Figma.heading(30)),
               const SizedBox(height: 20),
               _summary(),
+              if (_sort.reason.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _reasonCard(),
+              ],
               const SizedBox(height: 20),
               _optionsList(),
               if (matches.isNotEmpty) ...[
@@ -161,16 +170,18 @@ class _SortResultScreenState extends State<SortResultScreen> {
               ],
               const SizedBox(height: 20),
               _bigButton(
-                _accepted ? 'ACCEPTED ✓' : 'ACCEPT: ${_choice.toUpperCase()}',
+                _accepted ? (_keeping ? 'KEEPING IT ✓' : 'ACCEPTED ✓') : _keeping ? 'KEEP & WEAR IT' : 'ACCEPT: ${_choice.toUpperCase()}',
                 Figma.lavender,
                 _accepted ? null : _accept,
               ),
               if (_accepted) ...[
                 const SizedBox(height: 12),
-                _impactNote(),
+                _keeping ? _keepNote() : _impactNote(),
               ],
-              const SizedBox(height: 16),
-              _mapCard(),
+              if (!_keeping) ...[
+                const SizedBox(height: 16),
+                _mapCard(),
+              ],
               const SizedBox(height: 16),
               _shareRow(),
               const SizedBox(height: 16),
@@ -212,13 +223,42 @@ class _SortResultScreenState extends State<SortResultScreen> {
             ]),
           ),
           const SizedBox(height: 8),
-          Text('Our recommendation', style: Figma.body(12, color: Figma.muted)),
-          Text(_sort.decision, style: Figma.heading(26, color: _decisionColor, weight: FontWeight.w700)),
+          Text('Sorty says', style: Figma.body(12, color: Figma.muted)),
+          Text(
+            _sort.resaleEstimate > 0 ? '${_sort.decision}: ~\$${_sort.resaleEstimate}' : _sort.decision,
+            style: Figma.heading(26, color: _decisionColor, weight: FontWeight.w700),
+          ),
           if (_sort.resaleHigh > 0)
-            Text('Est. resale \$${_sort.resaleLow}–\$${_sort.resaleHigh}', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
+            Text('Likely \$${_sort.resaleLow}–\$${_sort.resaleHigh}', style: Figma.body(13, color: Figma.muted)),
         ]),
       ),
     ]);
+  }
+
+  Widget _reasonCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: Figma.card(Figma.cream, radius: 14),
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: 'Why? ', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+          TextSpan(text: _sort.reason, style: Figma.body(15, color: Figma.ink)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _keepNote() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: Figma.card(Figma.cream, radius: 14),
+      child: Text(
+        'It’s back in your closet. Wearing clothes for longer is one of the simplest ways to cut fashion waste. '
+        'We don’t count it as impact, since nothing left the house.',
+        style: Figma.body(15, color: Figma.ink),
+      ),
+    );
   }
 
   Widget _impactNote() {
@@ -243,13 +283,20 @@ class _SortResultScreenState extends State<SortResultScreen> {
         if (_completed)
           Text('Done ✓', style: Figma.body(15, color: const Color(0xFF5E9E6E), weight: FontWeight.w700))
         else ...[
-          Text('Not yet? Find it later in the My clothes tab.', style: Figma.body(13)),
+          Text('Not yet? It’s waiting in your clear-out bag, where you can plan one trip for everything.', style: Figma.body(13)),
           const SizedBox(height: 8),
-          FilledButton(
-            onPressed: _complete,
-            style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
-            child: Text(done, style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
-          ),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClearOutBagScreen())),
+              style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+              child: Text('Open my clear-out bag', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+            ),
+            OutlinedButton(
+              onPressed: _complete,
+              style: OutlinedButton.styleFrom(foregroundColor: Figma.ink),
+              child: Text(done, style: Figma.body(15, color: Figma.ink)),
+            ),
+          ]),
         ],
       ]),
     );
@@ -272,15 +319,18 @@ class _SortResultScreenState extends State<SortResultScreen> {
     final i = ImpactService.forItem(_sort.itemType, option);
     final (icon, desc) = switch (option) {
       'Resell' => (Icons.sell_outlined, _sort.resaleHigh > 0
-          ? 'Sell it online or at a consignment store. Est. \$${_sort.resaleLow}–\$${_sort.resaleHigh}'
+          ? 'Sell it online or at a consignment store for about \$${_sort.resaleEstimate}.'
           : 'Sell it online or at a consignment store.'),
+      'Keep' => (Icons.checkroom_outlined, 'Not ready to let go? Keep wearing it.'),
       'Donate' => (Icons.volunteer_activism_outlined, 'Give it to a thrift store or charity.'),
       'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin.'),
       _ => (Icons.build_outlined, 'Fix it with a tailor or repair café and keep wearing it.'),
     };
-    final impact = ImpactService.keepsInUse(option)
-        ? '≈ ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e saved'
-        : '≈ ${ImpactEstimate.kg(i.kgDiverted)} kg kept out of landfill';
+    final impact = option == 'Keep'
+        ? 'Stays in your closet, no drop-off needed'
+        : ImpactService.keepsInUse(option)
+            ? '≈ ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e saved'
+            : '≈ ${ImpactEstimate.kg(i.kgDiverted)} kg kept out of landfill';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(

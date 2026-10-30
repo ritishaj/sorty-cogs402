@@ -8,6 +8,7 @@ class SortDecision {
     required this.estimatedOriginalPrice,
     this.resaleLow = 0,
     this.resaleHigh = 0,
+    this.reason = '',
   });
 
   /// One of 'Resell', 'Donate', 'Recycle', 'Repair'.
@@ -18,8 +19,17 @@ class SortDecision {
   final int estimatedOriginalPrice;
   final int resaleLow;
   final int resaleHigh;
+  /// One plain-language sentence explaining the recommendation.
+  final String reason;
 
   bool get hasResaleRange => resaleHigh > 0;
+  /// Single headline price, e.g. "~\$25".
+  int get resaleEstimate => roundTo5((resaleLow + resaleHigh) / 2);
+}
+
+int roundTo5(double v) {
+  final r = (v / 5).round() * 5;
+  return r < 5 ? 5 : r;
 }
 
 /// Rules-based decision tree, extracted from the old ResultScreen.
@@ -57,22 +67,33 @@ class DecisionService {
   static SortDecision decide(ManualInputData input, {String? brand}) {
     final price = estimateOriginalPrice(brand);
     final types = input.damageType ?? const <String>[];
+    final b = (brand ?? '').trim();
+    final sellsWell = price > resellThreshold;
+    final brandNote = sellsWell
+        ? '${b.isEmpty ? 'This brand' : b} usually sells well secondhand.'
+        : b.isEmpty
+            ? 'Without a known brand it probably won\u2019t sell for much, so it\u2019ll do more good donated.'
+            : '$b doesn\u2019t usually resell for much, so it\u2019ll do more good donated.';
 
     if (!input.damage || types.isEmpty) {
-      return _withRange(price > resellThreshold ? 'Resell' : 'Donate', 4, price);
+      return _withRange(sellsWell ? 'Resell' : 'Donate', 4, price, 'No damage. $brandNote');
     }
 
     var score = 6;
     var decision = '';
-    void consider(int level, String d) {
+    var reason = '';
+    void consider(int level, String d, String why) {
       if (level < score) {
         score = level;
         decision = d;
+        reason = why;
       }
     }
 
     // Shrinkage at any level: donate.
-    if (types.contains('Shrinkage')) consider(input.shrinkageDamageLevel ?? 2, 'Donate');
+    if (types.contains('Shrinkage')) {
+      consider(input.shrinkageDamageLevel ?? 2, 'Donate', 'It has shrunk, but it can still fit someone smaller.');
+    }
 
     // Stain, damaged text and faded colour share the same rule.
     for (final entry in {
@@ -82,55 +103,76 @@ class DecisionService {
     }.entries) {
       if (!types.contains(entry.key)) continue;
       final level = entry.value ?? 2;
+      final what = switch (entry.key) {
+        'Stain' => 'stain',
+        'Damaged Text' => 'damaged print',
+        _ => 'fading',
+      };
       if (level >= 4) {
-        consider(4, price > resellThreshold ? 'Resell' : 'Donate');
+        consider(4, sellsWell ? 'Resell' : 'Donate', 'The $what is barely noticeable. $brandNote');
       } else if (level == 3) {
-        consider(3, 'Donate');
+        consider(3, 'Donate', 'The $what is minor, so it\u2019s still wearable for someone else.');
       } else {
-        consider(level, 'Recycle');
+        consider(level, 'Recycle', 'The $what is too strong to fix, so recycling the fabric is the best use.');
       }
     }
 
     if (types.contains('Tear')) {
       if (input.tearsMoreThan2 == true) {
-        consider(1, 'Recycle');
+        consider(1, 'Recycle', 'Several tears make it hard to fix, so recycling the fabric is the best use.');
       } else if (input.tearsSizeMoreThan3 == true) {
-        consider(2, 'Recycle');
+        consider(2, 'Recycle', 'The tear is large, so recycling the fabric is the best use.');
       } else {
-        consider(3, 'Repair');
+        consider(3, 'Repair', 'A small tear is a quick fix, and then it\u2019s good to wear again.');
       }
     }
 
-    if (types.contains('Missing Button')) consider(3, 'Repair');
+    if (types.contains('Missing Button')) {
+      consider(3, 'Repair', 'A missing button is one of the easiest fixes.');
+    }
 
     if (types.contains('Seam Breakage')) {
       if (input.seamBreakageSizeMoreThan5 == true) {
-        consider(2, 'Recycle');
+        consider(2, 'Recycle', 'The seam is badly split, so recycling the fabric is the best use.');
       } else {
-        consider(3, 'Repair');
+        consider(3, 'Repair', 'A short split seam is a quick fix.');
       }
     }
 
     if (types.contains('Pilling')) {
       final level = input.pillinglevel ?? 2;
-      consider(level, level == 1 ? 'Recycle' : 'Repair');
+      if (level == 1) {
+        consider(level, 'Recycle', 'The pilling is heavy, so recycling the fabric is the best use.');
+      } else {
+        consider(level, 'Repair', 'A fabric shaver removes pilling in a few minutes.');
+      }
     }
 
     // Mixed unrepairable (type A) and repairable (type B) damage.
     final hasA = types.any(typeADamage.contains);
     final hasB = types.any((t) => !typeADamage.contains(t));
     if (hasA && hasB) {
-      if (types.length >= 3) decision = 'Recycle';
-      if (types.length == 2) decision = 'Donate';
+      if (types.length >= 3) {
+        decision = 'Recycle';
+        reason = 'It has several kinds of damage, so recycling the fabric is the best use.';
+      }
+      if (types.length == 2) {
+        decision = 'Donate';
+        reason = 'It has some damage, but it\u2019s still wearable for someone else.';
+      }
     }
 
     if (score > 4) score = 4;
-    return _withRange(decision.isEmpty ? 'Donate' : decision, score, price);
+    if (decision.isEmpty) {
+      decision = 'Donate';
+      reason = 'It\u2019s still wearable for someone else.';
+    }
+    return _withRange(decision, score, price, reason);
   }
 
-  static SortDecision _withRange(String decision, int score, int price) {
+  static SortDecision _withRange(String decision, int score, int price, String reason) {
     if (decision != 'Resell') {
-      return SortDecision(decision: decision, conditionScore: score, estimatedOriginalPrice: price);
+      return SortDecision(decision: decision, conditionScore: score, estimatedOriginalPrice: price, reason: reason);
     }
     // Typical secondhand prices: roughly 35-50% of retail when excellent, less otherwise.
     final low = score >= 4 ? 0.35 : 0.2;
@@ -139,14 +181,10 @@ class DecisionService {
       decision: decision,
       conditionScore: score,
       estimatedOriginalPrice: price,
-      resaleLow: _roundTo5(price * low),
-      resaleHigh: _roundTo5(price * high),
+      resaleLow: roundTo5(price * low),
+      resaleHigh: roundTo5(price * high),
+      reason: reason,
     );
-  }
-
-  static int _roundTo5(double v) {
-    final r = (v / 5).round() * 5;
-    return r < 5 ? 5 : r;
   }
 
   static String conditionLabel(int score) {
