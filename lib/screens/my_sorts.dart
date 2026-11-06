@@ -352,7 +352,21 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
         children: [
-          AspectRatio(aspectRatio: 1, child: GarmentPhoto(url: r.frontUrl, radius: 24)),
+          if (r.backUrl == null)
+            AspectRatio(aspectRatio: 1, child: GarmentPhoto(url: r.frontUrl, radius: 24))
+          else
+            Row(children: [
+              for (final (label, url) in [('Front', r.frontUrl), ('Back', r.backUrl)]) ...[
+                if (label == 'Back') const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    AspectRatio(aspectRatio: 0.8, child: GarmentPhoto(url: url, radius: 20)),
+                    const SizedBox(height: 4),
+                    Text(label, style: Figma.body(13, color: Figma.muted)),
+                  ]),
+                ),
+              ],
+            ]),
           const SizedBox(height: 18),
           Text(r.itemType ?? 'Item', style: Figma.heading(28)),
           const SizedBox(height: 4),

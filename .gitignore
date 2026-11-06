@@ -56,3 +56,9 @@ android/app/.cxx/RelWithDebInfo/5t4e7041/x86_64/configure_fingerprint.bin
 
 # Study: participant logins, admin keys and exported data never go to git
 study/private/
+
+# Secrets
+.env
+
+# Firebase deploy cache
+.firebase/

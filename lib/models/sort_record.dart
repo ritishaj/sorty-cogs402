@@ -11,6 +11,7 @@ class SortRecord {
     this.chosenDecision,
     this.itemType,
     this.frontUrl,
+    this.backUrl,
     this.createdAt,
     this.brand,
     this.materials = const [],
@@ -43,6 +44,7 @@ class SortRecord {
   final int conditionScore;
   final String? itemType;
   final String? frontUrl;
+  final String? backUrl;
   final DateTime? createdAt;
   final String? brand;
   final List<String> materials;
@@ -99,6 +101,7 @@ class SortRecord {
       chosenDecision: chosen,
       itemType: d['itemType'] as String?,
       frontUrl: (d['imageUrls'] as Map?)?['front'] as String?,
+      backUrl: (d['imageUrls'] as Map?)?['back'] as String?,
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
       brand: brand == null || brand == 'Not provided' ? null : brand,
       materials: ((d['materials'] as List?) ?? const []).map((m) {
