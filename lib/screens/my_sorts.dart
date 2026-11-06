@@ -1,11 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sorty/data/clear_out.dart';
+import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/theme/figma.dart';
 
@@ -19,6 +22,11 @@ Color decisionColor(String decision) {
     default: return Figma.inkSoft;
   }
 }
+
+/// "+50 pts · checked in with QR", for the item's detail page.
+String pointsLabel(SortRecord r) => RewardsService.isCheckedIn(r)
+    ? '+${RewardsService.pointsCheckIn} pts · checked in with QR'
+    : '0 pts · points only come from QR check-ins';
 
 String statusLabel(SortRecord r) {
   if (r.isRejected) return 'Rejected';
@@ -46,12 +54,22 @@ class GarmentPhoto extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: url == null
           ? placeholder
-          : CachedNetworkImage(
-              imageUrl: url!,
-              fit: BoxFit.cover,
-              placeholder: (_, __) => placeholder,
-              errorWidget: (_, __, ___) => placeholder,
-            ),
+          // On the web, Storage photos can be blocked when fetched as data
+          // (CORS); fall back to a plain <img> tag, which always loads.
+          : kIsWeb
+              ? Image.network(
+                  url!,
+                  fit: BoxFit.cover,
+                  webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                  loadingBuilder: (_, child, progress) => progress == null ? child : placeholder,
+                  errorBuilder: (_, __, ___) => placeholder,
+                )
+              : CachedNetworkImage(
+                  imageUrl: url!,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => placeholder,
+                  errorWidget: (_, __, ___) => placeholder,
+                ),
     );
   }
 }
@@ -100,7 +118,7 @@ class _MySortsScreenState extends State<MySortsScreen> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator(color: Figma.lavenderDark));
           }
-          final all = snapshot.data!;
+          final all = snapshot.data!.where((r) => !r.deleted).toList();
           if (all.isEmpty) {
             return Center(
               child: Padding(
@@ -152,6 +170,17 @@ class _MySortsScreenState extends State<MySortsScreen> {
                 }).toList(),
               ),
             ),
+            if (_filter == 'Done' && shown.any(RewardsService.isCheckedIn))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '${shown.fold(0, (n, r) => n + RewardsService.itemPoints(r))} points from QR check-ins · goal bonuses are on the Rewards page',
+                    style: Figma.body(13, color: Figma.ink),
+                  ),
+                ),
+              ),
             Expanded(
               child: shown.isEmpty
                   ? Center(child: Text('Nothing here yet.', style: Figma.body(15)))
@@ -187,6 +216,12 @@ class _MySortsScreenState extends State<MySortsScreen> {
                 left: 8,
                 child: _badge(r.isClaimed ? 'Claimed' : 'Up for grabs', Figma.lavender),
               ),
+            if (RewardsService.isCheckedIn(r))
+              Positioned(
+                top: 8,
+                right: 8,
+                child: _badge('+${RewardsService.itemPoints(r)} pts', Figma.cream),
+              ),
           ]),
         ),
         const SizedBox(height: 8),
@@ -220,6 +255,48 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   late bool _listed = widget.record.listed;
   late bool _completed = widget.record.isCompleted;
   bool _saving = false;
+  bool _deleting = false;
+
+  Future<void> _delete() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Delete this item?', style: Figma.heading(22)),
+        content: Text(
+          [
+            _completed
+                ? 'Its photos and details will be removed. You keep the points and impact, since you really did finish it.'
+                : 'Its photos and details will be removed for good.',
+            if (r.isClaimed) 'Someone has claimed it for pick-up at ${r.claimHub ?? 'a partner hub'}. Deleting it cancels that.',
+          ].join('\n\n'),
+          style: Figma.body(15, color: Figma.ink),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: Figma.body(15, color: Figma.ink))),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: Figma.ink),
+            child: Text('Delete', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _deleting = true);
+    // _completed is newer than the record if it was marked done on this screen.
+    final ok = await SortService.deleteSort(r, completed: _completed);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (ok) {
+      Navigator.pop(context);
+      messenger.showSnackBar(const SnackBar(content: Text('Item deleted')));
+    } else {
+      setState(() => _deleting = false);
+      messenger.showSnackBar(const SnackBar(content: Text('Couldn’t delete. Check your connection.')));
+    }
+  }
 
   Future<void> _complete() async {
     setState(() => _completed = true);
@@ -249,6 +326,8 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
     final rows = <(String, String)>[
       ('Condition', '${DecisionService.conditionLabel(r.conditionScore)} (${r.conditionScore}/4)'),
       ('Status', _completed ? 'Done ✓' : r.isKept ? 'Kept & wearing it' : r.isRejected ? 'Rejected' : r.isToDo ? 'To do' : 'Not decided yet'),
+      if (r.isCompleted) ('Points', pointsLabel(r))
+      else if (_completed) ('Points', '0 pts · points only come from QR check-ins'),
       if (r.checkInLocation != null) ('Checked in', r.checkInLocation!),
       if (r.plannedDropoffAt != null && !_completed) ('Drop-off day', shortDate(r.plannedDropoffAt!)),
       if (r.chosenDecision != null && r.chosenDecision != r.recommendation) ('You chose', r.chosenDecision!),
@@ -259,7 +338,10 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
       if (r.rejectReasons.isNotEmpty) ('Why rejected', r.rejectReasons.join('; ')),
       if (r.rejectInstead != null) ('Would rather', r.rejectInstead!),
       if (r.rejectNote != null) ('Note', r.rejectNote!),
-      if (r.wishlistChoice == 'offer') ('Offered to', 'Local organizations, drop at ${r.handoverHub ?? 'a partner hub'}'),
+      if (r.wishlistChoice == 'offer')
+        orgLocation(r.handoverHub ?? '') != null
+            ? ('Offered to', '${r.handoverHub}, take it to ${orgLocation(r.handoverHub!)!.address}')
+            : ('Offered to', 'Local organizations, drop at ${r.handoverHub ?? 'a partner hub'}'),
       if (r.wishlistChoice == 'dropoff') ('Drop-off', 'Usual drop-off spot'),
       if (r.isClaimed) ('Claimed', 'Pick-up at ${r.claimHub ?? 'a partner hub'}'),
       ('Sorted', SortRecord.ago(r.createdAt)),
@@ -302,6 +384,16 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 20),
+          Center(
+            child: TextButton.icon(
+              onPressed: _deleting ? null : _delete,
+              icon: _deleting
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Figma.orange))
+                  : const Icon(Icons.delete_outline, color: Figma.orange),
+              label: Text('Delete this item', style: Figma.body(15, color: Figma.orange, weight: FontWeight.w600)),
+            ),
+          ),
         ],
       ),
     );

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorty: what I built for my COGS 402 study, and why</title>
+<style>
+:root { --bg:#fbfaf7; --text:#2a2730; --muted:#6b6672; --line:#e5e1ea; --accent:#5b52c7; --soft:#efedfb; --code:#f2f0f5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1a1f; --text:#ece9f1; --muted:#a8a2b2; --line:#34313b; --accent:#a8a3f0; --soft:#2a2840; --code:#28262e; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width:820px; margin:0 auto; padding:48px 20px 96px; }
+h1 { font-size:2.1rem; line-height:1.2; margin:0 0 6px; }
+h2 { font-size:1.5rem; margin:56px 0 12px; padding-top:8px; border-top:2px solid var(--line); }
+h3 { font-size:1.18rem; margin:32px 0 8px; color:var(--accent); }
+h2#contents { border:0; margin-top:24px; }
+hr { display:none; }
+p, li { max-width:70ch; }
+ul, ol { padding-left:1.4em; } li { margin:4px 0; } li > ul { margin:4px 0; }
+a { color:var(--accent); }
+code { background:var(--code); padding:1px 6px; border-radius:5px; font-size:.88em; }
+pre { background:var(--code); padding:14px 16px; border-radius:10px; overflow-x:auto; } pre code { padding:0; background:none; }
+.table { overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:.95rem; }
+th, td { text-align:left; vertical-align:top; padding:9px 14px; border-bottom:1px solid var(--line); }
+th { background:var(--soft); } tr:last-child td { border-bottom:0; }
+main > p:nth-of-type(1) { color:var(--muted); margin-top:0; }
+@media print { body { background:#fff; color:#000; } h2 { break-before:auto; } .table { overflow:visible; } }
+</style></head><body><main>
+<h1 id="sorty-what-i-built-for-my-cogs-402-study-and-why">Sorty: what I built for my COGS 402 study, and why</h1>
+<p>Last updated: Nov 2, 2026</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#the-short-version">The short version</a></li>
+<li><a href="#1-what-the-app-was-like-before">What the app was like before</a></li>
+<li><a href="#2-what-i-built">What I built</a></li>
+<li><a href="#3-how-it-links-to-my-research">How it links to my research</a></li>
+<li><a href="#4-where-to-find-participant-data">Where to find participant data</a></li>
+<li><a href="#5-whats-fake-or-simplified">What's fake or simplified</a></li>
+<li><a href="#6-ideas-for-later">Ideas for later</a></li>
+<li><a href="#7-running-it">Running it</a></li>
+</ol>
+<hr>
+<h2 id="the-short-version">The short version</h2>
+<p>Sorty helps people decide what to do with clothes they don't want anymore: <strong>resell, donate, recycle or repair</strong>.</p>
+<p>For COGS 402 I turned it into a <strong>demo prototype</strong> that I walk participants through. It matches our Figma designs and saves what people choose to Firebase, so I can look at it afterwards.</p>
+<h3 id="my-research-questions">My research questions</h3>
+<ul>
+<li><strong>RQ1:</strong> What cognitive and behavioural barriers stop people from following through on sustainable clothing disposal after they've decided what to do with an item?</li>
+<li><strong>RQ2:</strong> How can behaviour change techniques be built into the Sorty app to reduce those barriers?</li>
+</ul>
+<h3 id="the-big-idea-the-intentionbehaviour-gap">The big idea: the intention–behaviour gap</h3>
+<p>People often <em>mean</em> to donate or resell something, but the bag sits by the door for months. So the demo doesn't stop at "here's what to do with it". It also:</p>
+<ul>
+<li>helps people <strong>plan and actually do</strong> the drop-off</li>
+<li>tracks <strong>whether they did it</strong></li>
+<li>asks <strong>why</strong> when they say no</li>
+</ul>
+<hr>
+<h2 id="1-what-the-app-was-like-before">1. What the app was like before</h2>
+<p>Before my changes, the version people could try was the DreamStill web demo at <strong><a href="https://dreamstill.ca/demo">dreamstill.ca/demo</a></strong>.</p>
+<h3 id="what-the-website-does">What the website does</h3>
+<ul>
+<li><strong>Photo → AI answer.</strong> You upload photos, and the AI gives <strong>one</strong> answer with an estimated value and a "Why this decision" note.</li>
+<li><strong>Accept or correct.</strong> You can accept, or pick a different answer. Correcting is only used to <strong>train the AI</strong>. It never asks <em>why</em> you disagree.</li>
+<li><strong>Impact stats.</strong> Shows kg diverted and CO₂e saved. These go up <strong>as soon as you sort</strong>, not when the item leaves your house.</li>
+<li><strong>Points and rewards</strong> from local partners. Many parts were still "coming soon".</li>
+<li><strong>Community</strong> tips and events, a chat assistant, resale sites, drop-off spots and guest mode.</li>
+</ul>
+<p><em>(I checked the impact behaviour myself. The rest comes from the website's wording.)</em></p>
+<h3 id="what-was-missing-for-my-research">What was missing for my research</h3>
+<ul>
+<li><strong>Only one option is shown.</strong><br>→ I can't tell if people would choose differently if they saw all the options.</li>
+<li><strong>Disagreeing never asks why.</strong><br>→ RQ1 is all about <em>why</em> people don't follow through.</li>
+<li><strong>The journey ends at the answer.</strong><br>→ Nothing tracks whether the item was actually dropped off. That gap is what I'm studying.</li>
+<li><strong>Impact counts when you sort, not when you act.</strong><br>→ People get credit for <em>planning</em> to donate, which hides the gap.</li>
+<li><strong>Impact numbers have no published source.</strong><br>→ Harder to trust (WRAP 2025: people already don't trust where clothes go).</li>
+<li><strong>Nobody asks for specific items.</strong><br>→ Nothing gives a piece of clothing a specific home.</li>
+</ul>
+<p>The Flutter code in this repo was even further behind than the website. The scan was fake, Resell could never come up, and saying no erased the recommendation. I fixed those first.</p>
+<hr>
+<h2 id="2-what-i-built">2. What I built</h2>
+<p>The app has <strong>5 tabs: Home · Sort · My clothes · Community · Profile</strong>, all styled to match the Figma.</p>
+<p>This section follows the order a participant uses the app.</p>
+<h3 id="21-home">2.1 Home</h3>
+<ul>
+<li><strong>Clear-out nudge + goal.</strong> A seasonal card asks, for example, <em>"Fall closet switch! Want to clear 5 things this week?"</em>
+<ul>
+<li>The message changes with the time of year: "Spring's here!" (Mar–May), "Moving season!" (Aug–Sep), and so on.</li>
+<li>They can pick <strong>3, 5 or 10</strong>.</li>
+<li>If they say yes, a progress bar shows <em>"2 of 5 things cleared"</em>. "Not now" hides the card for a week.</li>
+</ul>
+</li>
+<li><strong>Drop-off reminder.</strong> On their planned day: <em>"Today's your drop-off day!"</em> If the day passes: <em>"Still in the bag"</em>.</li>
+<li><strong>Your impact:</strong> <em>"3.2 kg kept out of landfill · 5 hangers freed up"</em>.</li>
+<li><strong>Points &amp; rewards</strong> card: points, badges and goals done, plus how far they are from the next coupon.</li>
+<li><strong>Coming up:</strong> a DreamStill Clothing Swap with an "I'm interested" button, which adds it to their calendar.</li>
+</ul>
+<h3 id="22-sorting-an-item-sort-tab">2.2 Sorting an item (Sort tab)</h3>
+<ol>
+<li><strong>Add a photo.</strong> Works on a phone and in a web browser.</li>
+<li><strong>Fill in the details:</strong> item type, brand, materials (for example 60% cotton), and any damage with how bad it is.</li>
+<li><strong>Tap "Scan now".</strong> The real decision tree picks the best option and gives a condition rating out of 4 stars.</li>
+</ol>
+<h3 id="23-the-result-screen">2.3 The result screen</h3>
+<ul>
+<li><strong>The answer comes first, with one price and a reason:</strong>
+<ul>
+<li><em>"Resell: ~$25"</em></li>
+<li><em>"Why? No damage. Patagonia usually sells well secondhand."</em></li>
+</ul>
+</li>
+<li><strong>All the options are shown:</strong> Resell, Donate, Recycle and Repair, with Sorty's pick marked <strong>Recommended</strong>.</li>
+<li><strong>A fifth option: "Keep &amp; wear it."</strong> Nothing goes in the bag and no impact is counted, but it's saved, so I can see how often people keep things.</li>
+<li>Each option shows its impact (kg, CO₂, water).</li>
+<li>They can <strong>accept the recommendation or choose another</strong>. Both are saved.</li>
+<li><strong>"Wanted by N nearby":</strong> local organizations that want this kind of item. Each one has its own <strong>Offer</strong> button: the item is reserved for that organization, "Get directions" opens Google Maps to them, and they become a stop in the clear-out bag (<code>offeredDirect: true</code>, <code>handoverHub</code> = the organization). Or they can <strong>leave it at a hub</strong> for any of them.</li>
+<li>A map of drop-off spots, and <strong>share on socials</strong> (tag @dreamstill).</li>
+</ul>
+<h3 id="24-saying-no">2.4 Saying no</h3>
+<p>A short form pops up:</p>
+<ul>
+<li><strong>Why not?</strong> They tap reasons, for example "it's worth more", "too sentimental" or "nowhere convenient".</li>
+<li><strong>What would you do instead?</strong> Resell, donate, recycle, repair, keep it, or throw it out.</li>
+<li><strong>An optional note.</strong></li>
+</ul>
+<p>The original recommendation is <strong>kept</strong>, so I can see what was rejected.</p>
+<h3 id="25-accepting--the-clear-out-bag--drop-off">2.5 Accepting → the clear-out bag → drop-off</h3>
+<p><strong>Accepting means "I plan to do this", not "I did it".</strong> The item goes into the <strong>clear-out bag</strong>.</p>
+<ul>
+<li><strong>One trip.</strong> The bag groups items by where they need to go and shows them as <strong>one trip</strong> on a map: numbered stops, a line between them, and an "Open the trip in Google Maps" button.</li>
+<li><strong>Plan your drop-off.</strong> They pick a day and time. <strong>"Add a reminder"</strong> puts the trip in Google Calendar.</li>
+<li><strong>Check in at each stop.</strong> They <strong>scan the QR code</strong> there, or type the code.</li>
+<li><strong>Done without a code.</strong> They can still mark items done themselves ("Done, no code"). This counts for impact but earns <strong>no points</strong>.</li>
+<li><strong>Impact only counts once an item is done.</strong></li>
+</ul>
+<p><strong>In a session:</strong> there are no real QR codes posted at the stops yet, so the participant types the stop's short code on the check-in screen. Each stop has a one-word code (list below). Only the researcher knows this, so participants can't give themselves points.</p>
+<div class="table"><table><thead><tr><th>Stop</th><th>Code</th></tr></thead><tbody>
+<tr><td>Hunter &amp; Hare</td><td><code>hunter</code></td></tr>
+<tr><td>Mintage Vintage</td><td><code>mintage</code></td></tr>
+<tr><td>Front &amp; Company</td><td><code>front</code></td></tr>
+<tr><td>Turnabout Luxury Resale</td><td><code>turnabout</code></td></tr>
+<tr><td>Value Village Vancouver</td><td><code>valuevillage</code></td></tr>
+<tr><td>Salvation Army Thrift Store</td><td><code>salvation</code></td></tr>
+<tr><td>BC SPCA Thrift Store</td><td><code>spca</code></td></tr>
+<tr><td>DTES Women's Centre</td><td><code>dtes</code></td></tr>
+<tr><td>FabCycle</td><td><code>fabcycle</code></td></tr>
+<tr><td>H&amp;M Garment Collecting</td><td><code>hm</code></td></tr>
+<tr><td>UNIQLO RE.UNIQLO</td><td><code>uniqlo</code></td></tr>
+<tr><td>Busy Bee Tailor</td><td><code>busybee</code></td></tr>
+<tr><td>Main Street Mending Co.</td><td><code>mending</code></td></tr>
+<tr><td>Vancouver Repair Café</td><td><code>repaircafe</code></td></tr>
+<tr><td>Sew &amp; Sew Alterations</td><td><code>sewsew</code></td></tr>
+<tr><td>DreamStill pop-up (hub)</td><td><code>popup</code></td></tr>
+<tr><td>Kits Community Centre front desk (hub)</td><td><code>kits</code></td></tr>
+<tr><td>FabCycle drop-off bin (hub)</td><td><code>fabcyclebin</code></td></tr>
+<tr><td>Kits Community Shelter (sample org)</td><td><code>kitsshelter</code></td></tr>
+<tr><td>Riley Park Sewing Collective (sample org)</td><td><code>rileypark</code></td></tr>
+<tr><td>Mount Pleasant Family Hub (sample org)</td><td><code>familyhub</code></td></tr>
+</tbody></table></div>
+<h3 id="26-points-badges-and-coupons">2.6 Points, badges and coupons</h3>
+<p>Points <strong>only come from QR check-ins</strong>. Scanning, accepting and "Done, no code" earn nothing.</p>
+<div class="table"><table><thead><tr><th>Action</th><th>Points</th></tr></thead><tbody>
+<tr><td>Check in with the QR code</td><td>+50 per item</td></tr>
+<tr><td>Mark done without a code</td><td>0</td></tr>
+<tr><td>Reach a weekly clear-out goal (counted in QR check-ins)</td><td>+100</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Coupons.</strong> Points can be swapped for sample <strong>thrift-store coupons</strong>, for example <em>$5 off at Front &amp; Company</em> for 150 points. Each gives a code like <code>DEMO-7KQ2XM</code>.</li>
+<li><strong>Badges.</strong> 9 to earn, for example First drop-off, Checked in, One-trip wonder, Goal getter, Fixer and Wear it longer.</li>
+<li><strong>Weekly goals.</strong> Every goal they said yes to, marked completed, in progress or missed.</li>
+</ul>
+<p><strong>Why it works this way:</strong> points reward follow-through that's actually verified, so no one can farm them by tapping, and coupons send people back to secondhand shopping.</p>
+<h3 id="27-my-clothes-community-and-profile">2.7 My clothes, Community and Profile</h3>
+<ul>
+<li><strong>My clothes:</strong> a photo grid of everything sorted. Filters: To do / Done / Rejected / Up for grabs. There's a shortcut to the clear-out bag at the top.
+<ul>
+<li><em>Deleting:</em> any item can be deleted from its page, which removes its photos. Unfinished items are removed completely. Finished items keep a bare record (status, decision, check-in, <code>deleted: true</code>), so points and impact don't drop and the balance can't go negative. Claimed items can be deleted too; the pop-up warns that this cancels the pick-up.</li>
+</ul>
+</li>
+<li><strong>Community:</strong>
+<ul>
+<li><em>Wanted nearby</em>: wishlists from sample organizations. <strong>Only organizations have wishlists.</strong></li>
+<li><em>Up for grabs</em>: clothes participants have listed, with real photos. The first claim wins.</li>
+<li><em>My claims</em>: a third tab listing what you've claimed and where to pick it up, with a <strong>Cancel</strong> button that puts the item back up for grabs (saved as <code>claimCancelledAt</code>).</li>
+</ul>
+</li>
+<li><strong>Profile:</strong> name, photo, profile type (individual or organization), location, impact, points &amp; badges, invite friends, settings.</li>
+</ul>
+<h3 id="28-impact-numbers-and-their-sources">2.8 Impact numbers and their sources</h3>
+<div class="table"><table><thead><tr><th>What</th><th>How it's worked out</th><th>Source</th></tr></thead><tbody>
+<tr><td>kg kept out of landfill</td><td>Average weight for the item type (T-shirt 0.21 kg, jeans 0.568 kg…)</td><td>EU JRC, <em>IMPRO-Textiles</em>, Beton et al., 2014</td></tr>
+<tr><td>CO₂ saved</td><td>5.25 kg per kg reused</td><td>WRAP, <em>Valuing Our Clothes</em>, 2017, p. 39</td></tr>
+<tr><td>Water saved</td><td>~1,600 L per kg reused</td><td>Same WRAP report</td></tr>
+<tr><td>Hangers freed</td><td>1 per finished item (not shoes or accessories)</td><td>My own simple measure</td></tr>
+</tbody></table></div>
+<p>Resell, Donate and Repair count as "reuse". Recycle only counts weight, because WRAP gives no number for recycling.</p>
+<hr>
+<h2 id="3-how-it-links-to-my-research">3. How it links to my research</h2>
+<p>Each feature is grouped by the barrier it targets (RQ1), with the behaviour change technique behind it (RQ2).</p>
+<h3 id="not-knowing-what-to-do">Not knowing what to do</h3>
+<ul>
+<li><strong>Real recommendation + condition stars + reason</strong>
+<ul>
+<li><em>Barrier:</em> people don't know which option suits their item (<strong>capability</strong>, COM-B, Michie 2011)</li>
+<li><em>Technique:</em> clear instructions, with the reason explained</li>
+</ul>
+</li>
+<li><strong>"Resell: ~$25"</strong>
+<ul>
+<li><em>Barrier:</em> money motivates some people, but they don't know what an item is worth (Joung &amp; Park-Poaps 2011)</li>
+<li><em>Technique:</em> show a concrete reward</li>
+</ul>
+</li>
+<li><strong>All options + "Keep &amp; wear it"</strong>
+<ul>
+<li><em>Barrier:</em> being told what to do can feel pushy, and some people aren't ready to let go</li>
+<li><em>Technique:</em> offer a choice. It also lets me measure <code>followedRecommendation</code>.</li>
+</ul>
+</li>
+</ul>
+<h3 id="not-thinking-about-it-in-the-first-place">Not thinking about it in the first place</h3>
+<ul>
+<li><strong>Seasonal nudge + weekly goal</strong>
+<ul>
+<li><em>Barrier:</em> clear-outs only happen at natural moments (WRAP 2025; Zhu et al. 2024)</li>
+<li><em>Technique:</em> a <strong>prompt</strong> at the right time (Fogg 2009), plus <strong>goal setting</strong> and progress feedback</li>
+</ul>
+</li>
+</ul>
+<h3 id="meaning-to-do-it-but-not-doing-it-the-intentionbehaviour-gap">Meaning to do it, but not doing it (the intention–behaviour gap)</h3>
+<ul>
+<li><strong>Accept = to-do, impact only counted when done</strong>
+<ul>
+<li><em>Barrier:</em> people mean to act and don't (Zhang 2020)</li>
+<li><em>Technique:</em> a small commitment, plus feedback on what they <em>actually</em> did</li>
+</ul>
+</li>
+<li><strong>Pick a day + reminder</strong>
+<ul>
+<li><em>Barrier:</em> the "bag by the door" problem (WRAP 2025)</li>
+<li><em>Technique:</em> <strong>action planning</strong> (when and where), plus a <strong>reminder</strong></li>
+</ul>
+</li>
+<li><strong>QR check-in</strong>
+<ul>
+<li><em>Barrier:</em> self-reported "I did it" may not be true</li>
+<li><em>Technique:</em> verifies the behaviour, so impact isn't over-counted</li>
+</ul>
+</li>
+</ul>
+<h3 id="its-a-hassle">It's a hassle</h3>
+<ul>
+<li><strong>Clear-out bag + one-trip map + drop-off map</strong>
+<ul>
+<li><em>Barrier:</em> convenience is the biggest barrier (Laitala 2014). Several places feel like several errands.</li>
+<li><em>Technique:</em> make it easier (Fogg). Many trips become one.</li>
+</ul>
+</li>
+</ul>
+<h3 id="staying-motivated">Staying motivated</h3>
+<ul>
+<li><strong>Specific impact with sources, plus hangers freed</strong>
+<ul>
+<li><em>Barrier:</em> vague "save the planet" messages don't motivate, and people distrust where clothes go (WRAP 2025)</li>
+<li><em>Technique:</em> specific, believable feedback people can picture (Jiang &amp; Macintyre 2025)</li>
+</ul>
+</li>
+<li><strong>Points for follow-through, thrift-store coupons</strong>
+<ul>
+<li><em>Barrier:</em> some people need an extra reason to act</li>
+<li><em>Technique:</em> <strong>rewards tied to the target behaviour</strong>. Only verified check-ins earn points.</li>
+</ul>
+</li>
+<li><strong>Badges + completed goals</strong>
+<ul>
+<li><em>Barrier:</em> people lose track of what they've done</li>
+<li><em>Technique:</em> <strong>self-monitoring</strong> and progress feedback</li>
+</ul>
+</li>
+</ul>
+<h3 id="trust-and-community">Trust and community</h3>
+<ul>
+<li><strong>Org wishlists ("Wanted by 2 nearby") + Up for grabs</strong>
+<ul>
+<li><em>Barrier:</em> people want to know their clothes will actually be used</li>
+<li><em>Technique:</em> social <strong>opportunity</strong> (COM-B). Gives an item a specific home, which fits the charity motive.</li>
+</ul>
+</li>
+<li><strong>Swap event + share to socials</strong>
+<ul>
+<li><em>Barrier:</em> acting alone feels less rewarding</li>
+<li><em>Technique:</em> social support, plus real-world help alongside the app (Schoeppe et al. 2016)</li>
+</ul>
+</li>
+</ul>
+<h3 id="finding-the-barriers-rq1-directly">Finding the barriers (RQ1 directly)</h3>
+<ul>
+<li><strong>Reject reasons + "what would you do instead"</strong>
+<ul>
+<li>This tells me <em>which</em> barriers stop people, so the right technique can be picked.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="4-where-to-find-participant-data">4. Where to find participant data</h2>
+<p>Go to <strong>Firebase Console → project <code>sorty-ec203</code> → Firestore Database</strong>.</p>
+<h3 id="sorts-one-document-per-item-sorted"><code>sorts</code>: one document per item sorted</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>What it tells me</th></tr></thead><tbody>
+<tr><td><code>recommendedDecision</code></td><td>What Sorty suggested</td></tr>
+<tr><td><code>recommendationReason</code></td><td>The reason shown</td></tr>
+<tr><td><code>chosenDecision</code></td><td>What they picked</td></tr>
+<tr><td><code>followedRecommendation</code></td><td>true / false</td></tr>
+<tr><td><code>status</code></td><td>suggested → accepted → completed, or rejected / kept</td></tr>
+<tr><td><code>acceptedAt</code>, <code>completedAt</code>, <code>rejectedAt</code></td><td>When each step happened (follow-through time)</td></tr>
+<tr><td><code>plannedDropoffAt</code>, <code>plannedStop</code></td><td>Day they picked, and which stop</td></tr>
+<tr><td><code>completedVia</code></td><td><code>qr</code> (checked in) or <code>self-report</code></td></tr>
+<tr><td><code>checkInLocation</code></td><td>Where they checked in</td></tr>
+<tr><td><code>rejectReasons</code>, <code>rejectInstead</code>, <code>rejectionFeedback</code></td><td>Why they said no</td></tr>
+<tr><td><code>wishlistChoice</code>, <code>offeredTo</code>, <code>handoverHub</code></td><td>Offered to an organization? Where?</td></tr>
+<tr><td><code>listed</code>, <code>claimedBy</code></td><td>Put up for grabs? Claimed by?</td></tr>
+<tr><td><code>itemType</code>, <code>brand</code>, <code>materials</code>, <code>conditionScore</code>, <code>resaleLow</code>, <code>resaleHigh</code></td><td>About the item</td></tr>
+</tbody></table></div>
+<h3 id="users-one-document-per-participant"><code>users</code>: one document per participant</h3>
+<div class="table"><table><thead><tr><th>Field</th><th>What it tells me</th></tr></thead><tbody>
+<tr><td><code>profileType</code>, <code>location</code></td><td>Individual or organization; where they are</td></tr>
+<tr><td><code>wishlist</code></td><td>What an organization wants</td></tr>
+<tr><td><code>clearOutGoal</code></td><td>Current weekly goal, yes or "not now"</td></tr>
+<tr><td><code>clearOutGoalHistory</code></td><td>Every answer to the nudge</td></tr>
+<tr><td><code>interestedEvents</code></td><td>Swap events they tapped "I'm interested" on</td></tr>
+<tr><td><code>redemptions</code></td><td>Coupons claimed (store, points, code, time)</td></tr>
+</tbody></table></div>
+<p>Points, badges and completed goals aren't stored. The app works them out from these fields, so they always match what people actually did.</p>
+<hr>
+<h2 id="5-whats-fake-or-simplified">5. What's fake or simplified</h2>
+<p>These are fine for a walkthrough, but I should mention them in the write-up.</p>
+<h3 id="sample-data">Sample data</h3>
+<ul>
+<li>Organizations, wishlists and drop-off spots are made up or approximate. They aren't real partners.</li>
+<li>The swap event is made up. It's always "next Saturday" at Mount Pleasant Community Centre.</li>
+<li>Coupons are fake (<code>DEMO-</code> codes). <strong>I'll tell participants not to use them.</strong></li>
+<li>QR codes aren't posted at real shops. Participants type the stop's short code instead.</li>
+</ul>
+<h3 id="not-verified">Not verified</h3>
+<ul>
+<li>"Done, no code" is honour system. <code>completedVia</code> shows which items were checked in and which were self-reported.</li>
+<li>Self-reports earn no points, so points can't be farmed. The QR code itself is easy to share or photograph, though, so someone could check in from home.</li>
+</ul>
+<h3 id="simplified">Simplified</h3>
+<ul>
+<li>Reminders go through Google Calendar, not phone notifications, because the demo runs in a web browser.</li>
+<li>The trip map starts from downtown Vancouver. Google Maps uses their real location once they open the trip there.</li>
+<li>The price is a simple rule (brand × condition), not market data.</li>
+<li>Kids' clothing and shoes aren't in the weight data, so the app guesses 0.5 kg.</li>
+<li>Counting repair as reuse is my own assumption, not WRAP's.</li>
+</ul>
+<h3 id="study-setup">Study setup</h3>
+<ul>
+<li>It uses the <strong>real Firebase database</strong>, so I need to note which accounts were my test accounts.</li>
+<li>Security rules are basic. That's fine for a small supervised study, not for a public release.</li>
+<li>With 10–20 participants, results are <strong>patterns and quotes</strong>, not statistics.</li>
+</ul>
+<hr>
+<h2 id="6-ideas-for-later">6. Ideas for later</h2>
+<p>The detailed technical version, with difficulty scores and phases, is in <a href="full-roadmap.html">full-roadmap.md</a>.</p>
+<h3 id="easy">Easy</h3>
+<ul>
+<li>"What's in the way?" question on to-do items that sit too long. This catches barriers <em>after</em> accepting, which is RQ1 again.</li>
+<li>Replace the fun sign-up questions with "what motivates you?" (money / environment / helping people).</li>
+</ul>
+<h3 id="medium">Medium</h3>
+<ul>
+<li>Download participant data as a spreadsheet.</li>
+<li>Start the trip from the participant's real location.</li>
+<li>Real phone notifications instead of the calendar reminder.</li>
+<li>Test versions: points vs no points, or specific vs vague impact messages.</li>
+</ul>
+<h3 id="hard-needs-real-partners">Hard (needs real partners)</h3>
+<ul>
+<li>Real QR codes posted at partner shops.</li>
+<li>Real wishlist matching with real organizations, plus "where did my item go?"</li>
+<li>Swipe-to-swap marketplace. This only works with lots of users.</li>
+</ul>
+<hr>
+<h2 id="7-running-it">7. Running it</h2>
+<p>In the terminal, from the project folder:</p>
+<pre><code>flutter pub get
+flutter run -d chrome</code></pre>
+<ul>
+<li>Press <code>R</code> in the terminal to restart the app if something looks broken.</li>
+<li><code>flutter test</code> runs the checks. All 43 should pass.</li>
+<li>If the map is blank, the Google Maps key needs <strong>Maps JavaScript API</strong> turned on in Google Cloud.</li>
+</ul>
+<h3 id="where-things-live-in-the-code">Where things live in the code</h3>
+<div class="table"><table><thead><tr><th>Part</th><th>File</th></tr></thead><tbody>
+<tr><td>Decision tree, price, reasons</td><td><code>lib/services/decision_service.dart</code></td></tr>
+<tr><td>Impact maths and sources</td><td><code>lib/services/impact_service.dart</code></td></tr>
+<tr><td>Points, badges, coupons</td><td><code>lib/services/rewards_service.dart</code></td></tr>
+<tr><td>Trip planning</td><td><code>lib/services/trip_service.dart</code></td></tr>
+<tr><td>Saving and reading sorts</td><td><code>lib/services/sort_service.dart</code>, <code>lib/models/sort_record.dart</code></td></tr>
+<tr><td>Home</td><td><code>lib/screens/home.dart</code></td></tr>
+<tr><td>Sort and result screens</td><td><code>lib/screens/sort_clothes.dart</code>, <code>lib/screens/sort_result.dart</code></td></tr>
+<tr><td>Clear-out bag</td><td><code>lib/screens/clear_out_bag.dart</code></td></tr>
+<tr><td>QR check-in and codes</td><td><code>lib/screens/qr_check_in.dart</code></td></tr>
+<tr><td>Points &amp; rewards</td><td><code>lib/screens/rewards_screen.dart</code></td></tr>
+<tr><td>Reject form</td><td><code>lib/widgets/reject_reason_sheet.dart</code></td></tr>
+<tr><td>My clothes, Community</td><td><code>lib/screens/my_sorts.dart</code>, <code>lib/screens/community.dart</code></td></tr>
+<tr><td>Sample data</td><td><code>lib/data/</code></td></tr>
+<tr><td>Tests</td><td><code>test/</code></td></tr>
+</tbody></table></div>
+</main></body></html>

@@ -1,227 +1,356 @@
 # Sorty: what I built for my COGS 402 study, and why
 
-*Last updated: Oct 29, 2026*
+Last updated: Nov 2, 2026
+
+## Contents
+
+1. [The short version](#the-short-version)
+2. [What the app was like before](#1-what-the-app-was-like-before)
+3. [What I built](#2-what-i-built)
+4. [How it links to my research](#3-how-it-links-to-my-research)
+5. [Where to find participant data](#4-where-to-find-participant-data)
+6. [What's fake or simplified](#5-whats-fake-or-simplified)
+7. [Ideas for later](#6-ideas-for-later)
+8. [Running it](#7-running-it)
+
+---
 
 ## The short version
 
-Sorty is an app that helps people decide what to do with clothes they don't want anymore: **resell, donate, recycle or repair**. For COGS 402 I turned it into a **demo prototype** that I can walk participants through. It looks like our Figma designs, and it saves what people choose to Firebase, so I can look at it afterwards.
+Sorty helps people decide what to do with clothes they don't want anymore: **resell, donate, recycle or repair**.
 
-My research questions:
+For COGS 402 I turned it into a **demo prototype** that I walk participants through. It matches our Figma designs and saves what people choose to Firebase, so I can look at it afterwards.
+
+### My research questions
 
 - **RQ1:** What cognitive and behavioural barriers stop people from following through on sustainable clothing disposal after they've decided what to do with an item?
 - **RQ2:** How can behaviour change techniques be built into the Sorty app to reduce those barriers?
 
-The big idea from my lit review is the **intention–behaviour gap**. People often *mean* to donate or resell something, but the bag sits in their closet for months. So the demo doesn't stop at "here's what to do with it". It also tracks whether people actually *did* it, and asks why when they say no.
+### The big idea: the intention–behaviour gap
+
+People often *mean* to donate or resell something, but the bag sits by the door for months. So the demo doesn't stop at "here's what to do with it". It also:
+
+- helps people **plan and actually do** the drop-off
+- tracks **whether they did it**
+- asks **why** when they say no
 
 ---
 
-## 1. What the app was like before (the DreamStill website version)
+## 1. What the app was like before
 
-Before my changes, the version of Sorty people could try was the DreamStill web demo at **[dreamstill.ca/demo](https://dreamstill.ca/demo)**. This is what it does:
+Before my changes, the version people could try was the DreamStill web demo at **[dreamstill.ca/demo](https://dreamstill.ca/demo)**.
 
-- **Photo → AI answer.** You upload front and back photos, and optionally a brand and any damage. "Analyze with AI" then gives **one** answer (resell, donate, repair or recycle), with an estimated value and a "Why this decision" note.
-- **Accept or correct.** You can tap **Accept**, or pick a different answer under "What should it be?". The point of this step is to **train the AI** ("Your answer helps our AI learn"). It doesn't ask *why* you disagree.
-- **Impact stats.** Your profile shows garments sorted, kg diverted and CO₂e saved, labelled "Based on DreamStill" estimates. These go up **as soon as you sort an item**, not when it actually leaves your house.
-- **Challenges, points and rewards.** You earn points and claim rewards from local partners (members only). Many of these sections were still "coming soon" when I looked.
-- **Community.** Users share clothing-care tips and submit events like clothing swaps and repair cafés, which are reviewed before posting.
-- **A chat assistant** ("Ask Sorty"), a list of resale sites, and nearby drop-off spots.
-- **Guest mode**, and you can install it on your phone like an app.
+### What the website does
 
-*(I checked the impact behaviour myself. The rest comes from the website's wording, so small details might be off.)*
+- **Photo → AI answer.** You upload photos, and the AI gives **one** answer with an estimated value and a "Why this decision" note.
+- **Accept or correct.** You can accept, or pick a different answer. Correcting is only used to **train the AI**. It never asks *why* you disagree.
+- **Impact stats.** Shows kg diverted and CO₂e saved. These go up **as soon as you sort**, not when the item leaves your house.
+- **Points and rewards** from local partners. Many parts were still "coming soon".
+- **Community** tips and events, a chat assistant, resale sites, drop-off spots and guest mode.
+
+*(I checked the impact behaviour myself. The rest comes from the website's wording.)*
 
 ### What was missing for my research
 
-| On the website | Why that's a problem for my study |
-|---|---|
-| You only see **one** recommended option | I can't tell if people would have chosen differently if they'd seen all the options |
-| Disagreeing = correcting the AI, with **no reason asked** | RQ1 is about *why* people don't follow through, and the website never asks |
-| The journey **ends at the answer** | Nothing tracks whether the item actually got dropped off, sold or repaired. That's the intention–behaviour gap I'm studying. |
-| Impact counts **when you sort**, not when you act | People get credit for *planning* to donate, which hides the gap |
-| Impact is labelled "Based on DreamStill", with no published source | It's harder for people to trust the numbers (WRAP 2025: people already don't trust where clothes go) |
-| The community is tips and events, but **nobody asks for specific items** | Nothing gives a piece of clothing a specific home |
+- **Only one option is shown.**
+  → I can't tell if people would choose differently if they saw all the options.
+- **Disagreeing never asks why.**
+  → RQ1 is all about *why* people don't follow through.
+- **The journey ends at the answer.**
+  → Nothing tracks whether the item was actually dropped off. That gap is what I'm studying.
+- **Impact counts when you sort, not when you act.**
+  → People get credit for *planning* to donate, which hides the gap.
+- **Impact numbers have no published source.**
+  → Harder to trust (WRAP 2025: people already don't trust where clothes go).
+- **Nobody asks for specific items.**
+  → Nothing gives a piece of clothing a specific home.
 
-Also, the Flutter code in this repo (the app version) was even further behind than the website. The scan was fake, Resell could never come up, and saying no erased the recommendation. So I had to fix those things first.
+The Flutter code in this repo was even further behind than the website. The scan was fake, Resell could never come up, and saying no erased the recommendation. I fixed those first.
 
 ---
 
-## 2. What I built (done)
+## 2. What I built
 
-### The app now has 5 tabs
-**Home · Sort · My clothes · Community · Profile.** All of them are restyled to match the Figma.
+The app has **5 tabs: Home · Sort · My clothes · Community · Profile**, all styled to match the Figma.
 
-### Sorting a piece of clothing
-1. **Add a photo** of the item. This works on a phone and in a web browser.
-2. **Fill in the details:** the item type (T-shirt, jeans, jacket…), the brand, what it's made of (for example 60% cotton), and any damage, with how bad it is.
-3. **Tap "Scan now".** The app uses the **real decision tree** to pick the best option, gives the item a condition rating out of 4 stars, and, if it's worth reselling, shows an **estimated resale price range** based on the brand and condition.
+This section follows the order a participant uses the app.
 
-### The result screen
-- The AI's answer comes first with **one simple price and a reason**, for example **"Resell: ~$25"** and *"Why? No damage. Patagonia usually sells well secondhand."*
-- Shows **all four options** (Resell, Donate, Recycle, Repair), with Sorty's pick marked **"Recommended"**, plus a fifth: **"Keep & wear it"**. Keeping it puts nothing in the bag and counts no impact, but it's saved, so I can see how often people choose to keep.
-- Each option shows how much impact it would have (kg kept out of landfill, CO₂ and water saved).
-- The participant can **accept the recommendation or pick a different option**. The app saves both.
-- **"Wanted by N nearby":** if a local organization (like a shelter or a sewing collective) wants this kind of item, it shows up here. The participant can offer the item to them and pick a hub to drop it at.
-- A **map** of Vancouver drop-off spots, and a button to **share on socials** (tagging @dreamstill).
+### 2.1 Home
 
-### Accept means "I plan to do this", not "I did it"
-- **Accepting** puts the item on the participant's **to-do list** (in the My clothes tab).
-- The item only counts as **done** when they tap the matching button:
-  - Donate or Recycle: "I dropped it off"
-  - Resell: "I sold it"
-  - Repair: "I repaired it"
-  - Offered to an organization: "I handed it over"
-- **Impact (kg, CO₂, water) only counts once the item is done.** Before, you got credit just for scanning.
+- **Clear-out nudge + goal.** A seasonal card asks, for example, *"Fall closet switch! Want to clear 5 things this week?"*
+  - The message changes with the time of year: "Spring's here!" (Mar–May), "Moving season!" (Aug–Sep), and so on.
+  - They can pick **3, 5 or 10**.
+  - If they say yes, a progress bar shows *"2 of 5 things cleared"*. "Not now" hides the card for a week.
+- **Drop-off reminder.** On their planned day: *"Today's your drop-off day!"* If the day passes: *"Still in the bag"*.
+- **Your impact:** *"3.2 kg kept out of landfill · 5 hangers freed up"*.
+- **Points & rewards** card: points, badges and goals done, plus how far they are from the next coupon.
+- **Coming up:** a DreamStill Clothing Swap with an "I'm interested" button, which adds it to their calendar.
 
-### The clear-out journey (5 features, added Oct 29, 2026)
+### 2.2 Sorting an item (Sort tab)
 
-| # | Feature | What the participant sees | Research behind it |
-|---|---|---|---|
-| 1 | **Clear-out nudge + goal** | On Home, a seasonal card ("Fall closet switch!" now, "Spring's here!" in spring, "Moving season!" in Aug–Sep). It asks: "Want to clear 5 things this week?" They can pick 3, 5 or 10. If they say yes, a progress bar shows "2 of 5 things cleared". | Clear-outs happen at natural moments, and small goals help (WRAP, 2025; Zhu et al., 2024) |
-| 2 | **Scan result** | "Resell: ~$25" with a one-line reason, plus a "Keep & wear it" option | Make the decision easy, and allow for different motives (Fogg, 2009; Joung & Park-Poaps, 2011) |
-| 3 | **Clear-out bag** | Every accepted item waits in "the bag". The app groups the items by where they need to go and shows **one trip** on a map, with numbered stops, a line between them and an "Open the trip in Google Maps" button. | Convenience is the biggest barrier (Laitala, 2014) |
-| 4 | **Plan your drop-off** | Pick a day and time. "Add a reminder" puts the trip in Google Calendar, and Home shows "Today's your drop-off day!" on that day. If the day passes, Home says "Still in the bag" instead. At each stop they **check in by scanning the QR code** (or typing the code). | The "bag by the door" problem (WRAP, 2025) |
-| 5 | **Your impact** | On Home: "3.2 kg kept out of landfill · 5 hangers freed up", plus an upcoming **DreamStill Clothing Swap** card with an "I'm interested" button | Feedback and feeling good; app + real-world support (Jiang & Macintyre, 2025; Schoeppe et al., 2016) |
+1. **Add a photo.** Works on a phone and in a web browser.
+2. **Fill in the details:** item type, brand, materials (for example 60% cotton), and any damage with how bad it is.
+3. **Tap "Scan now".** The real decision tree picks the best option and gives a condition rating out of 4 stars.
 
-### Points, badges and coupons
+### 2.3 The result screen
 
-On Home and Profile there's now a **Points & rewards** page.
-- **Points come only from finishing things, never from scanning or accepting:**
-  - +50 per item checked in with the QR code
-  - +20 per item marked done without a code
-  - +100 for reaching a weekly clear-out goal
-- **Coupons:** points can be swapped for sample **thrift-store coupons**, for example "$5 off at Front & Company" for 150 points. Each one gives a code like `DEMO-7KQ2XM`.
-- **Badges:** 9 to earn, for example "First drop-off", "Checked in", "One-trip wonder" (2 stops in a day), "Goal getter", "Fixer" (repair something) and "Wear it longer" (choose Keep).
-- **Weekly goals:** every goal they said yes to, with whether they completed it.
+- **The answer comes first, with one price and a reason:**
+  - *"Resell: ~$25"*
+  - *"Why? No damage. Patagonia usually sells well secondhand."*
+- **All the options are shown:** Resell, Donate, Recycle and Repair, with Sorty's pick marked **Recommended**.
+- **A fifth option: "Keep & wear it."** Nothing goes in the bag and no impact is counted, but it's saved, so I can see how often people keep things.
+- Each option shows its impact (kg, CO₂, water).
+- They can **accept the recommendation or choose another**. Both are saved.
+- **"Wanted by N nearby":** local organizations that want this kind of item. Each one has its own **Offer** button: the item is reserved for that organization, "Get directions" opens Google Maps to them, and they become a stop in the clear-out bag (`offeredDirect: true`, `handoverHub` = the organization). Or they can **leave it at a hub** for any of them.
+- A map of drop-off spots, and **share on socials** (tag @dreamstill).
 
-**Why it's built this way:** points come from follow-through, not from using the app, and verified check-ins earn more than self-reports. The coupons are for thrift stores, so the reward loops back into buying secondhand.
+### 2.4 Saying no
 
-**Running the QR check-in in a session:** open **Profile → Settings → Check-in QR codes** on a second device (or print them). The participant then scans the code for the stop they're "at".
+A short form pops up:
 
-### Rejecting asks why
-If the participant says no, a short form pops up:
-- **Why not?** They tap one or more reasons (for example "it's worth more", "too sentimental", "nowhere convenient to take it").
+- **Why not?** They tap reasons, for example "it's worth more", "too sentimental" or "nowhere convenient".
 - **What would you do instead?** Resell, donate, recycle, repair, keep it, or throw it out.
 - **An optional note.**
 
-The original recommendation is **kept**, so I can see what they rejected.
+The original recommendation is **kept**, so I can see what was rejected.
 
-### My clothes tab
-A photo grid of everything the participant has sorted. They can filter it by **To do / Done / Rejected / Up for grabs**. Tapping an item shows its details, and lets them mark it done or list it as "up for grabs".
+### 2.5 Accepting → the clear-out bag → drop-off
 
-### Community tab
-- **Wanted nearby:** wishlists from local organizations. These are sample organizations, not real ones. **Only organizations can have wishlists**, not regular people. If you sign up as an organization, you can edit your own wishlist.
-- **Up for grabs:** clothes that participants have listed, with their real photos. Organizations can claim them, and the first claim wins.
+**Accepting means "I plan to do this", not "I did it".** The item goes into the **clear-out bag**.
 
-### Profile
-Name, photo, **profile type** (individual or a kind of organization), location, an **impact summary** (only finished items count), invite friends, and settings.
+- **One trip.** The bag groups items by where they need to go and shows them as **one trip** on a map: numbered stops, a line between them, and an "Open the trip in Google Maps" button.
+- **Plan your drop-off.** They pick a day and time. **"Add a reminder"** puts the trip in Google Calendar.
+- **Check in at each stop.** They **scan the QR code** there, or type the code.
+- **Done without a code.** They can still mark items done themselves ("Done, no code"). This counts for impact but earns **no points**.
+- **Impact only counts once an item is done.**
 
-### Impact numbers with real sources
-I didn't want made-up "you saved the planet!" numbers, so the impact numbers use published data:
+**In a session:** there are no real QR codes posted at the stops yet, so the participant types the stop's short code on the check-in screen. Each stop has a one-word code (list below). Only the researcher knows this, so participants can't give themselves points.
 
-| What | How | Source |
+| Stop | Code |
+|---|---|
+| Hunter & Hare | `hunter` |
+| Mintage Vintage | `mintage` |
+| Front & Company | `front` |
+| Turnabout Luxury Resale | `turnabout` |
+| Value Village Vancouver | `valuevillage` |
+| Salvation Army Thrift Store | `salvation` |
+| BC SPCA Thrift Store | `spca` |
+| DTES Women's Centre | `dtes` |
+| FabCycle | `fabcycle` |
+| H&M Garment Collecting | `hm` |
+| UNIQLO RE.UNIQLO | `uniqlo` |
+| Busy Bee Tailor | `busybee` |
+| Main Street Mending Co. | `mending` |
+| Vancouver Repair Café | `repaircafe` |
+| Sew & Sew Alterations | `sewsew` |
+| DreamStill pop-up (hub) | `popup` |
+| Kits Community Centre front desk (hub) | `kits` |
+| FabCycle drop-off bin (hub) | `fabcyclebin` |
+| Kits Community Shelter (sample org) | `kitsshelter` |
+| Riley Park Sewing Collective (sample org) | `rileypark` |
+| Mount Pleasant Family Hub (sample org) | `familyhub` |
+
+### 2.6 Points, badges and coupons
+
+Points **only come from QR check-ins**. Scanning, accepting and "Done, no code" earn nothing.
+
+| Action | Points |
+|---|---|
+| Check in with the QR code | +50 per item |
+| Mark done without a code | 0 |
+| Reach a weekly clear-out goal (counted in QR check-ins) | +100 |
+
+- **Coupons.** Points can be swapped for sample **thrift-store coupons**, for example *$5 off at Front & Company* for 150 points. Each gives a code like `DEMO-7KQ2XM`.
+- **Badges.** 9 to earn, for example First drop-off, Checked in, One-trip wonder, Goal getter, Fixer and Wear it longer.
+- **Weekly goals.** Every goal they said yes to, marked completed, in progress or missed.
+
+**Why it works this way:** points reward follow-through that's actually verified, so no one can farm them by tapping, and coupons send people back to secondhand shopping.
+
+### 2.7 My clothes, Community and Profile
+
+- **My clothes:** a photo grid of everything sorted. Filters: To do / Done / Rejected / Up for grabs. There's a shortcut to the clear-out bag at the top.
+  - *Deleting:* any item can be deleted from its page, which removes its photos. Unfinished items are removed completely. Finished items keep a bare record (status, decision, check-in, `deleted: true`), so points and impact don't drop and the balance can't go negative. Claimed items can be deleted too; the pop-up warns that this cancels the pick-up.
+- **Community:**
+  - *Wanted nearby*: wishlists from sample organizations. **Only organizations have wishlists.**
+  - *Up for grabs*: clothes participants have listed, with real photos. The first claim wins.
+  - *My claims*: a third tab listing what you've claimed and where to pick it up, with a **Cancel** button that puts the item back up for grabs (saved as `claimCancelledAt`).
+- **Profile:** name, photo, profile type (individual or organization), location, impact, points & badges, invite friends, settings.
+
+### 2.8 Impact numbers and their sources
+
+| What | How it's worked out | Source |
 |---|---|---|
-| kg kept out of landfill | Average weight of that type of clothing (T-shirt 0.21 kg, jeans 0.568 kg, jacket 0.70 kg, etc.) | EU JRC, *IMPRO-Textiles*, Beton et al., 2014, Annex 1 |
-| CO₂ saved | 5.25 kg CO₂ per kg of clothing reused | WRAP, *Valuing Our Clothes*, 2017, p. 39 (donating 4 t of clothes saved 21 t CO₂e) |
-| Water saved | about 1,600 L per kg reused | Same WRAP report (6,399 m³ of water saved per 4 t) |
+| kg kept out of landfill | Average weight for the item type (T-shirt 0.21 kg, jeans 0.568 kg…) | EU JRC, *IMPRO-Textiles*, Beton et al., 2014 |
+| CO₂ saved | 5.25 kg per kg reused | WRAP, *Valuing Our Clothes*, 2017, p. 39 |
+| Water saved | ~1,600 L per kg reused | Same WRAP report |
+| Hangers freed | 1 per finished item (not shoes or accessories) | My own simple measure |
 
-Resell, Donate and Repair all count as "reuse". Recycle only counts the weight, because WRAP doesn't give a number for recycling.
+Resell, Donate and Repair count as "reuse". Recycle only counts weight, because WRAP gives no number for recycling.
 
 ---
 
-## 3. How each part links to my research
+## 3. How it links to my research
 
-| What I built | Barrier it targets (RQ1) | Behaviour change idea behind it (RQ2) |
-|---|---|---|
-| Real recommendation and condition stars | People don't know which option is right for their item (**capability** in COM-B, Michie 2011) | Giving clear information on what to do |
-| Resale price range | Money is a big motivator for some people (Joung & Park-Poaps 2011), but they don't know what their item is worth | Showing a concrete reward |
-| Showing all 4 options instead of one order | Being told what to do can feel pushy, and people may ignore it | Lets me compare whether people follow the recommendation or pick something else (`followedRecommendation`) |
-| "Accept" puts it on a to-do list | Intention–behaviour gap: people mean to act and don't (Zhang 2020) | A small commitment, and a visible list that reminds you (self-monitoring) |
-| "I dropped it off" button, and impact only counted after that | The gap again. I can see *how many* accepted items actually get done | Feedback on what you actually did, not on what you said you'd do |
-| Reject reasons and "what would you do instead" | **This directly answers RQ1.** It tells me which barriers stop people | Finding the barrier first, so the right technique can be chosen |
-| Specific impact numbers with sources | Vague messages ("help the planet") don't motivate. People also don't trust where clothes go (WRAP 2025) | Specific feedback about environmental consequences, from a trustworthy source |
-| Drop-off map | Convenience is the biggest deciding factor (Laitala 2014; WRAP 2025) | Makes the next step easier (Fogg: lower the effort) |
-| Org wishlists ("Wanted by 2 nearby") and Up for grabs | People want to know their clothes will actually be used | Social **opportunity** (COM-B). Gives the item a specific home, which fits the charity motive |
-| Share to socials | People are influenced by what others around them do | Social support and social proof |
-| Seasonal nudge + weekly goal | People don't think about clearing out until something prompts them | A **prompt** at the right moment (Fogg) plus **goal setting** and progress feedback |
-| "Keep & wear it" option | Some people aren't ready to let go, and forcing a choice can backfire | Respects their choice, and wearing clothes longer is the most sustainable option |
-| Clear-out bag + one-trip map | Several drop-off places feel like several errands | Makes the behaviour easier by turning many trips into one |
-| Pick a day + reminder | Bags sit by the door for months (the intention–behaviour gap) | **Action planning** (when and where) plus a **reminder** |
-| QR check-in | Self-reported "I did it" may not be true | Verifies the behaviour, so impact isn't over-counted |
-| Points for follow-through, coupons for thrift stores | Some people need an extra reason to act, but rewards can feel shallow | **Rewards tied to the target behaviour**. Verified check-ins earn more. Coupons keep people in secondhand shopping. |
-| Badges and completed goals | People lose track of what they've already done | **Self-monitoring** and feedback on progress |
-| Hangers freed + swap event | Abstract kg numbers don't feel personal, and people like a real-world community | Feedback people can picture, plus a social, real-world next step |
+Each feature is grouped by the barrier it targets (RQ1), with the behaviour change technique behind it (RQ2).
 
-### What I can look at after each session
-Everything is saved in Firebase. Go to **Firebase Console → project `sorty-ec203` → Firestore Database**.
+### Not knowing what to do
 
-In the **`sorts`** collection, each document is one piece of clothing a participant sorted:
+- **Real recommendation + condition stars + reason**
+  - *Barrier:* people don't know which option suits their item (**capability**, COM-B, Michie 2011)
+  - *Technique:* clear instructions, with the reason explained
+- **"Resell: ~$25"**
+  - *Barrier:* money motivates some people, but they don't know what an item is worth (Joung & Park-Poaps 2011)
+  - *Technique:* show a concrete reward
+- **All options + "Keep & wear it"**
+  - *Barrier:* being told what to do can feel pushy, and some people aren't ready to let go
+  - *Technique:* offer a choice. It also lets me measure `followedRecommendation`.
+
+### Not thinking about it in the first place
+
+- **Seasonal nudge + weekly goal**
+  - *Barrier:* clear-outs only happen at natural moments (WRAP 2025; Zhu et al. 2024)
+  - *Technique:* a **prompt** at the right time (Fogg 2009), plus **goal setting** and progress feedback
+
+### Meaning to do it, but not doing it (the intention–behaviour gap)
+
+- **Accept = to-do, impact only counted when done**
+  - *Barrier:* people mean to act and don't (Zhang 2020)
+  - *Technique:* a small commitment, plus feedback on what they *actually* did
+- **Pick a day + reminder**
+  - *Barrier:* the "bag by the door" problem (WRAP 2025)
+  - *Technique:* **action planning** (when and where), plus a **reminder**
+- **QR check-in**
+  - *Barrier:* self-reported "I did it" may not be true
+  - *Technique:* verifies the behaviour, so impact isn't over-counted
+
+### It's a hassle
+
+- **Clear-out bag + one-trip map + drop-off map**
+  - *Barrier:* convenience is the biggest barrier (Laitala 2014). Several places feel like several errands.
+  - *Technique:* make it easier (Fogg). Many trips become one.
+
+### Staying motivated
+
+- **Specific impact with sources, plus hangers freed**
+  - *Barrier:* vague "save the planet" messages don't motivate, and people distrust where clothes go (WRAP 2025)
+  - *Technique:* specific, believable feedback people can picture (Jiang & Macintyre 2025)
+- **Points for follow-through, thrift-store coupons**
+  - *Barrier:* some people need an extra reason to act
+  - *Technique:* **rewards tied to the target behaviour**. Only verified check-ins earn points.
+- **Badges + completed goals**
+  - *Barrier:* people lose track of what they've done
+  - *Technique:* **self-monitoring** and progress feedback
+
+### Trust and community
+
+- **Org wishlists ("Wanted by 2 nearby") + Up for grabs**
+  - *Barrier:* people want to know their clothes will actually be used
+  - *Technique:* social **opportunity** (COM-B). Gives an item a specific home, which fits the charity motive.
+- **Swap event + share to socials**
+  - *Barrier:* acting alone feels less rewarding
+  - *Technique:* social support, plus real-world help alongside the app (Schoeppe et al. 2016)
+
+### Finding the barriers (RQ1 directly)
+
+- **Reject reasons + "what would you do instead"**
+  - This tells me *which* barriers stop people, so the right technique can be picked.
+
+---
+
+## 4. Where to find participant data
+
+Go to **Firebase Console → project `sorty-ec203` → Firestore Database**.
+
+### `sorts`: one document per item sorted
 
 | Field | What it tells me |
 |---|---|
 | `recommendedDecision` | What Sorty suggested |
-| `chosenDecision` | What the participant picked |
-| `followedRecommendation` | true or false |
-| `status` | suggested → accepted (to-do) → completed, or rejected |
-| `acceptedAt`, `completedAt`, `rejectedAt` | When each step happened. The gap between accepting and completing is the follow-through time. |
-| `rejectReasons`, `rejectInstead`, `rejectionFeedback` | Why they said no, what they'd do instead, and their note |
-| `wishlistChoice`, `offeredTo`, `handoverHub` | Whether they offered the item to an organization, and where they'd drop it |
-| `listed`, `claimedBy` | Whether it was put up for grabs, and who claimed it |
-| `itemType`, `brand`, `materials`, `conditionScore`, `resaleLow`/`resaleHigh`, `recommendationReason` | Details about the item itself, and the reason Sorty showed |
-| `status: kept` | They chose "Keep & wear it" |
-| `plannedDropoffAt`, `plannedStop` | The day they picked, and which stop on the trip |
-| `completedVia` | `qr` (checked in at the spot) or `self-report` (tapped "done" without a code) |
+| `recommendationReason` | The reason shown |
+| `chosenDecision` | What they picked |
+| `followedRecommendation` | true / false |
+| `status` | suggested → accepted → completed, or rejected / kept |
+| `acceptedAt`, `completedAt`, `rejectedAt` | When each step happened (follow-through time) |
+| `plannedDropoffAt`, `plannedStop` | Day they picked, and which stop |
+| `completedVia` | `qr` (checked in) or `self-report` |
 | `checkInLocation` | Where they checked in |
+| `rejectReasons`, `rejectInstead`, `rejectionFeedback` | Why they said no |
+| `wishlistChoice`, `offeredTo`, `handoverHub` | Offered to an organization? Where? |
+| `listed`, `claimedBy` | Put up for grabs? Claimed by? |
+| `itemType`, `brand`, `materials`, `conditionScore`, `resaleLow`, `resaleHigh` | About the item |
 
-In the **`users`** collection: `profileType`, `location` and `wishlist` (organizations only). Also:
-- `clearOutGoal`: the current weekly goal and whether they said yes or "not now".
-- `clearOutGoalHistory`: every answer to the nudge.
-- `interestedEvents`: swap events they tapped "I'm interested" on.
-- `redemptions`: each coupon they claimed (store, points, code, time).
+### `users`: one document per participant
 
-Points, badges and completed goals aren't stored. The app works them out from the fields above, so they always match what people actually did.
+| Field | What it tells me |
+|---|---|
+| `profileType`, `location` | Individual or organization; where they are |
+| `wishlist` | What an organization wants |
+| `clearOutGoal` | Current weekly goal, yes or "not now" |
+| `clearOutGoalHistory` | Every answer to the nudge |
+| `interestedEvents` | Swap events they tapped "I'm interested" on |
+| `redemptions` | Coupons claimed (store, points, code, time) |
 
----
-
-## 4. What's fake or simplified in the demo
-
-These things are fine for a walkthrough, but I should mention them in the write-up:
-
-- **Organizations, wishlists and drop-off spots are sample data.** The organizations aren't real partners, and the map pins are approximate.
-- **"Done, no code" is honour system.** QR check-ins are *verified*, and self-reports aren't. `completedVia` tells me which is which.
-- **QR codes are demo codes.** Partners don't actually have them posted. I show them from a second screen.
-- **Reminders go through Google Calendar**, not real phone notifications, because the demo runs in a web browser. Home also shows an in-app reminder on the day.
-- **The trip starts from downtown Vancouver**, not the participant's real location. Google Maps does start from their real location when they open the trip there.
-- **The swap event is made up.** It's always "next Saturday" at Mount Pleasant Community Centre.
-- **Hangers freed** is simply one per finished item (shoes and accessories don't count).
-- **Coupons are fake.** The stores aren't partners, and the codes say `DEMO-`. I should tell participants this so nobody tries to use one.
-- **Self-reported items still earn points (20)**, so someone could tap "done" to farm points. The QR bonus makes checking in worth more, and `completedVia` shows which was which.
-- **The price range is a simple rule** (brand × condition), not real market data.
-- **Kids' clothing and shoes** aren't in the weight data, so the app guesses 0.5 kg.
-- **Counting repair as reuse** is my own assumption, not WRAP's.
-- **It uses the real Firebase database**, so test data and participant data end up in the same place. I need to note which accounts were mine.
-- **Security rules are basic.** Fine for a small supervised study, but not for a public release.
-- With **10–20 participants**, I should treat results as patterns and quotes (qualitative), not statistics.
+Points, badges and completed goals aren't stored. The app works them out from these fields, so they always match what people actually did.
 
 ---
 
-## 5. Ideas for later (not built)
+## 5. What's fake or simplified
 
-Ranked roughly from easiest to hardest. The detailed technical version, with difficulty scores, time estimates and phases, is in [full-roadmap.md](full-roadmap.md).
+These are fine for a walkthrough, but I should mention them in the write-up.
 
-| Idea | Why it'd help | Difficulty |
-|---|---|---|
-| "What's in the way?" question on to-do items that sit too long | Catches barriers *after* accepting, which is RQ1 again | Easy |
-| Replace the fun sign-up questions with "what motivates you?" (money / environment / helping people) | Could show each person the message that fits them | Easy |
-| Download participant data as a spreadsheet | Easier analysis than reading Firebase directly | Easy–medium |
-| Real phone notifications (instead of the calendar reminder) | Fogg says behaviour needs a **prompt** | Medium |
-| Test versions: points vs no points, or specific vs vague impact messages | Tests whether rewards help | Medium |
-| Start the trip from the participant's real location | More realistic route | Easy–medium |
-| Real QR codes posted at partner shops | Makes check-in work outside the study | Hard (needs partner shops) |
-| Real wishlist matching with real organizations, plus "where did my item go?" | Trust and traceability | Hard (needs partners and moderation) |
-| Swipe-to-swap marketplace | Fun, but only works with lots of users | Very hard |
+### Sample data
+
+- Organizations, wishlists and drop-off spots are made up or approximate. They aren't real partners.
+- The swap event is made up. It's always "next Saturday" at Mount Pleasant Community Centre.
+- Coupons are fake (`DEMO-` codes). **I'll tell participants not to use them.**
+- QR codes aren't posted at real shops. Participants type the stop's short code instead.
+
+### Not verified
+
+- "Done, no code" is honour system. `completedVia` shows which items were checked in and which were self-reported.
+- Self-reports earn no points, so points can't be farmed. The QR code itself is easy to share or photograph, though, so someone could check in from home.
+
+### Simplified
+
+- Reminders go through Google Calendar, not phone notifications, because the demo runs in a web browser.
+- The trip map starts from downtown Vancouver. Google Maps uses their real location once they open the trip there.
+- The price is a simple rule (brand × condition), not market data.
+- Kids' clothing and shoes aren't in the weight data, so the app guesses 0.5 kg.
+- Counting repair as reuse is my own assumption, not WRAP's.
+
+### Study setup
+
+- It uses the **real Firebase database**, so I need to note which accounts were my test accounts.
+- Security rules are basic. That's fine for a small supervised study, not for a public release.
+- With 10–20 participants, results are **patterns and quotes**, not statistics.
 
 ---
 
-## 6. How to run it
+## 6. Ideas for later
+
+The detailed technical version, with difficulty scores and phases, is in [full-roadmap.md](full-roadmap.md).
+
+### Easy
+
+- "What's in the way?" question on to-do items that sit too long. This catches barriers *after* accepting, which is RQ1 again.
+- Replace the fun sign-up questions with "what motivates you?" (money / environment / helping people).
+
+### Medium
+
+- Download participant data as a spreadsheet.
+- Start the trip from the participant's real location.
+- Real phone notifications instead of the calendar reminder.
+- Test versions: points vs no points, or specific vs vague impact messages.
+
+### Hard (needs real partners)
+
+- Real QR codes posted at partner shops.
+- Real wishlist matching with real organizations, plus "where did my item go?"
+- Swipe-to-swap marketplace. This only works with lots of users.
+
+---
+
+## 7. Running it
 
 In the terminal, from the project folder:
 
@@ -230,26 +359,25 @@ flutter pub get
 flutter run -d chrome
 ```
 
-- Press `R` in the terminal to restart the app if something looks broken after a change.
-- `flutter test` runs the checks for the decision tree and impact maths. All 25 should pass.
-- If the map is blank on web, the Google Maps key needs **Maps JavaScript API** turned on in Google Cloud.
+- Press `R` in the terminal to restart the app if something looks broken.
+- `flutter test` runs the checks. All 43 should pass.
+- If the map is blank, the Google Maps key needs **Maps JavaScript API** turned on in Google Cloud.
 
-<details>
-<summary>Where things live in the code (for whoever picks this up next)</summary>
+### Where things live in the code
 
 | Part | File |
 |---|---|
-| Decision tree and price range | `lib/services/decision_service.dart` |
+| Decision tree, price, reasons | `lib/services/decision_service.dart` |
 | Impact maths and sources | `lib/services/impact_service.dart` |
+| Points, badges, coupons | `lib/services/rewards_service.dart` |
+| Trip planning | `lib/services/trip_service.dart` |
 | Saving and reading sorts | `lib/services/sort_service.dart`, `lib/models/sort_record.dart` |
-| Sort screen | `lib/screens/sort_clothes.dart` |
-| Result screen | `lib/screens/sort_result.dart` |
+| Home | `lib/screens/home.dart` |
+| Sort and result screens | `lib/screens/sort_clothes.dart`, `lib/screens/sort_result.dart` |
+| Clear-out bag | `lib/screens/clear_out_bag.dart` |
+| QR check-in and codes | `lib/screens/qr_check_in.dart` |
+| Points & rewards | `lib/screens/rewards_screen.dart` |
 | Reject form | `lib/widgets/reject_reason_sheet.dart` |
-| My clothes tab | `lib/screens/my_sorts.dart` |
-| Community tab | `lib/screens/community.dart` |
-| Sample organizations and listings | `lib/data/demo_wishlists.dart` |
-| Drop-off map | `lib/screens/map.dart`, `lib/data/demo_locations.dart` |
-| Colours and fonts from Figma | `lib/theme/figma.dart` |
-| Tests | `test/decision_service_test.dart`, `test/impact_service_test.dart` |
-
-</details>
+| My clothes, Community | `lib/screens/my_sorts.dart`, `lib/screens/community.dart` |
+| Sample data | `lib/data/` |
+| Tests | `test/` |

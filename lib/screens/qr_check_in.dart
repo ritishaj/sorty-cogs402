@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/theme/figma.dart';
 
@@ -102,43 +101,3 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
   }
 }
 
-/// Printable check-in codes for every demo location, so a researcher can
-/// show one on another screen (or print it) during a walkthrough.
-class PartnerCodesScreen extends StatelessWidget {
-  const PartnerCodesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final all = [...demoLocations, ...demoHubLocations];
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Figma.ink),
-        title: Text('Check-in QR codes', style: Figma.heading(22)),
-      ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(20),
-        itemCount: all.length + 1,
-        separatorBuilder: (_, __) => const Divider(height: 32),
-        itemBuilder: (_, i) {
-          if (i == 0) {
-            return Text(
-              'Demo only. In a real rollout each partner would post its code at the counter or bin.',
-              style: Figma.body(14),
-            );
-          }
-          final l = all[i - 1];
-          final code = checkInCode(l);
-          return Column(children: [
-            Text(l.name, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            QrImageView(data: code, size: 200, backgroundColor: Colors.white),
-            SelectableText(code.split(':').last, style: Figma.body(15, color: Figma.ink)),
-          ]);
-        },
-      ),
-    );
-  }
-}

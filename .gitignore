@@ -53,3 +53,6 @@ android/app/.cxx/RelWithDebInfo/5t4e7041/arm64-v8a/configure_fingerprint.bin
 android/app/.cxx/RelWithDebInfo/5t4e7041/armeabi-v7a/configure_fingerprint.bin
 android/app/.cxx/RelWithDebInfo/5t4e7041/x86/configure_fingerprint.bin
 android/app/.cxx/RelWithDebInfo/5t4e7041/x86_64/configure_fingerprint.bin
+
+# Study: participant logins, admin keys and exported data never go to git
+study/private/

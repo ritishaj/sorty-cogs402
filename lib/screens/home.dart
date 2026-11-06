@@ -33,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Set once the participant answers the nudge, before the user doc reloads.
   ClearOutGoal? _localGoal;
   int _target = 5;
+  bool _editingGoal = false;
   bool _interested = false;
 
   ClearOutGoal? get _goal => _localGoal ?? widget.userData?.clearOutGoal;
@@ -41,6 +42,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final goal = ClearOutGoal(target: _target, startedAt: DateTime.now(), status: yes ? 'accepted' : 'dismissed');
     setState(() => _localGoal = goal);
     if (_uid != null) await UserService.saveClearOutGoal(_uid, target: _target, status: goal.status, season: nudge.season);
+  }
+
+  /// Change this week's target (same week), or stop the goal altogether.
+  Future<void> _changeGoal(ClearOutGoal goal, {int? target, bool cancel = false}) async {
+    setState(() {
+      _localGoal = cancel ? goal.copyWith(status: 'cancelled') : goal.copyWith(target: target);
+      _editingGoal = false;
+    });
+    if (_uid != null) await UserService.updateClearOutGoal(_uid, goal, target: target, cancel: cancel);
   }
 
   Future<void> _interestedIn(DemoEvent e) async {
@@ -170,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _goalOrNudge(List<SortRecord> records) {
     final goal = _goal;
     if (goal != null && goal.isActive) {
-      final done = records.where((r) => r.isCompleted && r.completedAt != null && !r.completedAt!.isBefore(goal.startedAt)).length;
+      final done = RewardsService.checkInsBetween(records, goal.startedAt);
       final reached = done >= goal.target;
       return Container(
         padding: const EdgeInsets.all(16),
@@ -178,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(reached ? 'Goal reached! 🎉 +${RewardsService.pointsGoal} points' : 'This week’s clear-out', style: Figma.heading(20)),
           const SizedBox(height: 4),
-          Text('$done of ${goal.target} things cleared', style: Figma.body(15, color: Figma.ink)),
+          Text('$done of ${goal.target} things checked in', style: Figma.body(15, color: Figma.ink)),
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
@@ -190,7 +200,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text('Things count once they’re dropped off, sold or repaired.', style: Figma.body(12, color: Figma.muted)),
+          Text('Things count when you check in with the QR code at the drop-off spot.', style: Figma.body(12, color: Figma.muted)),
+          if (!reached && !_editingGoal)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => setState(() => _editingGoal = true),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                icon: const Icon(Icons.edit_outlined, size: 18, color: Figma.ink),
+                label: Text('Change goal', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
+              ),
+            ),
+          if (!reached && _editingGoal) ..._goalEditor(goal, done),
         ]),
       );
     }
@@ -236,6 +257,38 @@ class _HomeScreenState extends State<HomeScreen> {
       ]),
     );
   }
+
+  List<Widget> _goalEditor(ClearOutGoal goal, int done) => [
+        const SizedBox(height: 10),
+        Text('How many things this week?', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, children: [
+          for (final n in const [3, 5, 10])
+            ChoiceChip(
+              label: Text('$n'),
+              selected: goal.target == n,
+              showCheckmark: false,
+              // Can't drop the goal to what's already done and claim the bonus.
+              onSelected: n == goal.target || n <= done ? null : (_) => _changeGoal(goal, target: n),
+              labelStyle: Figma.body(14, color: n <= done && n != goal.target ? Figma.muted : Figma.ink),
+              selectedColor: Colors.white,
+              backgroundColor: Figma.cream,
+              side: BorderSide(color: goal.target == n ? Figma.ink : Figma.lavenderDark),
+            ),
+        ]),
+        if (done > 0) Text('Your goal has to be more than what you’ve already checked in ($done).', style: Figma.body(12, color: Figma.muted)),
+        const SizedBox(height: 4),
+        Row(children: [
+          TextButton(
+            onPressed: () => setState(() => _editingGoal = false),
+            child: Text('Keep it', style: Figma.body(14, color: Figma.ink)),
+          ),
+          TextButton(
+            onPressed: () => _changeGoal(goal, cancel: true),
+            child: Text('Stop this goal', style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600)),
+          ),
+        ]),
+      ];
 
   Widget _impactCard(List<SortRecord> records) {
     final impact = ImpactService.completed(records);

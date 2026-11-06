@@ -12,35 +12,62 @@ import 'package:sorty/services/sort_service.dart';
 /// Points and badges are worked out from what the participant actually did
 /// (finished items, check-ins, goals), never stored as a running total, so
 /// they can't drift from the sort data. Only redemptions are stored.
-/// Nothing is earned for sorting or accepting; only for following through.
+/// Points only come from QR check-ins at a drop-off spot. Sorting, accepting
+/// and "Done, no code" earn nothing, so points can't be farmed by tapping.
 class RewardsService {
   RewardsService._();
 
   /// Checked in with the QR code at the drop-off spot (verified).
   static const int pointsCheckIn = 50;
-  /// Tapped "done" without a code (self-reported).
-  static const int pointsSelfReport = 20;
-  /// Reached a weekly clear-out goal.
+  /// Reached a weekly clear-out goal (counting QR check-ins only).
   static const int pointsGoal = 100;
 
   static int itemPoints(SortRecord r) {
-    if (!r.isCompleted) return 0;
-    return r.completedVia == 'qr' ? pointsCheckIn : pointsSelfReport;
+    return isCheckedIn(r) ? pointsCheckIn : 0;
+  }
+
+  /// Turns the stored goal history into one goal per week, with any later
+  /// changes applied: a 'changed' entry sets the new target, a 'cancelled'
+  /// entry stops the goal (no bonus).
+  static List<ClearOutGoal> goalsFromHistory(List history) {
+    final entries = history.whereType<Map>().toList();
+    DateTime? time(dynamic t) => t is Timestamp ? t.toDate() : null;
+    final goals = <ClearOutGoal>[
+      for (final m in entries)
+        if (m['status'] != 'changed' && m['status'] != 'cancelled')
+          if (ClearOutGoal.fromMap({...m, 'startedAt': m['at']}) case final g?) g,
+    ];
+    final edits = entries.where((m) => m['status'] == 'changed' || m['status'] == 'cancelled').toList()
+      ..sort((a, b) => (time(a['at']) ?? DateTime(0)).compareTo(time(b['at']) ?? DateTime(0)));
+    for (final e in edits) {
+      final started = time(e['goalStartedAt']);
+      if (started == null) continue;
+      // Older goals saved the two timestamps a few ms apart, so allow a second.
+      final i = goals.indexWhere((g) => g.status == 'accepted' && g.startedAt.difference(started).inMilliseconds.abs() < 1000);
+      if (i < 0) continue;
+      goals[i] = e['status'] == 'cancelled'
+          ? goals[i].copyWith(status: 'cancelled')
+          : goals[i].copyWith(target: (e['target'] as num?)?.toInt());
+    }
+    return goals;
   }
 
   /// Each weekly goal the participant said yes to, and how far they got.
+  static bool isCheckedIn(SortRecord r) => r.isCompleted && r.completedVia == 'qr';
+
+  /// QR check-ins since [since] (and before [until], if given). This is what
+  /// moves a weekly goal forward.
+  static int checkInsBetween(List<SortRecord> records, DateTime since, [DateTime? until]) => records.where((r) {
+        final t = r.completedAt;
+        return isCheckedIn(r) && t != null && !t.isBefore(since) && (until == null || t.isBefore(until));
+      }).length;
+
   static List<GoalResult> goalResults(List<ClearOutGoal> history, List<SortRecord> records) {
     final goals = history.where((g) => g.status == 'accepted').toList()
       ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     return [
       for (final g in goals)
-        GoalResult(
-          g,
-          records.where((r) {
-            final t = r.completedAt;
-            return r.isCompleted && t != null && !t.isBefore(g.startedAt) && t.isBefore(g.startedAt.add(const Duration(days: 7)));
-          }).length,
-        ),
+        GoalResult(g, checkInsBetween(records, g.startedAt, g.startedAt.add(const Duration(days: 7)))),
     ];
   }
 
@@ -169,16 +196,14 @@ class RewardsState {
   int get goalPointsTotal => goals.where((g) => g.met).length * RewardsService.pointsGoal;
   int get earned => itemPointsTotal + goalPointsTotal;
   int get spent => redemptions.fold(0, (n, r) => n + r.points);
-  int get balance => earned - spent;
+  /// Never below zero, even if the data ever disagrees with what was spent.
+  int get balance => max(0, earned - spent);
   List<AchievementBadge> get badges => RewardsService.badges(records, goals);
   int get badgesEarned => badges.where((b) => b.earned).length;
   int get goalsCompleted => goals.where((g) => g.met).length;
 
   factory RewardsState.from(List<SortRecord> records, Map<String, dynamic> user) {
-    final history = ((user['clearOutGoalHistory'] as List?) ?? const [])
-        .map((m) => ClearOutGoal.fromMap(m is Map ? {...m, 'startedAt': m['at']} : null))
-        .whereType<ClearOutGoal>()
-        .toList();
+    final history = RewardsService.goalsFromHistory((user['clearOutGoalHistory'] as List?) ?? const []);
     final redemptions = ((user['redemptions'] as List?) ?? const []).whereType<Map>().map((m) => Redemption(
           store: m['store'] as String? ?? '',
           title: m['title'] as String? ?? '',

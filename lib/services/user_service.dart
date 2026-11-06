@@ -57,16 +57,40 @@ class UserService {
   // Save the weekly clear-out goal (or that the nudge was dismissed)
   static Future<bool> saveClearOutGoal(String uid, {required int target, required String status, required String season}) async {
     try {
+      final now = Timestamp.now();
       await _usersCollection.doc(uid).set({
-        'clearOutGoal': {'target': target, 'status': status, 'season': season, 'startedAt': Timestamp.now()},
+        'clearOutGoal': {'target': target, 'status': status, 'season': season, 'startedAt': now},
         'clearOutGoalHistory': FieldValue.arrayUnion([
-          {'target': target, 'status': status, 'season': season, 'at': Timestamp.now()},
+          {'target': target, 'status': status, 'season': season, 'at': now},
         ]),
       }, SetOptions(merge: true));
       _userCache.remove(uid);
       return true;
     } catch (e) {
       print('Error saving clear-out goal: $e');
+      return false;
+    }
+  }
+
+  // Change the target of this week's goal, or stop it. The week stays the
+  // same; the history keeps every change so the study can see them.
+  static Future<bool> updateClearOutGoal(String uid, ClearOutGoal goal, {int? target, bool cancel = false}) async {
+    try {
+      final status = cancel ? 'cancelled' : 'changed';
+      await _usersCollection.doc(uid).set({
+        'clearOutGoal': {
+          'target': target ?? goal.target,
+          'status': cancel ? 'cancelled' : 'accepted',
+          'startedAt': Timestamp.fromDate(goal.startedAt),
+        },
+        'clearOutGoalHistory': FieldValue.arrayUnion([
+          {'status': status, 'from': goal.target, 'target': target ?? goal.target, 'goalStartedAt': Timestamp.fromDate(goal.startedAt), 'at': Timestamp.now()},
+        ]),
+      }, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error updating clear-out goal: $e');
       return false;
     }
   }

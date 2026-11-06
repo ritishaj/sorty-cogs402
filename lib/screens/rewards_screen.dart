@@ -96,10 +96,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
         Text('How to earn', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w700)),
         const SizedBox(height: 4),
         _earnRow(Icons.qr_code_scanner, 'Check in at a drop-off spot', '+${RewardsService.pointsCheckIn} per item'),
-        _earnRow(Icons.check_circle_outline, 'Mark an item done without a code', '+${RewardsService.pointsSelfReport} per item'),
-        _earnRow(Icons.emoji_events_outlined, 'Reach your weekly clear-out goal', '+${RewardsService.pointsGoal}'),
+        _earnRow(Icons.emoji_events_outlined, 'Reach your weekly goal in QR check-ins', '+${RewardsService.pointsGoal}'),
         const SizedBox(height: 6),
-        Text('Points come from finishing things, not from scanning.', style: Figma.body(12, color: Figma.ink)),
+        Text('Points only come from QR check-ins. Accepting or marking done without a code earns nothing.', style: Figma.body(12, color: Figma.ink)),
       ]),
     );
   }
@@ -216,7 +215,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       contentPadding: EdgeInsets.zero,
       leading: Icon(g.met ? Icons.emoji_events : Icons.emoji_events_outlined, color: g.met ? Figma.orange : Figma.muted),
       title: Text('Clear ${g.goal.target} things · week of ${shortDate(g.goal.startedAt)}', style: Figma.body(15, color: Figma.ink)),
-      subtitle: Text('${g.done} cleared · $status', style: Figma.body(13)),
+      subtitle: Text('${g.done} checked in · $status', style: Figma.body(13)),
     );
   }
 }
