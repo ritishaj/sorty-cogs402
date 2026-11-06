@@ -36,12 +36,61 @@ const List<DropOffLocation> demoHubLocations = [
   DropOffLocation('FabCycle drop-off bin · 312 Main St', '312 Main St', 'Hub', LatLng(49.2826, -123.0997)),
 ];
 
+/// Where to take an item offered straight to an organization (names match
+/// `demoWishlists`). Shops already on the map reuse their spot; the
+/// community groups are sample organizations with neighbourhood-level spots.
+const List<DropOffLocation> demoOrgLocations = [
+  DropOffLocation('Kits Community Shelter', 'Kitsilano (sample organization)', 'Org', LatLng(49.2660, -123.1620)),
+  DropOffLocation('Riley Park Sewing Collective', 'Riley Park (sample organization)', 'Org', LatLng(49.2445, -123.1035)),
+  DropOffLocation('Front & Company', '3772 Main St', 'Org', LatLng(49.2497, -123.1010)),
+  DropOffLocation('FabCycle', '312 Main St', 'Org', LatLng(49.2826, -123.0997)),
+  DropOffLocation('Mount Pleasant Family Hub', 'Mount Pleasant (sample organization)', 'Org', LatLng(49.2620, -123.0990)),
+  DropOffLocation('Main Street Mending Co.', '4391 Main St', 'Org', LatLng(49.2455, -123.1010)),
+  DropOffLocation('DTES Women\'s Centre', '302 Columbia St', 'Org', LatLng(49.2818, -123.1015)),
+];
+
+/// Hubs and organizations an offered item can be handed over at.
+List<DropOffLocation> get handoverLocations => [...demoHubLocations, ...demoOrgLocations];
+
+DropOffLocation? orgLocation(String who) => demoOrgLocations.where((l) => l.name == who).firstOrNull;
+
 const LatLng vancouverCentre = LatLng(49.2700, -123.1100);
 
+/// Short one-word check-in code for each stop, e.g. "fabcycle". The
+/// researcher reads it out when a participant "arrives" at that stop.
+const Map<String, String> checkInShortCodes = {
+  'Hunter & Hare': 'hunter',
+  'Mintage Vintage': 'mintage',
+  'Front & Company': 'front',
+  'Turnabout Luxury Resale': 'turnabout',
+  'Value Village Vancouver': 'valuevillage',
+  'Salvation Army Thrift Store': 'salvation',
+  'BC SPCA Thrift Store': 'spca',
+  'DTES Women\'s Centre': 'dtes',
+  'FabCycle': 'fabcycle',
+  'H&M Garment Collecting': 'hm',
+  'UNIQLO RE.UNIQLO': 'uniqlo',
+  'Busy Bee Tailor': 'busybee',
+  'Main Street Mending Co.': 'mending',
+  'Vancouver Repair Café': 'repaircafe',
+  'Sew & Sew Alterations': 'sewsew',
+  'DreamStill pop-up': 'popup',
+  'Kits Community Centre front desk': 'kits',
+  'FabCycle drop-off bin': 'fabcyclebin',
+  'Kits Community Shelter': 'kitsshelter',
+  'Riley Park Sewing Collective': 'rileypark',
+  'Mount Pleasant Family Hub': 'familyhub',
+};
+
+/// The stop's short code; any stop not in the list gets its name squashed
+/// into one lowercase word.
+String checkInShortCode(DropOffLocation l) {
+  final name = l.name.split(' · ').first;
+  return checkInShortCodes[name] ?? name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+}
+
 /// What the QR code at each location encodes, e.g. "sorty-checkin:fabcycle".
-/// The short part after the colon doubles as a code to type in.
-String checkInCode(DropOffLocation l) =>
-    'sorty-checkin:${l.name.split(' · ').first.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}';
+String checkInCode(DropOffLocation l) => 'sorty-checkin:${checkInShortCode(l)}';
 
 /// Accepts a scanned QR value or a typed short code.
 bool matchesCheckIn(DropOffLocation l, String value) {

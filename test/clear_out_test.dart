@@ -53,6 +53,10 @@ void main() {
     test('another location\'s code does not match', () {
       final other = demoLocations.firstWhere((l) => l.name != 'FabCycle');
       expect(matchesCheckIn(fab, checkInCode(other)), isFalse);
+      // Every stop has its own one-word code.
+      final all = [...demoLocations, ...demoHubLocations].map(checkInShortCode).toList();
+      expect(all.toSet().length, all.length);
+      expect(all.every((c) => RegExp(r'^[a-z]+$').hasMatch(c)), isTrue);
     });
   });
 

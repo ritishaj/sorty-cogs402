@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
@@ -28,6 +30,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
   bool _completed = false;
   String? _wishlistChoice; // 'offer' or 'dropoff'
   String? _hub;
+  /// Set when the item was offered straight to one organization.
+  String? _offeredTo;
   /// The option the participant picks; starts on Sorty's recommendation.
   late String _choice = widget.sortData.decision;
 
@@ -124,6 +128,34 @@ class _SortResultScreenState extends State<SortResultScreen> {
       'listed': true,
       'listedAt': DateTime.now(),
     });
+  }
+
+  /// Reserve the item for one organization and take it to them yourself.
+  void _offerDirect(WishlistEntry org) {
+    final place = orgLocation(org.who);
+    setState(() {
+      _wishlistChoice = 'offer';
+      _offeredTo = org.who;
+      _hub = org.who;
+      _accepted = true;
+    });
+    SortService.recordOutcome(_sort.sid, 'accepted', {
+      ..._choiceFields,
+      'wishlistChoice': 'offer',
+      'offeredTo': [org.who],
+      'offeredDirect': true,
+      'handoverHub': org.who,
+      if (place != null) 'handoverAddress': place.address,
+    });
+  }
+
+  void _directions(String who) {
+    final place = orgLocation(who);
+    if (place == null) return;
+    launchUrl(
+      Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '${place.position.latitude},${place.position.longitude}'}),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   void _usualDropOff() {
@@ -394,18 +426,43 @@ class _SortResultScreenState extends State<SortResultScreen> {
         const SizedBox(height: 10),
         for (final m in matches)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text('• ${m.who} (${m.wants.toLowerCase()}) · ${m.distance}', style: Figma.body(14, color: Figma.ink)),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(m.who, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+                  Text('${m.wants} · ${m.distance}', style: Figma.body(13)),
+                ]),
+              ),
+              if (_wishlistChoice != 'offer' && orgLocation(m.who) != null)
+                OutlinedButton(
+                  onPressed: () => _offerDirect(m),
+                  style: OutlinedButton.styleFrom(foregroundColor: Figma.ink, side: const BorderSide(color: Figma.lavenderDark)),
+                  child: Text('Offer', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
+                ),
+            ]),
           ),
-        const SizedBox(height: 10),
-        if (_wishlistChoice == 'offer')
+        const SizedBox(height: 6),
+        if (_offeredTo != null) ...[
+          Text('Reserved for $_offeredTo! Take it to: ${orgLocation(_offeredTo!)?.address ?? _offeredTo}',
+              style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text('It’s in your clear-out bag as its own stop. Check in there with their code.', style: Figma.body(13)),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: () => _directions(_offeredTo!),
+            icon: const Icon(Icons.directions, size: 18),
+            label: Text('Get directions', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+            style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+          ),
+        ] else if (_wishlistChoice == 'offer')
           Text('Reserved! Drop it at: $_hub', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600))
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton(
               onPressed: () => _offerToWishlist(matches),
               style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, foregroundColor: Colors.white),
-              child: Text('Offer it to them', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+              child: Text('Leave it at a hub', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
             ),
             OutlinedButton(
               onPressed: _usualDropOff,

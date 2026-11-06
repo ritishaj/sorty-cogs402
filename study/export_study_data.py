@@ -1,0 +1,170 @@
+"""Download every participant's Sorty data as spreadsheets (CSV).
+
+Setup (once):
+  1. pip3 install firebase-admin
+  2. Firebase console -> Project settings -> Service accounts ->
+     "Generate new private key". Save the file as
+     study/private/service-account.json (never share or commit it).
+
+Run:   python3 study/export_study_data.py
+Makes, in study/private/export/:
+  participants.csv  one row per participant: totals for every step
+  items.csv         one row per item sorted: what Sorty said, what they did
+  goals.csv         every weekly goal: accepted, changed, stopped, reached
+  coupons.csv       every coupon redeemed
+
+Only accounts listed in study/private/participants.csv are exported, and
+they are labelled P01, P02... instead of their Firebase IDs.
+"""
+import csv
+import os
+from collections import defaultdict
+from datetime import timedelta
+
+import firebase_admin
+from firebase_admin import credentials, firestore
+
+HERE = os.path.dirname(__file__)
+PRIVATE = os.path.join(HERE, "private")
+OUT = os.path.join(PRIVATE, "export")
+
+POINTS_CHECK_IN = 50  # same values as lib/services/rewards_service.dart
+POINTS_GOAL = 100
+
+
+def when(t):
+    return t.isoformat(timespec="minutes") if t else ""
+
+
+def load_participants():
+    with open(os.path.join(PRIVATE, "participants.csv")) as f:
+        return {row["uid"]: row["id"] for row in csv.DictReader(f)}
+
+
+def goals_from_history(history):
+    """One goal per week with later changes applied (matches the app)."""
+    goals = [dict(target=h.get("target", 5), started=h.get("at"), status=h.get("status"), changes=0, original=h.get("target", 5))
+             for h in history if h.get("status") not in ("changed", "cancelled") and h.get("at")]
+    edits = sorted((h for h in history if h.get("status") in ("changed", "cancelled")), key=lambda h: h.get("at"))
+    for e in edits:
+        for g in goals:
+            if g["status"] == "accepted" and e.get("goalStartedAt") and abs((g["started"] - e["goalStartedAt"]).total_seconds()) < 1:
+                if e["status"] == "cancelled":
+                    g["status"] = "cancelled"
+                else:
+                    g["target"] = e.get("target", g["target"])
+                    g["changes"] += 1
+    return goals
+
+
+def main():
+    firebase_admin.initialize_app(credentials.Certificate(os.path.join(PRIVATE, "service-account.json")))
+    db = firestore.client()
+    people = load_participants()
+    os.makedirs(OUT, exist_ok=True)
+
+    items, by_person = [], defaultdict(list)
+    for doc in db.collection("sorts").stream():
+        d = doc.to_dict()
+        pid = people.get(d.get("userId"))
+        if not pid:
+            continue
+        recommended = d.get("recommendedDecision") or d.get("decision")
+        chosen = d.get("chosenDecision") or recommended
+        row = {
+            "participant": pid,
+            "item_id": doc.id,
+            "sorted_at": when(d.get("createdAt")),
+            "item_type": d.get("itemType", ""),
+            "condition_score": d.get("conditionScore", ""),
+            "resale_low": d.get("resaleLow", ""),
+            "resale_high": d.get("resaleHigh", ""),
+            "sorty_said": recommended,
+            "why": d.get("recommendationReason", ""),
+            "they_chose": chosen,
+            "followed_advice": "yes" if chosen == recommended else "no",
+            "status": d.get("status", ""),
+            "reject_reasons": "; ".join(d.get("rejectReasons", [])),
+            "would_rather": d.get("rejectInstead", ""),
+            "reject_note": d.get("rejectionFeedback", ""),
+            "wishlist_choice": d.get("wishlistChoice", ""),
+            "offered_direct": "yes" if d.get("offeredDirect") else "",
+            "handover": d.get("handoverHub", ""),
+            "listed_up_for_grabs": "yes" if d.get("listed") else "",
+            "claimed_by": people.get(d.get("claimedBy"), "someone else" if d.get("claimedBy") else ""),
+            "claim_cancelled_at": when(d.get("claimCancelledAt")),
+            "planned_dropoff": when(d.get("plannedDropoffAt")),
+            "finished_at": when(d.get("completedAt")),
+            "finished_via": d.get("completedVia", ""),
+            "checked_in_at": d.get("checkInLocation", ""),
+            "deleted": "yes" if d.get("deleted") else "",
+        }
+        items.append(row)
+        by_person[pid].append(d)
+
+    goal_rows, coupon_rows, summary = [], [], []
+    for uid, pid in sorted(people.items(), key=lambda p: p[1]):
+        user = (db.collection("users").document(uid).get().to_dict()) or {}
+        sorts = by_person.get(pid, [])
+        checkins = [s for s in sorts if s.get("status") == "completed" and s.get("completedVia") == "qr" and s.get("completedAt")]
+
+        goals = goals_from_history(user.get("clearOutGoalHistory", []))
+        met = 0
+        for g in goals:
+            done = sum(1 for s in checkins if g["started"] <= s["completedAt"] < g["started"] + timedelta(days=7))
+            reached = g["status"] == "accepted" and done >= g["target"]
+            met += reached
+            goal_rows.append({
+                "participant": pid, "started": when(g["started"]), "answer": g["status"],
+                "first_target": g["original"], "final_target": g["target"], "times_changed": g["changes"],
+                "checked_in_that_week": done, "reached": "yes" if reached else "no",
+            })
+
+        coupons = user.get("redemptions", [])
+        for c in coupons:
+            coupon_rows.append({"participant": pid, "store": c.get("store"), "coupon": c.get("title"), "points": c.get("points"), "at": when(c.get("at"))})
+
+        def count(f):
+            return sum(1 for s in sorts if f(s))
+
+        earned = len(checkins) * POINTS_CHECK_IN + met * POINTS_GOAL
+        spent = sum(c.get("points", 0) for c in coupons)
+        summary.append({
+            "participant": pid,
+            "profile_type": user.get("profileType", ""),
+            "items_sorted": len(sorts),
+            "followed_advice": count(lambda s: (s.get("chosenDecision") or s.get("recommendedDecision")) == s.get("recommendedDecision")),
+            "picked_other_option": count(lambda s: s.get("chosenDecision") not in (None, s.get("recommendedDecision"))),
+            "rejected": count(lambda s: s.get("status") == "rejected"),
+            "kept": count(lambda s: s.get("status") == "kept"),
+            "still_to_do": count(lambda s: s.get("status") == "accepted"),
+            "planned_a_day": count(lambda s: s.get("plannedDropoffAt")),
+            "finished_qr": len(checkins),
+            "finished_no_code": count(lambda s: s.get("status") == "completed" and s.get("completedVia") != "qr"),
+            "offered_to_org": count(lambda s: s.get("wishlistChoice") == "offer"),
+            "listed_up_for_grabs": count(lambda s: s.get("listed")),
+            "deleted": count(lambda s: s.get("deleted")),
+            "goals_said_yes": sum(1 for g in goals if g["status"] in ("accepted", "cancelled")),
+            "goals_not_now": sum(1 for g in goals if g["status"] == "dismissed"),
+            "goals_changed": sum(1 for g in goals if g["changes"]),
+            "goals_stopped": sum(1 for g in goals if g["status"] == "cancelled"),
+            "goals_reached": met,
+            "points_earned": earned,
+            "points_spent": spent,
+            "coupons": len(coupons),
+            "interested_in_event": "yes" if user.get("interestedEvents") else "",
+        })
+
+    for name, rows in [("participants", summary), ("items", items), ("goals", goal_rows), ("coupons", coupon_rows)]:
+        path = os.path.join(OUT, f"{name}.csv")
+        with open(path, "w", newline="") as f:
+            if rows:
+                w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+                w.writeheader()
+                w.writerows(rows)
+        print(f"{name}.csv: {len(rows)} rows")
+    print(f"\nSaved to {OUT}")
+
+
+if __name__ == "__main__":
+    main()

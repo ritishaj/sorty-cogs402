@@ -93,7 +93,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
     final saved = await SortService.completeItems(stop.items.map((r) => r.id).toList(), via: 'self-report', location: stop.location.name);
     if (!mounted) return;
     _snack(saved
-        ? 'Marked as done. +${stop.items.length * RewardsService.pointsSelfReport} points (check in with the QR code for ${RewardsService.pointsCheckIn} each).'
+        ? 'Marked as done. No points, since points only come from QR check-ins (${RewardsService.pointsCheckIn} each).'
         : 'Couldn’t save. Check your connection.');
   }
 
@@ -300,7 +300,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
           ),
           TextButton(
             onPressed: () => _doneWithoutCode(stop),
-            child: Text('Done, no code', style: Figma.body(14, color: Figma.inkSoft)),
+            child: Text('Done, no code (no points)', style: Figma.body(14, color: Figma.inkSoft)),
           ),
         ]),
       ]),

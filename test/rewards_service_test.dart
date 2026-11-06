@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
@@ -17,18 +18,20 @@ SortRecord done(String id, {String via = 'self-report', DateTime? at, String dec
 SortRecord todo(String id) => SortRecord(id: id, userId: 'u', recommendation: 'Donate', status: 'accepted', conditionScore: 3);
 
 void main() {
-  test('points only come from finished items; QR check-ins earn more', () {
+  test('points only come from QR check-ins', () {
     expect(RewardsService.itemPoints(todo('a')), 0);
-    expect(RewardsService.itemPoints(done('b')), RewardsService.pointsSelfReport);
+    expect(RewardsService.itemPoints(done('b')), 0);
     expect(RewardsService.itemPoints(done('c', via: 'qr')), RewardsService.pointsCheckIn);
   });
 
   test('a goal is met when enough items finish within its week', () {
     final goal = ClearOutGoal(target: 2, startedAt: DateTime(2026, 10, 29), status: 'accepted');
-    final inWeek = [done('a', at: DateTime(2026, 10, 30)), done('b', at: DateTime(2026, 11, 2))];
-    final late = [done('a', at: DateTime(2026, 10, 30)), done('b', at: DateTime(2026, 11, 6))];
+    final inWeek = [done('a', via: 'qr', at: DateTime(2026, 10, 30)), done('b', via: 'qr', at: DateTime(2026, 11, 2))];
+    final late = [done('a', via: 'qr', at: DateTime(2026, 10, 30)), done('b', via: 'qr', at: DateTime(2026, 11, 6))];
+    final selfReported = [done('a', via: 'qr', at: DateTime(2026, 10, 30)), done('b', at: DateTime(2026, 11, 2))];
     expect(RewardsService.goalResults([goal], inWeek).single.met, isTrue);
     expect(RewardsService.goalResults([goal], late).single.met, isFalse);
+    expect(RewardsService.goalResults([goal], selfReported).single.met, isFalse);
   });
 
   test('dismissed nudges are not counted as goals', () {
@@ -61,5 +64,58 @@ void main() {
 
   test('coupon codes look like DEMO-XXXXXX', () {
     expect(RewardsService.newCouponCode(), matches(RegExp(r'^DEMO-[A-Z2-9]{6}$')));
+  });
+
+  group('changing a goal', () {
+    final start = DateTime(2026, 10, 29, 9);
+    Map<String, dynamic> accepted(int target) => {'target': target, 'status': 'accepted', 'season': 'fall', 'at': Timestamp.fromDate(start)};
+
+    test('a changed target replaces the old one, still one goal for the week', () {
+      final goals = RewardsService.goalsFromHistory([
+        accepted(10),
+        {'status': 'changed', 'from': 10, 'target': 3, 'goalStartedAt': Timestamp.fromDate(start.add(const Duration(milliseconds: 4))), 'at': Timestamp.fromDate(start.add(const Duration(days: 1)))},
+      ]);
+      expect(goals, hasLength(1));
+      expect(goals.single.target, 3);
+      expect(goals.single.startedAt, start);
+    });
+
+    test('the latest change wins', () {
+      final goals = RewardsService.goalsFromHistory([
+        accepted(3),
+        {'status': 'changed', 'target': 10, 'goalStartedAt': Timestamp.fromDate(start), 'at': Timestamp.fromDate(start.add(const Duration(days: 2)))},
+        {'status': 'changed', 'target': 5, 'goalStartedAt': Timestamp.fromDate(start), 'at': Timestamp.fromDate(start.add(const Duration(days: 1)))},
+      ]);
+      expect(goals.single.target, 10);
+    });
+
+    test('a stopped goal earns no bonus', () {
+      final goals = RewardsService.goalsFromHistory([
+        accepted(1),
+        {'status': 'cancelled', 'target': 1, 'goalStartedAt': Timestamp.fromDate(start), 'at': Timestamp.fromDate(start.add(const Duration(hours: 1)))},
+      ]);
+      expect(RewardsService.goalResults(goals, [done('a', via: 'qr', at: start.add(const Duration(days: 1)))]), isEmpty);
+    });
+
+    test('a stopped goal brings the nudge back', () {
+      final g = ClearOutGoal(target: 5, startedAt: DateTime.now(), status: 'accepted');
+      expect(g.hidesNudge, isTrue);
+      expect(g.copyWith(status: 'cancelled').hidesNudge, isFalse);
+      expect(g.copyWith(status: 'cancelled').isActive, isFalse);
+    });
+  });
+
+  test('balance never goes below zero', () {
+    final s = RewardsState(
+      records: const [],
+      goals: const [],
+      redemptions: const [Redemption(store: 'X', title: 'Y', points: 150, code: 'DEMO-AAAAAA')],
+    );
+    expect(s.balance, 0);
+  });
+
+  test('deleted finished items still count for points', () {
+    final kept = SortRecord(id: 'a', userId: 'u', recommendation: 'Donate', status: 'completed', conditionScore: 3, completedVia: 'qr', deleted: true);
+    expect(RewardsService.itemPoints(kept), RewardsService.pointsCheckIn);
   });
 }

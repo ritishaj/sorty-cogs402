@@ -205,6 +205,32 @@ class SortService {
     });
   }
   
+  // Delete an item the participant made. Its photos are always removed.
+  // Unfinished items are deleted outright; finished ones keep a bare record
+  // (status, decision, check-in) so earned points and impact don't drop.
+  static Future<bool> deleteSort(SortRecord r, {bool? completed}) async {
+    try {
+      final folder = await _storage.ref().child('sorts/${r.userId}/${r.id}').listAll();
+      await Future.wait(folder.items.map((f) => f.delete()));
+      final doc = _sortsCollection.doc(r.id);
+      if (!(completed ?? r.isCompleted)) {
+        await doc.delete();
+        return true;
+      }
+      await doc.update({
+        'deleted': true,
+        'deletedAt': FieldValue.serverTimestamp(),
+        'listed': false,
+        for (final field in const ['imageUrls', 'markedImageUrls', 'surveyData', 'manualInputData', 'materials', 'brand', 'rejectionFeedback'])
+          field: FieldValue.delete(),
+      });
+      return true;
+    } catch (e) {
+      print('Error deleting sort: $e');
+      return false;
+    }
+  }
+
   // Live list of one user's sorts, newest first (sorted on the device, so no
   // composite index is needed).
   static Stream<List<SortRecord>> userSortRecords(String userId) {
@@ -290,6 +316,31 @@ class SortService {
       });
     } catch (e) {
       print('Error claiming listing: $e');
+      return false;
+    }
+  }
+
+  // Give back a claim. Only the person who claimed it can cancel; the item
+  // goes back up for grabs.
+  static Future<bool> cancelClaim(String sortId) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return false;
+    try {
+      return await _firestore.runTransaction((tx) async {
+        final ref = _sortsCollection.doc(sortId);
+        final snap = await tx.get(ref);
+        final data = snap.data() as Map<String, dynamic>?;
+        if (data == null || data['claimedBy'] != uid) return false;
+        tx.update(ref, {
+          'claimedBy': FieldValue.delete(),
+          'claimHub': FieldValue.delete(),
+          'claimedAt': FieldValue.delete(),
+          'claimCancelledAt': FieldValue.serverTimestamp(),
+        });
+        return true;
+      });
+    } catch (e) {
+      print('Error cancelling claim: $e');
       return false;
     }
   }

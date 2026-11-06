@@ -29,6 +29,7 @@ class SortRecord {
     this.plannedDropoffAt,
     this.completedVia,
     this.checkInLocation,
+    this.deleted = false,
   });
 
   final String id;
@@ -63,6 +64,9 @@ class SortRecord {
   /// 'qr' (checked in at the location) or 'self-report'.
   final String? completedVia;
   final String? checkInLocation;
+  /// A finished item the participant deleted: photos and details are gone,
+  /// but the record stays so its points and impact still count.
+  final bool deleted;
 
   bool get isRejected => status == 'rejected';
   bool get isCompleted => status == 'completed';
@@ -117,6 +121,7 @@ class SortRecord {
       plannedDropoffAt: (d['plannedDropoffAt'] as Timestamp?)?.toDate(),
       completedVia: d['completedVia'] as String?,
       checkInLocation: d['checkInLocation'] as String?,
+      deleted: d['deleted'] == true,
     );
   }
 

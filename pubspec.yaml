@@ -55,7 +55,6 @@ dependencies:
   uuid: ^4.3.3                  # For generating unique IDs
   share_plus: ^13.3.1
   mobile_scanner: ^7.4.2
-  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

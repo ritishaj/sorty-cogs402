@@ -22,9 +22,10 @@ class CommunityScreen extends StatefulWidget {
 }
 
 class _CommunityScreenState extends State<CommunityScreen> {
-  int _tab = 0; // 0 = wanted nearby, 1 = up for grabs
+  int _tab = 0; // 0 = wanted nearby, 1 = up for grabs, 2 = my claims
   late List<String> _wishlist = widget.user.wishlist;
-  final Set<String> _claimed = {};
+  /// Sample posts claimed this session: title → pick-up hub.
+  final Map<String, String> _claimed = {};
   final Stream<List<SortRecord>> _listings = SortService.listedSortRecords();
 
   @override
@@ -120,7 +121,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Future<void> _claimSample(CommunityListing listing) async {
     final hub = await _pickHub();
     if (hub == null || !mounted) return;
-    setState(() => _claimed.add(listing.title));
+    setState(() => _claimed[listing.title] = hub);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Claimed! Pick it up at $hub')));
   }
 
@@ -132,6 +133,87 @@ class _CommunityScreenState extends State<CommunityScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(ok ? 'Claimed! Pick it up at $hub' : 'Someone else already claimed this one.'),
     ));
+  }
+
+  Future<void> _cancelClaim({required String title, required String hub, required Future<bool> Function() cancel}) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Cancel this claim?', style: Figma.heading(22)),
+        content: Text('$title goes back up for grabs, and you won’t pick it up at $hub.', style: Figma.body(15, color: Figma.ink)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep it', style: Figma.body(15, color: Figma.ink))),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: Figma.ink),
+            child: Text('Cancel claim', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final ok = await cancel();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'Claim cancelled. It’s back up for grabs.' : 'Couldn’t cancel. Check your connection.'),
+    ));
+  }
+
+  void _cancelReal(SortRecord r) => _cancelClaim(
+        title: r.itemType ?? 'This item',
+        hub: r.claimHub ?? 'the partner hub',
+        cancel: () => SortService.cancelClaim(r.id),
+      );
+
+  void _cancelSample(CommunityListing l) => _cancelClaim(
+        title: l.title,
+        hub: _claimed[l.title] ?? 'the partner hub',
+        cancel: () async {
+          setState(() => _claimed.remove(l.title));
+          return true;
+        },
+      );
+
+  /// "My claims": everything this person has claimed, with a cancel button.
+  Widget _myClaims(List<SortRecord> real, String uid) {
+    final mine = real.where((r) => r.claimedBy == uid).toList();
+    final samples = demoListings.where((l) => _claimed.containsKey(l.title)).toList();
+    if (mine.isEmpty && samples.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: Text('Nothing claimed yet. Claim something in Up for grabs and it shows up here.', style: Figma.body(15), textAlign: TextAlign.center),
+      );
+    }
+    Widget row(Widget photo, String title, String hub, VoidCallback onCancel) => Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+          decoration: Figma.card(Figma.cream, radius: 20),
+          child: Row(children: [
+            SizedBox(width: 56, height: 56, child: photo),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
+                Text('Pick up at $hub', style: Figma.body(13)),
+              ]),
+            ),
+            TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600))),
+          ]),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Things you’ve claimed and where to pick them up.', style: Figma.body(14)),
+        const SizedBox(height: 12),
+        for (final r in mine) row(GarmentPhoto(url: r.frontUrl, radius: 12), r.itemType ?? 'Item', r.claimHub ?? 'a partner hub', () => _cancelReal(r)),
+        for (final l in samples)
+          row(
+            l.image != null ? ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(l.image!, fit: BoxFit.cover)) : const GarmentPhoto(radius: 12),
+            l.title,
+            _claimed[l.title]!,
+            () => _cancelSample(l),
+          ),
+      ]);
   }
 
   @override
@@ -156,6 +238,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               segments: const [
                 ButtonSegment(value: 0, label: Text('Wanted nearby')),
                 ButtonSegment(value: 1, label: Text('Up for grabs')),
+                ButtonSegment(value: 2, label: Text('My claims')),
               ],
               selected: {_tab},
               showSelectedIcon: false,
@@ -172,8 +255,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
               ...demoWishlists.map(_wishlistTile),
               const SizedBox(height: 12),
               Text('Sample organizations for this demo.', style: Figma.body(12, color: Figma.muted), textAlign: TextAlign.center),
-            ] else
-              _upForGrabs(),
+            ] else if (_tab == 1)
+              _upForGrabs()
+            else
+              StreamBuilder<List<SortRecord>>(
+                stream: _listings,
+                builder: (context, snapshot) => _myClaims(snapshot.data ?? const [], widget.user.uid),
+              ),
           ],
         ),
       ),
@@ -256,6 +344,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               claimed: r.isClaimed,
               mine: r.userId == uid,
               onClaim: () => _claimReal(r),
+              onCancel: r.claimedBy == uid ? () => _cancelReal(r) : null,
               onTap: r.userId == uid
                   ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r)))
                   : null,
@@ -282,9 +371,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
               tags: [l.itemType, 'Size ${l.size}', l.condition, 'Sorty says: ${l.recommendation}'],
               wantedBy: l.wantedBy,
               posted: l.postedAgo,
-              claimed: _claimed.contains(l.title),
+              claimed: _claimed.containsKey(l.title),
               mine: false,
               onClaim: () => _claimSample(l),
+              onCancel: () => _cancelSample(l),
             ),
         ]);
       },
@@ -300,6 +390,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     required bool claimed,
     required bool mine,
     required VoidCallback onClaim,
+    VoidCallback? onCancel,
     VoidCallback? onTap,
   }) {
     return Padding(
@@ -339,7 +430,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     Text('Wanted by $wantedBy nearby', style: Figma.body(13, color: Figma.ink)),
                   ],
                   const Spacer(),
-                  if (claimed)
+                  if (claimed && onCancel != null) ...[
+                    Text('Claimed by you ✓', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600)),
+                    TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600))),
+                  ] else if (claimed)
                     Text('Claimed ✓', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600))
                   else if (mine)
                     Text('Your item', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600))

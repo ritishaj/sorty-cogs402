@@ -21,7 +21,7 @@ class TripService {
     final fixed = <DropOffLocation, List<SortRecord>>{};
     final byCategory = <String, List<SortRecord>>{};
     for (final r in bag) {
-      final hub = demoHubLocations.where((h) => h.name == r.handoverHub).firstOrNull;
+      final hub = handoverLocations.where((h) => h.name == r.handoverHub).firstOrNull;
       if (hub != null) {
         fixed.putIfAbsent(hub, () => []).add(r);
       } else {
