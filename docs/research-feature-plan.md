@@ -88,7 +88,7 @@ This section follows the order a participant uses the app.
 
 ### 2.2 Sorting an item (Sort tab)
 
-1. **Add a photo.** Works on a phone and in a web browser.
+1. **Add a photo of the front and the back.** Both are required before "Scan now" works, since damage is often on the back. Works on a phone and in a web browser. Both photos show on the item's page.
 2. **Fill in the details:** item type, brand, materials (for example 60% cotton), and any damage with how bad it is.
 3. **Tap "Scan now".** The real decision tree picks the best option and gives a condition rating out of 4 stars.
 

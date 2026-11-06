@@ -10,7 +10,8 @@ import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/local_photo.dart';
 import 'package:uuid/uuid.dart';
 
-/// Sort (Figma: "Sort"): photo, then optional details, then "Scan now".
+/// Sort (Figma: "Sort"): front and back photos, then optional details,
+/// then "Scan now".
 class SortClothesScreen extends StatefulWidget {
   const SortClothesScreen({super.key});
   @override
@@ -40,7 +41,8 @@ const Map<String, List<_Severity>> _damageOptions = {
 class _SortClothesScreenState extends State<SortClothesScreen> {
   final ImagePicker _picker = ImagePicker();
   final _brandController = TextEditingController();
-  XFile? _photo;
+  XFile? _front;
+  XFile? _back;
   String? _itemType;
   final List<({TextEditingController name, TextEditingController percent})> _materials = [];
   final Map<String, int?> _damage = {}; // damage type -> chosen severity value
@@ -73,7 +75,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
 
   void _reset() {
     setState(() {
-      _photo = null;
+      _front = null;
+      _back = null;
       _itemType = null;
       _damage.clear();
       _brandController.clear();
@@ -86,32 +89,38 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     _addMaterial();
   }
 
-  Future<void> _pick(ImageSource source) async {
+  Future<void> _pick(ImageSource source, {required bool back}) async {
     try {
       final f = await _picker.pickImage(source: source, imageQuality: 85, maxWidth: 1800, maxHeight: 1800);
-      if (f != null) setState(() => _photo = f);
+      if (f != null) setState(() => back ? _back = f : _front = f);
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the camera or photos.')));
     }
   }
 
-  void _choosePhoto() {
+  void _choosePhoto({required bool back}) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(back ? 'Photo of the back' : 'Photo of the front', style: Figma.heading(22)),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined, color: Figma.ink),
             title: Text('Take a photo', style: Figma.body(16, color: Figma.ink)),
-            onTap: () { Navigator.pop(ctx); _pick(ImageSource.camera); },
+            onTap: () { Navigator.pop(ctx); _pick(ImageSource.camera, back: back); },
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined, color: Figma.ink),
             title: Text('Choose from photos', style: Figma.body(16, color: Figma.ink)),
-            onTap: () { Navigator.pop(ctx); _pick(ImageSource.gallery); },
+            onTap: () { Navigator.pop(ctx); _pick(ImageSource.gallery, back: back); },
           ),
           const SizedBox(height: 12),
         ]),
@@ -136,8 +145,9 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   }
 
   Future<void> _scan() async {
-    if (_photo == null) {
-      _choosePhoto();
+    // Both sides are needed: damage on the back changes the decision too.
+    if (_front == null || _back == null) {
+      _choosePhoto(back: _front != null);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -151,8 +161,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
 
     final sortData = SortData(
       sid: const Uuid().v4(),
-      front: _photo,
-      back: null,
+      front: _front,
+      back: _back,
       tag: null,
       surveyData: SurveyData(reason: 'Not provided', timeOwning: 'Not provided', brand: brand.isEmpty ? 'Not provided' : brand, thrifted: false, style: 'Not provided', timesWorn: 'Not provided', price: 'Not provided'),
       manualInputData: input,
@@ -168,7 +178,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
 
     final finished = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => SortResultScreen(sortData: sortData, photo: _photo)),
+      MaterialPageRoute(builder: (_) => SortResultScreen(sortData: sortData, photo: _front)),
     );
     if (finished == true && mounted) _reset();
   }
@@ -185,7 +195,11 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
             children: [
               Text('Let’s get to it', style: Figma.heading(28)),
               const SizedBox(height: 20),
-              _photoBox(),
+              Row(children: [
+                Expanded(child: _photoBox(back: false)),
+                const SizedBox(width: 12),
+                Expanded(child: _photoBox(back: true)),
+              ]),
               const SizedBox(height: 20),
               SizedBox(
                 height: 58,
@@ -196,13 +210,20 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                     foregroundColor: Figma.ink,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: Text(_photo == null ? 'Add a photo' : 'Scan now', style: Figma.heading(26, weight: FontWeight.w600)),
+                  child: Text(
+                    _front == null ? 'Add the front' : _back == null ? 'Add the back' : 'Scan now',
+                    style: Figma.heading(26, weight: FontWeight.w600),
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
               Center(
                 child: Text(
-                  _photo == null ? 'then we will make a decision for you' : 'Photo added. Add details below if you like, then tap Scan now.',
+                  _front == null
+                      ? 'Take a photo of the front and the back, then we will make a decision for you'
+                      : _back == null
+                          ? 'Front added. Now turn it over and add the back.'
+                          : 'Both sides added. Add details below if you like, then tap Scan now.',
                   style: Figma.body(14, color: Figma.muted),
                   textAlign: TextAlign.center,
                 ),
@@ -252,35 +273,46 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     );
   }
 
-  Widget _photoBox() {
+  Widget _photoBox({required bool back}) {
+    final photo = back ? _back : _front;
+    final side = back ? 'Back' : 'Front';
     return Semantics(
       button: true,
-      label: _photo == null ? 'Add a photo of your garment' : 'Change photo',
+      label: photo == null ? 'Add a photo of the ${side.toLowerCase()}' : 'Change the ${side.toLowerCase()} photo',
       child: GestureDetector(
-        onTap: _choosePhoto,
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Figma.pink,
-              borderRadius: BorderRadius.circular(24),
-              image: _photo != null ? DecorationImage(image: localPhoto(_photo!), fit: BoxFit.cover) : null,
-            ),
-            child: _photo == null
-                ? const Center(child: Icon(Icons.image_outlined, size: 140, color: Figma.ink))
-                : Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Chip(
-                        avatar: const Icon(Icons.edit, size: 16),
-                        label: Text('Change', style: Figma.body(13, color: Figma.ink)),
-                        backgroundColor: Colors.white,
+        onTap: () => _choosePhoto(back: back),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(side, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          AspectRatio(
+            aspectRatio: 0.8,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Figma.pink,
+                borderRadius: BorderRadius.circular(20),
+                image: photo != null ? DecorationImage(image: localPhoto(photo), fit: BoxFit.cover) : null,
+              ),
+              child: photo == null
+                  ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(back ? Icons.flip_outlined : Icons.add_a_photo_outlined, size: 56, color: Figma.ink),
+                      const SizedBox(height: 6),
+                      Text('Add ${side.toLowerCase()}', style: Figma.body(14, color: Figma.ink)),
+                    ])
+                  : Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Chip(
+                          avatar: const Icon(Icons.edit, size: 14),
+                          label: Text('Change', style: Figma.body(12, color: Figma.ink)),
+                          backgroundColor: Colors.white,
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
-        ),
+        ]),
       ),
     );
   }

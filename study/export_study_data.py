@@ -3,10 +3,14 @@
 Setup (once):
   1. pip3 install firebase-admin
   2. Firebase console -> Project settings -> Service accounts ->
-     "Generate new private key". Save the file as
-     study/private/service-account.json (never share or commit it).
+     "Generate new private key". Copy .env.example to .env (in the sorty
+     folder) and fill in the three values from the downloaded file.
+     .env is git-ignored; never share or commit it.
+     (Or keep the downloaded file as study/private/service-account.json.)
 
 Run:   python3 study/export_study_data.py
+For a readable timeline of one person's session, see session_log.py.
+
 Makes, in study/private/export/:
   participants.csv  one row per participant: totals for every step
   items.csv         one row per item sorted: what Sorty said, what they did
@@ -18,6 +22,7 @@ they are labelled P01, P02... instead of their Firebase IDs.
 """
 import csv
 import os
+import re
 from collections import defaultdict
 from datetime import timedelta
 
@@ -30,6 +35,37 @@ OUT = os.path.join(PRIVATE, "export")
 
 POINTS_CHECK_IN = 50  # same values as lib/services/rewards_service.dart
 POINTS_GOAL = 100
+
+
+def load_env(path):
+    """Read KEY=value lines from .env into the environment (no extra library)."""
+    if not os.path.exists(path):
+        return
+    for line in open(path):
+        m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$", line)
+        if m and not line.lstrip().startswith("#"):
+            value = m.group(2).strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            os.environ.setdefault(m.group(1), value)
+
+
+def firebase_credentials():
+    """From .env if filled in, otherwise a key file."""
+    env = os.environ
+    if env.get("FIREBASE_PRIVATE_KEY") and env.get("FIREBASE_CLIENT_EMAIL"):
+        return credentials.Certificate({
+            "type": "service_account",
+            "project_id": env.get("FIREBASE_PROJECT_ID", "sorty-ec203"),
+            "client_email": env["FIREBASE_CLIENT_EMAIL"],
+            # .env keeps the key on one line with \n for each line break
+            "private_key": env["FIREBASE_PRIVATE_KEY"].replace("\\n", "\n"),
+            "token_uri": "https://oauth2.googleapis.com/token",
+        })
+    path = env.get("GOOGLE_APPLICATION_CREDENTIALS") or os.path.join(PRIVATE, "service-account.json")
+    if not os.path.exists(path):
+        raise SystemExit("No Firebase key found. Fill in .env (see .env.example) or save the key as study/private/service-account.json.")
+    return credentials.Certificate(path)
 
 
 def when(t):
@@ -58,7 +94,8 @@ def goals_from_history(history):
 
 
 def main():
-    firebase_admin.initialize_app(credentials.Certificate(os.path.join(PRIVATE, "service-account.json")))
+    load_env(os.path.join(HERE, "..", ".env"))
+    firebase_admin.initialize_app(firebase_credentials())
     db = firestore.client()
     people = load_participants()
     os.makedirs(OUT, exist_ok=True)

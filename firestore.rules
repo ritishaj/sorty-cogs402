@@ -11,7 +11,7 @@ service cloud.firestore {
     function onlyChanges(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
-    function claimFields() { return ['claimedBy', 'claimHub', 'claimedAt', 'claimCancelledAt']; }
+    function claimFields() { return ['claimedBy', 'claimHub', 'claimedAt', 'claimCancelledAt', 'claimCancelledBy']; }
 
     // Profile, goals, points spent, event interest.
     match /users/{uid} {
