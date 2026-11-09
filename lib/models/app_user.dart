@@ -64,8 +64,8 @@ class ClearOutGoal {
   final String status;
 
   bool get isActive => status == 'accepted' && DateTime.now().difference(startedAt).inDays < 7;
-  /// A dismissed nudge stays hidden for the rest of that week. A stopped
-  /// goal brings the nudge back so a new one can be picked.
+  /// A dismissed nudge shrinks to a "Set a goal" card for the rest of that
+  /// week. A stopped goal brings the full nudge back.
   bool get hidesNudge => status != 'cancelled' && DateTime.now().difference(startedAt).inDays < 7;
 
   ClearOutGoal copyWith({int? target, String? status}) =>

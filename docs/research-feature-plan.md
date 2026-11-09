@@ -80,7 +80,7 @@ This section follows the order a participant uses the app.
 - **Clear-out nudge + goal.** A seasonal card asks, for example, *"Fall closet switch! Want to clear 5 things this week?"*
   - The message changes with the time of year: "Spring's here!" (Mar–May), "Moving season!" (Aug–Sep), and so on.
   - They can pick **3, 5 or 10**.
-  - If they say yes, a progress bar shows *"2 of 5 things cleared"*. "Not now" hides the card for a week.
+  - If they say yes, a progress bar shows *"2 of 5 things cleared"*. "Not now" shrinks it to a small *"No goal this week. Change your mind? Set a goal"* card, so they can still pick one later that week. Each answer is saved, so a "not now" followed by a yes shows up in the data.
 - **Drop-off reminder.** On their planned day: *"Today's your drop-off day!"* If the day passes: *"Still in the bag"*.
 - **Your impact:** *"3.2 kg kept out of landfill · 5 hangers freed up"*.
 - **Points & rewards** card: points, badges and goals done, plus how far they are from the next coupon.

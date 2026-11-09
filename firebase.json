@@ -52,6 +52,16 @@
   },
   "hosting": {
     "public": "build/web",
+    "headers": [
+      {
+        "source": "**/*.@(js|json|html)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",

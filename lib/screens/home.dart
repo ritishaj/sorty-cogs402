@@ -34,13 +34,18 @@ class _HomeScreenState extends State<HomeScreen> {
   ClearOutGoal? _localGoal;
   int _target = 5;
   bool _editingGoal = false;
+  /// "Set a goal" was tapped after saying Not now, so show the picker again.
+  bool _reopenNudge = false;
   bool _interested = false;
 
   ClearOutGoal? get _goal => _localGoal ?? widget.userData?.clearOutGoal;
 
   Future<void> _answerNudge(SeasonalNudge nudge, bool yes) async {
     final goal = ClearOutGoal(target: _target, startedAt: DateTime.now(), status: yes ? 'accepted' : 'dismissed');
-    setState(() => _localGoal = goal);
+    setState(() {
+      _localGoal = goal;
+      _reopenNudge = false;
+    });
     if (_uid != null) await UserService.saveClearOutGoal(_uid, target: _target, status: goal.status, season: nudge.season);
   }
 
@@ -215,7 +220,20 @@ class _HomeScreenState extends State<HomeScreen> {
         ]),
       );
     }
-    if (goal != null && goal.hidesNudge) return const SizedBox.shrink();
+    // After "Not now", keep a small card so they can still pick a goal later.
+    if (goal != null && goal.hidesNudge && !_reopenNudge) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        decoration: Figma.card(Figma.lavender, radius: 18),
+        child: Row(children: [
+          Expanded(child: Text('No goal this week. Change your mind?', style: Figma.body(15, color: Figma.ink))),
+          TextButton(
+            onPressed: () => setState(() => _reopenNudge = true),
+            child: Text('Set a goal', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+          ),
+        ]),
+      );
+    }
 
     final nudge = seasonalNudge(DateTime.now());
     return Container(
