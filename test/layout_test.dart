@@ -118,11 +118,29 @@ void main() {
           CommunityScreen(
             user: AppUser(uid: 'me', email: 'me@example.com'),
             listings: records([record('a', listed: true, itemType: 'Sweater', claimedBy: 'me'), record('b', listed: true, itemType: 'Activewear')]),
+            posts: FakePosts(),
           ),
           height: 1500,
-          then: () => tap(t, find.text(name).first),
+          then: () async {
+            await tap(t, find.bySemanticsLabel('Items'));
+            await tap(t, find.text(name).first);
+          },
         ));
   }
+
+  testWidgets('community: Hub', (t) => check(
+        t,
+        'community-hub',
+        CommunityScreen(
+          user: AppUser(uid: 'me', email: 'me@example.com', name: 'Sam'),
+          listings: records([record('b', listed: true, itemType: 'Activewear')]),
+          posts: FakePosts(
+            tips: [tip('a', text: 'A fairly long tip about washing dark jeans inside out in cold water so they keep their colour.', likedBy: ['x']), tip('b', userId: 'me', status: 'pending')],
+            events: [CommunityEvent(id: 'e', userId: 'me', title: 'Neighbourhood repair café and clothing swap', description: 'Bring things to mend.', place: 'Mount Pleasant Community Centre, 1 Kingsway', startsAt: DateTime.now().add(const Duration(days: 2)), status: 'approved')],
+          ),
+        ),
+        height: 2400,
+      ));
 
   for (final name in ['Tips', 'Events']) {
     testWidgets('community: $name', (t) => check(

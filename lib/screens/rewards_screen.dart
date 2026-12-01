@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:sorty/data/clear_out.dart';
 import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 /// Points & rewards: balance, thrift-store coupons, badges and weekly goals.
 class RewardsScreen extends StatefulWidget {
@@ -46,23 +47,22 @@ class _RewardsScreenState extends State<RewardsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Figma.ink),
-        title: Text('Points & rewards', style: Figma.heading(24)),
-      ),
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: StreamBuilder<RewardsState>(
         stream: _stream,
         builder: (context, snapshot) {
-          if (snapshot.hasError) return Center(child: Text('Couldn’t load your rewards.', style: Figma.body(15)));
+          const header = PageHeader('Points & rewards', subtitle: 'Coupons, badges and weekly goals', icon: Icons.local_offer_outlined);
+          if (snapshot.hasError) {
+            return ListView(padding: const EdgeInsets.symmetric(horizontal: 20), children: [header, Text('Couldn’t load your rewards.', style: Figma.body(15))]);
+          }
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Figma.lavenderDark));
           final s = snapshot.data!;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
-              _balance(s),
+              header,
+              Reveal(child: _balance(s)),
               const SizedBox(height: 22),
               _section('Thrift-store coupons', 'Sample rewards for the demo. Not redeemable in real stores.'),
               for (final r in RewardsService.rewards) _rewardTile(r, s.balance),
@@ -86,28 +86,63 @@ class _RewardsScreenState extends State<RewardsScreen> {
   }
 
   Widget _balance(RewardsState s) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: Figma.card(Figma.lavender, radius: 20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${s.balance} points', style: Figma.heading(34, weight: FontWeight.w700)),
-        if (s.spent > 0) Text('${s.earned} earned · ${s.spent} spent', style: Figma.body(13, color: Figma.ink)),
-        const SizedBox(height: 12),
-        Text('How to earn', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        _earnRow(Icons.qr_code_scanner, 'Check in at a drop-off spot', '+${RewardsService.pointsCheckIn} per item'),
-        _earnRow(Icons.emoji_events_outlined, 'Reach your weekly goal in QR check-ins', '+${RewardsService.pointsGoal}'),
-        const SizedBox(height: 6),
-        Text('Points only come from QR check-ins. Accepting or marking done without a code earns nothing.', style: Figma.body(12, color: Figma.ink)),
-      ]),
-    );
+    // `main`'s purple header card, with the three numbers along the bottom.
+    final divider = Container(width: 1, height: 34, color: Colors.white.withValues(alpha: 0.35));
+    Widget stat(String value, String label) => Expanded(
+          child: Column(children: [
+            Text(value, style: Figma.heading(22, color: Colors.white, weight: FontWeight.w700)),
+            Text(label, style: Figma.body(13, color: Colors.white)),
+          ]),
+        );
+    return Column(children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: Figma.heroGradient,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text('${s.balance} points', style: Figma.heading(34, color: Colors.white, weight: FontWeight.w700))),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.star_rounded, color: Colors.white, size: 28),
+            ),
+          ]),
+          if (s.spent > 0) Text('${s.earned} earned · ${s.spent} spent', style: Figma.body(14, color: Colors.white)),
+          const SizedBox(height: 16),
+          Row(children: [
+            stat('${s.badgesEarned}', 'Badges'),
+            divider,
+            stat('${s.goalsCompleted}', 'Goals done'),
+            divider,
+            stat('${s.redemptions.length}', 'Coupons'),
+          ]),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: softCardDecoration(radius: 18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('How to earn', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          _earnRow(Icons.qr_code_scanner, 'Check in at a drop-off spot', '+${RewardsService.pointsCheckIn} per item'),
+          _earnRow(Icons.emoji_events_outlined, 'Reach your weekly goal in QR check-ins', '+${RewardsService.pointsGoal}'),
+          const SizedBox(height: 6),
+          Text('Points only come from QR check-ins. Accepting or marking done without a code earns nothing.', style: Figma.body(13)),
+        ]),
+      ),
+    ]);
   }
 
   Widget _earnRow(IconData icon, String what, String pts) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Icon(icon, size: 18, color: Figma.ink),
-          const SizedBox(width: 8),
+          IconBadge(icon, size: 34),
+          const SizedBox(width: 10),
           Expanded(child: Text(what, style: Figma.body(14, color: Figma.ink))),
           Text(pts, style: Figma.body(14, color: Figma.ink, weight: FontWeight.w700)),
         ]),
@@ -116,7 +151,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
   Widget _section(String title, String sub) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: Figma.heading(22)),
+          Semantics(header: true, child: Text(title, style: Figma.heading(22, weight: FontWeight.w700))),
           Text(sub, style: Figma.body(13, color: Figma.muted)),
         ]),
       );
@@ -126,13 +161,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2DDE6)),
-      ),
+      decoration: softCardDecoration(radius: 16),
       child: Row(children: [
-        const Icon(Icons.local_offer_outlined, color: Figma.lavenderDark, size: 28),
+        const IconBadge(Icons.local_offer_outlined, color: Figma.orangeText),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -144,7 +175,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
         const SizedBox(width: 8),
         FilledButton(
           onPressed: canAfford && _redeeming == null ? () => _redeem(r) : null,
-          style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+          style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
           child: _redeeming == r.id
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : Text('${r.cost} pts'),
@@ -159,6 +190,8 @@ class _RewardsScreenState extends State<RewardsScreen> {
       padding: const EdgeInsets.all(14),
       decoration: Figma.card(Figma.cream, radius: 16),
       child: Row(children: [
+        const IconBadge(Icons.confirmation_number_outlined, color: Figma.orangeText),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.title, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
@@ -193,12 +226,11 @@ class _RewardsScreenState extends State<RewardsScreen> {
             label: '${b.title}, ${b.earned ? 'earned' : 'not earned yet: ${b.how}'}',
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: b.earned ? Figma.pink : const Color(0xFFF4F2F6),
-                borderRadius: BorderRadius.circular(16),
-              ),
+              decoration: b.earned
+                  ? BoxDecoration(color: Figma.lilac, borderRadius: BorderRadius.circular(16), border: Border.all(color: Figma.lavender))
+                  : BoxDecoration(color: const Color(0xFFF1EEF4), borderRadius: BorderRadius.circular(16)),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(b.earned ? b.icon : Icons.lock_outline, size: 32, color: b.earned ? Figma.ink : Figma.muted),
+                b.earned ? IconBadge(b.icon, size: 42) : const Icon(Icons.lock_outline, size: 32, color: Figma.muted),
                 const SizedBox(height: 6),
                 Text(b.title, style: Figma.body(13, color: b.earned ? Figma.ink : Figma.muted, weight: FontWeight.w700), textAlign: TextAlign.center),
                 Text(b.how, style: Figma.body(10, color: Figma.muted), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -211,11 +243,25 @@ class _RewardsScreenState extends State<RewardsScreen> {
 
   Widget _goalTile(GoalResult g) {
     final status = g.met ? 'Completed ✓ +${RewardsService.pointsGoal} pts' : g.running ? 'In progress' : 'Missed';
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(g.met ? Icons.emoji_events : Icons.emoji_events_outlined, color: g.met ? Figma.orange : Figma.muted),
-      title: Text('Clear ${g.goal.target} things · week of ${shortDate(g.goal.startedAt)}', style: Figma.body(15, color: Figma.ink)),
-      subtitle: Text('${g.done} checked in · $status', style: Figma.body(13)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: softCardDecoration(radius: 16),
+      child: Row(children: [
+        IconBadge(g.met ? Icons.emoji_events : Icons.emoji_events_outlined, color: g.met ? Figma.orangeText : Figma.muted),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Clear ${g.goal.target} things · week of ${shortDate(g.goal.startedAt)}', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+            Text('${g.done} checked in · $status', style: Figma.body(13)),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(value: (g.done / g.goal.target).clamp(0, 1).toDouble(), minHeight: 6, color: Figma.lavenderDark, backgroundColor: Figma.lilac),
+            ),
+          ]),
+        ),
+      ]),
     );
   }
 }

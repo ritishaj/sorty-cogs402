@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 import 'package:sorty/screens/settings/terms_and_conditions_screen.dart';
 import 'package:sorty/screens/settings/privacy_policy_screen.dart';
 
@@ -9,65 +10,26 @@ class TermsPoliciesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFAEAFF7),
-              Color(0xFF8E7FFF),
-            ],
-          ),
-        ),
+        color: Figma.page,
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Back button and title
-              Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Terms and Policies',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              
               // Main content
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 32),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Our policies and terms of service',
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
+                        const PageHeader('Terms & policies', subtitle: 'Our policies and terms of service'),
                         _buildPolicyCard(
                           context,
                           'Terms of Service',
@@ -110,15 +72,9 @@ class TermsPoliciesScreen extends StatelessWidget {
   ) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F5),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: softShadow,
       ),
       child: Material(
         color: Colors.transparent,
@@ -133,13 +89,13 @@ class TermsPoliciesScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8E7FFF).withOpacity(0.15),
+                    color: Figma.lavenderDark.withValues(alpha: 0.13),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     icon,
                     size: 24,
-                    color: const Color(0xFF8E7FFF),
+                    color: Figma.lavenderDark,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -149,23 +105,12 @@ class TermsPoliciesScreen extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF2D2D2D),
-                          ),
-                        ),
+                        style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         description,
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF757575),
-                          ),
-                        ),
+                        style: Figma.body(14, color: Figma.muted),
                       ),
                     ],
                   ),
@@ -173,7 +118,7 @@ class TermsPoliciesScreen extends StatelessWidget {
                 const Icon(
                   Icons.arrow_forward_ios,
                   size: 16,
-                  color: Color(0xFF8E7FFF),
+                  color: Figma.lavenderDark,
                 ),
               ],
             ),
@@ -182,4 +127,4 @@ class TermsPoliciesScreen extends StatelessWidget {
       ),
     );
   }
-} 
+}

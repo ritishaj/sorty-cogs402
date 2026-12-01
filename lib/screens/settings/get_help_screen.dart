@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 import 'package:flutter/services.dart';
 
 class GetHelpScreen extends StatelessWidget {
@@ -21,11 +22,7 @@ class GetHelpScreen extends StatelessWidget {
             ),
             child: Text(
               'Email address Copied!',
-              style: GoogleFonts.poppins(
-                color: Colors.white,
-                fontSize: 14,
-                decoration: TextDecoration.none,
-              ),
+              style: Figma.body(14, color: Colors.white).copyWith(decoration: TextDecoration.none),
             ),
           ),
         ),
@@ -42,77 +39,38 @@ class GetHelpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFAEAFF7),
-              Color(0xFF8E7FFF),
-            ],
-          ),
-        ),
+        color: Figma.page,
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Back button and title
-              Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Get Help',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              
               // Main content
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 32),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'We\'re here to help with any questions',
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
+                        const PageHeader('Get help', subtitle: 'We’re here to help with any questions'),
                         _buildContactInfo(
                           'Company Name',
                           'Dreamstill',
                           Icons.business,
-                          const Color(0xFFF5F5F5),
+                          Colors.white,
                         ),
                         const SizedBox(height: 16),
                         _buildContactInfo(
                           'Address',
                           '228 5th Ave W, Vancouver, BC',
                           Icons.location_on,
-                          const Color(0xFFF5F5F5),
+                          Colors.white,
                         ),
                         const SizedBox(height: 16),
                         InkWell(
@@ -127,7 +85,7 @@ class GetHelpScreen extends StatelessWidget {
                             'Email',
                             'info@dreamstill.ca',
                             Icons.email,
-                            const Color(0xFFF5F5F5),
+                            Colors.white,
                             showCopyIcon: true,
                           ),
                         ),
@@ -149,13 +107,7 @@ class GetHelpScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: softShadow,
       ),
       child: Material(
         color: backgroundColor,
@@ -167,13 +119,13 @@ class GetHelpScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8E7FFF).withOpacity(0.15),
+                  color: Figma.lavenderDark.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   icon,
                   size: 24,
-                  color: const Color(0xFF8E7FFF),
+                  color: Figma.lavenderDark,
                 ),
               ),
               const SizedBox(width: 16),
@@ -183,24 +135,12 @@ class GetHelpScreen extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF757575),
-                        ),
-                      ),
+                      style: Figma.body(14, color: Figma.muted),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       value,
-                      style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF2D2D2D),
-                          decoration: isClickable ? TextDecoration.underline : null,
-                        ),
-                      ),
+                      style: Figma.body(16, color: Figma.ink, weight: FontWeight.w500).copyWith(decoration: isClickable ? TextDecoration.underline : null),
                     ),
                   ],
                 ),
@@ -209,7 +149,7 @@ class GetHelpScreen extends StatelessWidget {
                 const Icon(
                   Icons.copy,
                   size: 20,
-                  color: Color(0xFF8E7FFF),
+                  color: Figma.lavenderDark,
                 ),
             ],
           ),
@@ -217,4 +157,4 @@ class GetHelpScreen extends StatelessWidget {
       ),
     );
   }
-} 
+}

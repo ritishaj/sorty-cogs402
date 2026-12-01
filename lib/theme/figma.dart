@@ -6,8 +6,9 @@ class Figma {
   Figma._();
 
   static const Color lavender = Color(0xFFA8A3F0);
-  /// Deep enough that white text on it is readable (4.6:1).
-  static const Color lavenderDark = Color(0xFF6B63E1);
+  /// Deep enough for white text on it (5.6:1) and for purple text on the
+  /// off-white page (5.3:1) and on lilac tints (4.9:1).
+  static const Color lavenderDark = Color(0xFF5D55D6);
   static const Color pink = Color(0xFFF5DCE8);
   static const Color peach = Color(0xFFF8E1CC);
   static const Color orange = Color(0xFFE8A35C);
@@ -24,6 +25,21 @@ class Figma {
   static const Color greenText = Color(0xFF416C4B);
   static const Color outline = Color(0xFFE2DDE6);
   static const Color shadow = Color(0x592B1E2F);
+
+  /// Off-white page behind white cards, as on `main` (tinted to the palette).
+  static const Color page = Color(0xFFF8F7FC);
+  /// Pale tiles for shortcuts and stats, after `main`'s pastel cards.
+  static const Color mint = Color(0xFFEDF6EF);
+  static const Color sky = Color(0xFFEAF1FA);
+  static const Color lilac = Color(0xFFF1EEFC);
+
+  /// The big purple banner (`main`'s hero). Both ends are dark enough for
+  /// white text, unlike `main`'s lighter purples.
+  static LinearGradient get heroGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [lavenderDark, Color.lerp(lavenderDark, ink, 0.3)!],
+      );
 
   /// Shared shape and depth, so cards, chips and buttons match.
   static const double radius = 20;

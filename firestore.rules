@@ -64,10 +64,24 @@ service cloud.firestore {
       return signedIn() && (resource.data.status == 'approved' || resource.data.userId == request.auth.uid);
     }
 
+    // A like adds or removes only your own id in likedBy, on an approved tip.
+    function likeChange() {
+      let before = resource.data.get('likedBy', []).toSet();
+      let after = request.resource.data.likedBy.toSet();
+      let me = [request.auth.uid].toSet();
+      return signedIn() &&
+        resource.data.status == 'approved' &&
+        onlyChanges(['likedBy']) &&
+        request.resource.data.likedBy is list &&
+        ((after.difference(before) == me && before.difference(after).size() == 0) ||
+         (before.difference(after) == me && after.difference(before).size() == 0));
+    }
+
     match /tips/{tipId} {
       allow read: if visible();
       allow create: if newPost(['userId', 'authorName', 'text', 'status', 'createdAt']) &&
         text('text', 10, 1000) && text('authorName', 1, 40);
+      allow update: if likeChange();
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 

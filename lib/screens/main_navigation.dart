@@ -66,9 +66,9 @@ class MainNavigationState extends State<MainNavigation> {
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: Colors.white,
-          border: Border(top: BorderSide(color: Figma.outline)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, -4))],
         ),
         child: SafeArea(
           child: Padding(
@@ -77,7 +77,7 @@ class MainNavigationState extends State<MainNavigation> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _navItem(homeTab, Icons.home_outlined, Icons.home_rounded, 'Home'),
-                _navItem(sortTab, Icons.donut_large_outlined, Icons.donut_large_rounded, 'Sort'),
+                _navItem(sortTab, Icons.photo_camera_outlined, Icons.photo_camera_rounded, 'Sort'),
                 _navItem(closetTab, Icons.checkroom_outlined, Icons.checkroom, 'My clothes'),
                 _navItem(communityTab, Icons.people_outline, Icons.people_rounded, 'Community'),
                 _navItem(profileTab, Icons.person_outline, Icons.person_rounded, 'Profile'),
@@ -91,8 +91,33 @@ class MainNavigationState extends State<MainNavigation> {
 
   Widget _navItem(int index, IconData icon, IconData activeIcon, String label) {
     final selected = _selectedIndex == index;
+    // Sort is the raised purple button, as on `main`.
+    final isSort = index == sortTab;
     const idle = Figma.muted;
-    const active = Figma.ink;
+    const active = Figma.lavenderDark;
+    final Widget iconBox = isSort
+        ? AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 52,
+            height: 44,
+            decoration: BoxDecoration(
+              gradient: selected ? Figma.heroGradient : null,
+              color: selected ? null : Figma.lilac,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: selected ? [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))] : null,
+            ),
+            child: Icon(selected ? activeIcon : icon, size: 26, color: selected ? Colors.white : Figma.lavenderDark),
+          )
+        // U4: a pill behind the current tab marks where you are.
+        : AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              color: selected ? Figma.lavenderDark.withValues(alpha: 0.12) : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(selected ? activeIcon : icon, size: 26, color: selected ? active : idle),
+          );
     // Equal widths, so five labels fit on a narrow phone.
     return Expanded(
       child: Semantics(
@@ -103,18 +128,9 @@ class MainNavigationState extends State<MainNavigation> {
           onTap: () => _onItemTapped(index),
           radius: 32,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              // U4: a pill behind the current tab marks where you are.
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-                decoration: BoxDecoration(
-                  color: selected ? Figma.lavender.withValues(alpha: 0.45) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(selected ? activeIcon : icon, size: 26, color: selected ? active : idle),
-              ),
+              iconBox,
               const SizedBox(height: 2),
               // Screen readers already get the name from the label above.
               ExcludeSemantics(

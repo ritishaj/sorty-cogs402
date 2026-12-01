@@ -5,8 +5,10 @@ import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/screens/settings/terms_policies_screen.dart';
 import 'package:sorty/services/auth_service.dart';
 import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
-/// Settings, styled like Profile: serif heading, rounded pill rows.
+/// Settings, laid out like `main`: big title, uppercase groups, white cards
+/// with tinted icons.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -15,67 +17,35 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Figma.ink),
-      ),
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         children: [
-          Text('Settings', style: Figma.heading(30)),
-          const SizedBox(height: 18),
-          _section('General'),
-          _row(Icons.bar_chart_rounded, 'Your impact', 'Kg kept out of landfill, hangers freed', () => _open(context, const StatsScreen())),
-          _row(Icons.auto_stories_outlined, 'Our story', 'Learn about DreamStill', () => _open(context, const OurStoryScreen())),
-          _section('Support'),
-          _row(Icons.help_outline_rounded, 'Get help', 'Contact us for support', () => _open(context, const GetHelpScreen())),
-          _row(Icons.description_outlined, 'Terms & policies', 'Privacy and terms of service', () => _open(context, const TermsPoliciesScreen())),
-          _section('Account'),
-          _row(Icons.logout_rounded, 'Log out', 'Sign out of your account', () => _showLogoutDialog(context), color: Figma.pink),
-          const SizedBox(height: 20),
-          Center(child: Text('Sorty v1.0.0 · made by DreamStill', style: Figma.body(13, color: Figma.muted))),
+          const PageHeader('Settings', subtitle: 'Your impact, help and your account'),
+          const GroupLabel('General'),
+          _row(Icons.bar_chart_rounded, 'Your impact', 'Kg kept out of landfill, hangers freed', const Color(0xFF4C8059),
+              () => _open(context, const StatsScreen())),
+          _row(Icons.auto_stories_outlined, 'Our story', 'Learn about DreamStill', Figma.lavenderDark, () => _open(context, const OurStoryScreen())),
+          const GroupLabel('Support'),
+          _row(Icons.help_outline_rounded, 'Get help', 'Contact us for support', const Color(0xFF4376BA), () => _open(context, const GetHelpScreen())),
+          _row(Icons.description_outlined, 'Terms & policies', 'Privacy and terms of service', Figma.orangeText,
+              () => _open(context, const TermsPoliciesScreen())),
+          const GroupLabel('Account'),
+          _row(Icons.logout_rounded, 'Log out', 'Sign out of your account', const Color(0xFFB3261E), () => _showLogoutDialog(context)),
+          const SizedBox(height: 24),
+          Center(child: Text('Sorty v1.0.0', style: Figma.body(13, color: Figma.muted))),
+          const SizedBox(height: 2),
+          Center(child: Text('Made with 💚 by DreamStill', style: Figma.body(13, color: Figma.muted))),
         ],
       ),
     );
   }
 
-  Widget _section(String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 10, 0, 8),
-        child: Text(title, style: Figma.heading(20)),
+  Widget _row(IconData icon, String title, String subtitle, Color color, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: LinkCard(icon: icon, title: title, subtitle: subtitle, color: color, onTap: onTap),
       );
-
-  Widget _row(IconData icon, String title, String subtitle, VoidCallback onTap, {Color color = Figma.cream}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: color,
-        elevation: 1.5,
-        shadowColor: Figma.shadow,
-        borderRadius: BorderRadius.circular(24),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(children: [
-              Icon(icon, size: 22, color: Figma.ink),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
-                  Text(subtitle, style: Figma.body(13)),
-                ]),
-              ),
-              const Icon(Icons.chevron_right, color: Figma.ink),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(

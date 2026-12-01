@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 class OurStoryScreen extends StatelessWidget {
   const OurStoryScreen({super.key});
@@ -7,65 +8,26 @@ class OurStoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFAEAFF7),
-              Color(0xFF8E7FFF),
-            ],
-          ),
-        ),
+        color: Figma.page,
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Back button and title
-              Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Our Story',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              
               // Main content
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 32),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'The story of DreamStill',
-                          style: GoogleFonts.poppins(
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
+                        const PageHeader('Our story', subtitle: 'The story of DreamStill'),
                         _buildStoryCard(
                           'In the heart of Vancouver, two kindred spirits, Mars and Khushi, found themselves bound by a shared passion for fashion and a deep-rooted commitment to environmental stewardship. Their friendship blossomed amidst conversations about the beauty of sustainable living and the desire to create a positive impact in the world. As they explored the streets of their city, they couldn\'t help but notice the paradoxical nature of the fashion industry – a realm of creativity and self-expression, yet plagued by environmental degradation and waste. Determined to be the change they wished to see, Mars, an Environmental Economist with a penchant for project coordination, and Khushi, a stylist and content creator with a knack for storytelling, embarked on a journey to revolutionize the fashion landscape.',
                         ),
@@ -93,29 +55,17 @@ class OurStoryScreen extends StatelessWidget {
   Widget _buildStoryCard(String content) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F5),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: softShadow,
       ),
       child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Text(
           content,
-          style: GoogleFonts.poppins(
-            textStyle: const TextStyle(
-              fontSize: 16,
-              height: 1.6,
-              color: Color(0xFF2D2D2D),
-            ),
-          ),
+          style: Figma.body(16, color: Figma.ink).copyWith(height: 1.6),
         ),
       ),
     );
   }
-} 
+}

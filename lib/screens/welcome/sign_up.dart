@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/services/auth_service.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:sorty/theme/app_colors.dart';
-
-const Color dreamstillOrange = Color(0xFFD4762C);
+import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -24,7 +22,7 @@ class _SignUpFormState extends State<SignUpForm> {
       key: _formKey,
       child: Column(
         children: [
-          Text('Create Account', style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          Text('Create Account', style: Figma.heading(26, weight: FontWeight.w700)),
           const SizedBox(height: 24),
           _buildField(_emailController, 'Email', Icons.email_outlined, false,
               (v) => v == null || v.isEmpty ? 'Please enter your email' : null),
@@ -38,15 +36,15 @@ class _SignUpFormState extends State<SignUpForm> {
           if (_errorFeedback != null)
             Container(
               width: double.infinity, padding: const EdgeInsets.all(10), margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-              child: Text(_errorFeedback!, style: GoogleFonts.poppins(fontSize: 13, color: AppColors.error), textAlign: TextAlign.center),
+              decoration: BoxDecoration(color: const Color(0xFFFCE8E6), borderRadius: BorderRadius.circular(12)),
+              child: Text(_errorFeedback!, style: Figma.body(14, color: const Color(0xFFB3261E), weight: FontWeight.w600), textAlign: TextAlign.center),
             ),
           SizedBox(
             width: double.infinity, height: 52,
             child: ElevatedButton(
               onPressed: _signUp,
-              style: ElevatedButton.styleFrom(backgroundColor: dreamstillOrange, foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-              child: Text('Sign Up', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 16)),
+              style: ElevatedButton.styleFrom(backgroundColor: Figma.lavenderDark, foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              child: Text('Sign Up', style: Figma.body(17, color: Colors.white, weight: FontWeight.w700)),
             ),
           ),
         ],
@@ -57,22 +55,17 @@ class _SignUpFormState extends State<SignUpForm> {
   Widget _buildField(TextEditingController ctrl, String hint, IconData icon, bool obscure, String? Function(String?) validator) {
     return TextFormField(
       controller: ctrl, obscureText: obscure && !_showPassword, validator: validator,
-      style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textPrimary),
-      decoration: InputDecoration(
-        hintText: hint, hintStyle: GoogleFonts.poppins(color: AppColors.textTertiary),
-        prefixIcon: Icon(icon, color: AppColors.textTertiary, size: 20),
-        suffixIcon: !obscure
+      style: Figma.body(16, color: Figma.ink),
+      decoration: softInput(
+        hint,
+        icon: icon,
+        suffix: !obscure
             ? null
             : IconButton(
                 tooltip: _showPassword ? 'Hide password' : 'Show password',
-                icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: AppColors.textTertiary, size: 20),
+                icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Figma.inkSoft, size: 20),
                 onPressed: () => setState(() => _showPassword = !_showPassword),
               ),
-        filled: true, fillColor: AppColors.surfaceVariant,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: dreamstillOrange, width: 2)),
-        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.error, width: 1.5)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }

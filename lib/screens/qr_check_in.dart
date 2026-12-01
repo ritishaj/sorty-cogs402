@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 /// Scan the QR code posted at a drop-off spot. Pops `true` when the code
 /// matches [location]. A typed code works too, in case the camera can't.
@@ -38,18 +39,12 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Figma.ink),
-        title: Text('Check in', style: Figma.heading(24)),
-      ),
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         children: [
-          Text('Scan the Sorty code at ${widget.location.name}', style: Figma.body(16, color: Figma.ink)),
-          const SizedBox(height: 12),
+          PageHeader('Check in', subtitle: 'Scan the Sorty code at ${widget.location.name}', icon: Icons.qr_code_scanner),
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: SizedBox(
@@ -60,7 +55,7 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
                   if (value != null) _try(value);
                 },
                 errorBuilder: (context, error) => Container(
-                  color: Figma.pink,
+                  color: Figma.lilac,
                   alignment: Alignment.center,
                   padding: const EdgeInsets.all(24),
                   child: Text('Camera not available. Type the code under the QR instead.', style: Figma.body(15), textAlign: TextAlign.center),
@@ -73,28 +68,32 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
             Text(_error!, style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)),
           ],
           const SizedBox(height: 20),
-          Text('Or type the code', style: Figma.body(14, color: Figma.muted)),
-          const SizedBox(height: 6),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _code,
-                textInputAction: TextInputAction.done,
-                onSubmitted: _try,
-                decoration: InputDecoration(
-                  hintText: 'e.g. fabcycle',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  isDense: true,
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: softCardDecoration(),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Or type the code', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+              Text('It’s printed under the QR code.', style: Figma.body(13)),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _code,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: _try,
+                    style: Figma.body(16, color: Figma.ink),
+                    decoration: softInput('e.g. fabcycle', icon: Icons.pin_outlined),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: () => _try(_code.text),
-              style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
-              child: const Text('Check in'),
-            ),
-          ]),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () => _try(_code.text),
+                  style: primaryButton(),
+                  child: Text('Check in', style: Figma.body(15, color: Colors.white, weight: FontWeight.w700)),
+                ),
+              ]),
+            ]),
+          ),
         ],
       ),
     );

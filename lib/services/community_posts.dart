@@ -7,14 +7,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// Firebase console; then every signed-in user sees it. firestore.rules
 /// enforces this.
 class Tip {
-  const Tip({required this.id, required this.userId, required this.authorName, required this.text, required this.status, this.createdAt});
+  const Tip({required this.id, required this.userId, required this.authorName, required this.text, required this.status, this.createdAt, this.likedBy = const []});
   final String id;
   final String userId;
   final String authorName;
   final String text;
   final String status;
   final DateTime? createdAt;
+  /// Who liked it (user ids). Only approved tips can be liked.
+  final List<String> likedBy;
   bool get pending => status != 'approved';
+  int get likes => likedBy.length;
 
   factory Tip.fromDoc(DocumentSnapshot doc) {
     final d = doc.data() as Map<String, dynamic>? ?? {};
@@ -25,6 +28,7 @@ class Tip {
       text: d['text'] as String? ?? '',
       status: d['status'] as String? ?? 'pending',
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
+      likedBy: ((d['likedBy'] as List?) ?? const []).whereType<String>().toList(),
     );
   }
 }
@@ -120,6 +124,19 @@ class CommunityPosts {
         'text': text,
         'status': 'pending',
         'createdAt': FieldValue.serverTimestamp(),
+      }).timeout(const Duration(seconds: 15));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Adds or removes this person's like. firestore.rules only lets someone
+  /// change their own entry in `likedBy`.
+  Future<bool> setLike({required String tipId, required String uid, required bool liked}) async {
+    try {
+      await _tips.doc(tipId).update({
+        'likedBy': liked ? FieldValue.arrayUnion([uid]) : FieldValue.arrayRemove([uid]),
       }).timeout(const Duration(seconds: 15));
       return true;
     } catch (_) {
