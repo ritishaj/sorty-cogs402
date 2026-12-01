@@ -81,6 +81,9 @@ class _HomeScreenState extends State<HomeScreen> {
         child: StreamBuilder<List<SortRecord>>(
           stream: _stream,
           builder: (context, snapshot) {
+            // Until the first data arrives, hold the page's shape with grey
+            // blocks, then draw it once (no cards popping in and pushing others down).
+            if (_stream != null && !snapshot.hasData && !snapshot.hasError) return _loading();
             final records = snapshot.data ?? const <SortRecord>[];
             final bag = records.where((r) => r.inBag).toList();
             return SingleChildScrollView(
@@ -95,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         _header(),
                         const SizedBox(height: 20),
                         ..._reminder(bag),
-                        const Reveal(child: _SortHero()),
+                        const _SortHero(),
                         const SizedBox(height: 14),
                         // Near the top, so a bag with items in it is easy to find.
                         if (bag.isNotEmpty) ...[
@@ -134,6 +137,34 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
       ),
+    );
+  }
+
+  /// The page's outline while the first data loads: header, the purple
+  /// banner, the goal card and the shortcut tiles.
+  Widget _loading() {
+    Widget tile() => const Expanded(child: Skeleton(height: 112, radius: 18));
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _header(),
+        const SizedBox(height: 20),
+        LoadingBlock(
+          label: 'Loading your home page',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Skeleton(height: 270, radius: 24, color: Figma.lavenderDark.withValues(alpha: 0.18)),
+            const SizedBox(height: 14),
+            const Skeleton(height: 120, radius: 18),
+            const SizedBox(height: 22),
+            const Skeleton(height: 22, width: 150),
+            const SizedBox(height: 14),
+            Row(children: [tile(), const SizedBox(width: 12), tile()]),
+            const SizedBox(height: 12),
+            Row(children: [tile(), const SizedBox(width: 12), tile()]),
+          ]),
+        ),
+      ]),
     );
   }
 
@@ -533,10 +564,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Points & rewards', style: Figma.heading(20)),
                     const SizedBox(height: 4),
-                    Text(
-                      s == null ? 'Earn points by dropping things off.' : '${s.balance} points · ${s.badgesEarned} badge${s.badgesEarned == 1 ? '' : 's'} · ${s.goalsCompleted} goal${s.goalsCompleted == 1 ? '' : 's'} done',
-                      style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600),
-                    ),
+                    if (s == null && _rewards != null)
+                      const LoadingBlock(label: 'Loading your points', child: Padding(padding: EdgeInsets.symmetric(vertical: 2), child: Skeleton(height: 16, width: 200, color: Colors.white)))
+                    else
+                      Text(
+                        s == null ? 'Earn points by dropping things off.' : '${s.balance} points · ${s.badgesEarned} badge${s.badgesEarned == 1 ? '' : 's'} · ${s.goalsCompleted} goal${s.goalsCompleted == 1 ? '' : 's'} done',
+                        style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600),
+                      ),
                     Text(RewardsService.pointsHelp, style: Figma.body(12, color: Figma.ink)),
                     if (next != null)
                       Text('${next.cost - s!.balance} more for ${next.title.toLowerCase()} at ${next.store}', style: Figma.body(13, color: Figma.ink)),

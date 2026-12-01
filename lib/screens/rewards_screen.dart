@@ -62,7 +62,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
               header,
-              Reveal(child: _balance(s)),
+              _balance(s),
               const SizedBox(height: 22),
               _section('Thrift-store coupons', 'Sample rewards for the demo. Not redeemable in real stores.'),
               for (final r in RewardsService.rewards) _rewardTile(r, s.balance),

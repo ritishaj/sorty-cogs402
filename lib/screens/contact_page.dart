@@ -45,7 +45,7 @@ class _ContactPageState extends State<ContactPage> {
         SnackBar(
           content: Text(
             'Thanks for subscribing!',
-            style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+            style: GoogleFonts.alegreyaSans(fontWeight: FontWeight.w500),
           ),
           backgroundColor: AppColors.resell,
           behavior: SnackBarBehavior.floating,
@@ -70,7 +70,7 @@ class _ContactPageState extends State<ContactPage> {
       SnackBar(
         content: Text(
           'Copied to clipboard',
-          style: GoogleFonts.poppins(fontSize: 13),
+          style: GoogleFonts.alegreyaSans(fontSize: 13),
         ),
         backgroundColor: AppColors.textSecondary,
         behavior: SnackBarBehavior.floating,
@@ -138,7 +138,7 @@ class _ContactPageState extends State<ContactPage> {
           const SizedBox(height: 16),
           Text(
             'Get Involved',
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.alegreyaSans(
               fontSize: 26,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -148,7 +148,7 @@ class _ContactPageState extends State<ContactPage> {
           Text(
             'Join the Dreamstill community and stay updated on events, workshops, and sustainability initiatives.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.alegreyaSans(
               fontSize: 14,
               color: Colors.white.withValues(alpha: 0.9),
               height: 1.5,
@@ -192,7 +192,7 @@ class _ContactPageState extends State<ContactPage> {
                 const SizedBox(width: 10),
                 Text(
                   'Mailing List',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -203,7 +203,7 @@ class _ContactPageState extends State<ContactPage> {
             const SizedBox(height: 20),
             TextFormField(
               controller: _nameController,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                   fontSize: 14, color: AppColors.textPrimary),
               decoration: _inputDecoration('Name', Icons.person_outline),
               validator: (value) {
@@ -217,7 +217,7 @@ class _ContactPageState extends State<ContactPage> {
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                   fontSize: 14, color: AppColors.textPrimary),
               decoration: _inputDecoration('Email', Icons.email_outlined),
               validator: (value) {
@@ -234,7 +234,7 @@ class _ContactPageState extends State<ContactPage> {
             const SizedBox(height: 20),
             Text(
               'What interests you?',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -249,7 +249,7 @@ class _ContactPageState extends State<ContactPage> {
                 },
                 title: Text(
                   interest,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 14,
                     color: AppColors.textPrimary,
                   ),
@@ -277,7 +277,7 @@ class _ContactPageState extends State<ContactPage> {
                 ),
                 child: Text(
                   'Subscribe',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -293,7 +293,7 @@ class _ContactPageState extends State<ContactPage> {
   InputDecoration _inputDecoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      labelStyle: GoogleFonts.poppins(
+      labelStyle: GoogleFonts.alegreyaSans(
           fontSize: 14, color: AppColors.textTertiary),
       prefixIcon: Icon(icon, color: AppColors.textTertiary, size: 20),
       filled: true,
@@ -315,7 +315,7 @@ class _ContactPageState extends State<ContactPage> {
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppColors.error, width: 1.5),
       ),
-      errorStyle: GoogleFonts.poppins(fontSize: 11),
+      errorStyle: GoogleFonts.alegreyaSans(fontSize: 11),
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
@@ -352,7 +352,7 @@ class _ContactPageState extends State<ContactPage> {
               const SizedBox(width: 10),
               Text(
                 'Contact Us',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -402,7 +402,7 @@ class _ContactPageState extends State<ContactPage> {
             Expanded(
               child: Text(
                 text,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 14,
                   color: AppColors.textPrimary,
                 ),
@@ -434,7 +434,7 @@ class _ContactPageState extends State<ContactPage> {
         children: [
           Text(
             'Follow Us',
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.alegreyaSans(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -482,7 +482,7 @@ class _ContactPageState extends State<ContactPage> {
           const SizedBox(height: 6),
           Text(
             label,
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.alegreyaSans(
               fontSize: 11,
               color: AppColors.textSecondary,
             ),

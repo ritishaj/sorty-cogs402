@@ -110,7 +110,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
               children: [
                 Text(
                   'Create Avatar',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -119,7 +119,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Design your sustainable style icon!',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                   ),
@@ -406,7 +406,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
         const SizedBox(width: 10),
         Text(
           title,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.alegreyaSans(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -532,7 +532,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
                       const SizedBox(height: 4),
                       Text(
                         hair.label,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 11,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -627,7 +627,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
                       const SizedBox(height: 6),
                       Text(
                         option.label,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 11,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -685,7 +685,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
                         const SizedBox(height: 4),
                         Text(
                           'None',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.alegreyaSans(
                             fontSize: 11,
                             fontWeight:
                                 isNone ? FontWeight.w600 : FontWeight.w400,
@@ -746,7 +746,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
                       const SizedBox(height: 6),
                       Text(
                         acc.label,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 11,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -787,7 +787,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
             SnackBar(
               content: Text(
                 'Avatar saved! Looking great! 🎉',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                style: GoogleFonts.alegreyaSans(fontWeight: FontWeight.w500),
               ),
               backgroundColor: _brandOrange,
               behavior: SnackBarBehavior.floating,
@@ -813,7 +813,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
             const SizedBox(width: 10),
             Text(
               'Save Avatar',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
               ),

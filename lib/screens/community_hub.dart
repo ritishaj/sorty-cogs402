@@ -71,7 +71,10 @@ class CommunityHub extends StatelessWidget {
               if (tipSnap.hasError)
                 Text('Couldn’t load tips. Check your connection.', style: Figma.body(14), textAlign: TextAlign.center)
               else if (!tipSnap.hasData)
-                const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(color: Figma.lavenderDark)))
+                const LoadingBlock(
+                  label: 'Loading tips',
+                  child: Column(children: [Skeleton(height: 96, radius: 16), SizedBox(height: 12), Skeleton(height: 96, radius: 16), SizedBox(height: 12)]),
+                )
               else if (allTips.isEmpty)
                 Container(
                   padding: const EdgeInsets.all(16),

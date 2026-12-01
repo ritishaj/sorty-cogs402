@@ -23,7 +23,7 @@ class AppTheme {
         centerTitle: true,
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
-        titleTextStyle: GoogleFonts.poppins(
+        titleTextStyle: GoogleFonts.alegreyaSans(
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
@@ -53,7 +53,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.poppins(
+          textStyle: GoogleFonts.alegreyaSans(
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -67,7 +67,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: GoogleFonts.poppins(
+          textStyle: GoogleFonts.alegreyaSans(
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -93,7 +93,7 @@ class AppTheme {
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        hintStyle: GoogleFonts.poppins(
+        hintStyle: GoogleFonts.alegreyaSans(
           color: AppColors.textTertiary,
           fontSize: 14,
         ),
@@ -115,52 +115,52 @@ class AppTheme {
 
   static TextTheme get _textTheme {
     return TextTheme(
-      displayLarge: GoogleFonts.poppins(
+      displayLarge: GoogleFonts.alegreyaSans(
         fontSize: 32,
         fontWeight: FontWeight.bold,
         color: AppColors.textPrimary,
       ),
-      displayMedium: GoogleFonts.poppins(
+      displayMedium: GoogleFonts.alegreyaSans(
         fontSize: 28,
         fontWeight: FontWeight.bold,
         color: AppColors.textPrimary,
       ),
-      headlineLarge: GoogleFonts.poppins(
+      headlineLarge: GoogleFonts.alegreyaSans(
         fontSize: 24,
         fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
       ),
-      headlineMedium: GoogleFonts.poppins(
+      headlineMedium: GoogleFonts.alegreyaSans(
         fontSize: 20,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
-      titleLarge: GoogleFonts.poppins(
+      titleLarge: GoogleFonts.alegreyaSans(
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
-      titleMedium: GoogleFonts.poppins(
+      titleMedium: GoogleFonts.alegreyaSans(
         fontSize: 16,
         fontWeight: FontWeight.w500,
         color: AppColors.textPrimary,
       ),
-      bodyLarge: GoogleFonts.poppins(
+      bodyLarge: GoogleFonts.alegreyaSans(
         fontSize: 16,
         fontWeight: FontWeight.normal,
         color: AppColors.textSecondary,
       ),
-      bodyMedium: GoogleFonts.poppins(
+      bodyMedium: GoogleFonts.alegreyaSans(
         fontSize: 14,
         fontWeight: FontWeight.normal,
         color: AppColors.textSecondary,
       ),
-      bodySmall: GoogleFonts.poppins(
+      bodySmall: GoogleFonts.alegreyaSans(
         fontSize: 12,
         fontWeight: FontWeight.normal,
         color: AppColors.textTertiary,
       ),
-      labelLarge: GoogleFonts.poppins(
+      labelLarge: GoogleFonts.alegreyaSans(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,

@@ -150,7 +150,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             children: [
               Text(
                 'Challenges',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -159,7 +159,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
               const SizedBox(height: 4),
               Text(
                 'Complete challenges, earn rewards!',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
@@ -196,7 +196,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                 const SizedBox(width: 6),
                 Text(
                   '$_streakDays',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -258,7 +258,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         const SizedBox(height: 8),
         Text(
           value,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.alegreyaSans(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -266,7 +266,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         ),
         Text(
           label,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.alegreyaSans(
             fontSize: 12,
             color: Colors.white.withValues(alpha: 0.8),
           ),
@@ -293,7 +293,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             const SizedBox(width: 10),
             Text(
               'Active Challenges',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -382,7 +382,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                       Expanded(
                         child: Text(
                           challenge.title,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.alegreyaSans(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
@@ -401,7 +401,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                         ),
                         child: Text(
                           '+${challenge.points}pts',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.alegreyaSans(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: _brandOrange,
@@ -429,7 +429,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                       const SizedBox(width: 10),
                       Text(
                         '${challenge.progress}/${challenge.total}',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -469,7 +469,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             const SizedBox(width: 10),
             Text(
               'Available Rewards',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -505,7 +505,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             SnackBar(
               content: Text(
                 'Redeemed: ${reward.title}',
-                style: GoogleFonts.poppins(),
+                style: GoogleFonts.alegreyaSans(),
               ),
               backgroundColor: AppColors.resell,
               behavior: SnackBarBehavior.floating,
@@ -551,7 +551,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             Expanded(
               child: Text(
                 reward.title,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -573,7 +573,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
               child: Text(
                 '${reward.cost} pts',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: canRedeem ? reward.color : AppColors.textTertiary,
@@ -604,7 +604,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             const SizedBox(width: 10),
             Text(
               'Earned Badges',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -657,7 +657,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                   const SizedBox(height: 6),
                   Text(
                     badge.title,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.alegreyaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textSecondary,

@@ -10,9 +10,9 @@ import 'package:sorty/models/survey_data.dart';
 import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/services/sort_gateway.dart';
 
-/// Tests can't load the app's fonts, so text is drawn with a much wider
-/// stand-in and rows overflow. Layout is checked separately in
-/// layout_test.dart; only that one error is ignored here.
+/// These flow tests use a wide phone and check behaviour, not layout, so
+/// overflow errors are ignored here. Layout is checked separately (at 320px,
+/// with the real bundled fonts) in layout_test.dart.
 void flowTest(String name, Future<void> Function(WidgetTester) body) {
   testWidgets(name, (tester) async {
     phone(tester);

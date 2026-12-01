@@ -30,7 +30,7 @@ class StyledButtonText extends StatelessWidget {
 
    @override
   Widget build(BuildContext context) {
-    return Text(text, style: GoogleFonts.poppins(
+    return Text(text, style: GoogleFonts.alegreyaSans(
         textStyle: const TextStyle(
           color: Colors.white, 
           fontSize: 14, 

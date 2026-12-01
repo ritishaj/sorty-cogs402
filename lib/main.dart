@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/providers/auth_provider.dart';
 import 'package:sorty/screens/main_navigation.dart';
@@ -28,6 +31,16 @@ Future<void> _connectToEmulators() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // The fonts ship with the app (assets/google_fonts/), so nothing is
+  // downloaded at launch and text is never drawn twice in different fonts.
+  GoogleFonts.config.allowRuntimeFetching = false;
+  LicenseRegistry.addLicense(() async* {
+    for (final font in ['Alegreya', 'AlegreyaSans']) {
+      final license = await rootBundle.loadString('assets/google_fonts/OFL-$font.txt');
+      yield LicenseEntryWithLineBreaks([font], license);
+    }
+  });
   
   if (kIsWeb) {
     registerWebViews();
@@ -43,6 +56,14 @@ void main() async {
       print('Connected to Firebase Emulators');
     }
   }
+
+  // Load the fonts before the first frame, so the first screen is drawn once.
+  await GoogleFonts.pendingFonts([
+    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700]) ...[
+      Figma.heading(16, weight: w),
+      Figma.body(16, weight: w),
+    ],
+  ]);
 
   runApp(
     const ProviderScope(

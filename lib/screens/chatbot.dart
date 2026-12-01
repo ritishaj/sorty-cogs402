@@ -102,7 +102,7 @@ class _ChatbotScreenState extends State<ChatbotScreen>
             children: [
               Text(
                 'Sorty Assistant',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -110,7 +110,7 @@ class _ChatbotScreenState extends State<ChatbotScreen>
               ),
               Text(
                 'Your sustainability guide',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 12,
                   color: AppColors.textTertiary,
                 ),
@@ -198,7 +198,7 @@ class _ChatbotScreenState extends State<ChatbotScreen>
                   ),
                   child: Text(
                     message.text,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.alegreyaSans(
                       fontSize: 14,
                       color: isUser ? Colors.white : AppColors.textPrimary,
                       height: 1.5,
@@ -232,7 +232,7 @@ class _ChatbotScreenState extends State<ChatbotScreen>
                       ),
                       child: Text(
                         suggestion,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: AppColors.primary,
@@ -331,7 +331,7 @@ class _ChatbotScreenState extends State<ChatbotScreen>
               focusNode: _focusNode,
               decoration: InputDecoration(
                 hintText: 'Ask about your clothes...',
-                hintStyle: GoogleFonts.poppins(
+                hintStyle: GoogleFonts.alegreyaSans(
                   color: AppColors.textTertiary,
                   fontSize: 14,
                 ),
@@ -344,7 +344,7 @@ class _ChatbotScreenState extends State<ChatbotScreen>
                 contentPadding: const EdgeInsets.symmetric(
                     horizontal: 20, vertical: 12),
               ),
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.alegreyaSans(
                 fontSize: 14,
                 color: AppColors.textPrimary,
               ),

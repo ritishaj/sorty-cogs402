@@ -27,11 +27,24 @@ class MainNavigationState extends State<MainNavigation> {
   @override
   void initState() {
     super.initState();
+    // The sign-in step has just read the profile, so there's no need to read
+    // it again (a second read re-drew every tab straight after launch).
     _currentUser = widget.user;
-    _refreshUserData();
   }
 
   AppUser get currentUser => _currentUser;
+
+  static bool _sameProfile(AppUser a, AppUser b) {
+    final ga = a.clearOutGoal, gb = b.clearOutGoal;
+    return a.name == b.name &&
+        a.profileImageUrl == b.profileImageUrl &&
+        a.profileType == b.profileType &&
+        a.location == b.location &&
+        a.wishlist.join('|') == b.wishlist.join('|') &&
+        ga?.target == gb?.target &&
+        ga?.status == gb?.status &&
+        ga?.startedAt == gb?.startedAt;
+  }
 
   Future<void> _refreshUserData() async {
     final firebaseUser = FirebaseAuth.instance.currentUser;
@@ -39,7 +52,8 @@ class MainNavigationState extends State<MainNavigation> {
     try {
       await UserService.clearUserCache(firebaseUser.uid);
       final userData = await UserService.getAppUser(firebaseUser.uid);
-      if (userData != null && mounted) setState(() => _currentUser = userData);
+      // Only re-draw when something on screen actually changed.
+      if (userData != null && mounted && !_sameProfile(userData, _currentUser)) setState(() => _currentUser = userData);
     } catch (_) {}
   }
 

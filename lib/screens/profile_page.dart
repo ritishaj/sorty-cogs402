@@ -95,7 +95,7 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               Semantics(header: true, child: Text('Profile', style: Figma.heading(30))),
               const SizedBox(height: 14),
-              Reveal(child: _header(user)),
+              _header(user),
               const SizedBox(height: 18),
               _impactCard(),
               const SizedBox(height: 14),
@@ -220,7 +220,17 @@ class _ProfilePageState extends State<ProfilePage> {
           Expanded(child: Text('Your impact', style: Figma.heading(20))),
         ]),
         const SizedBox(height: 12),
-        if (none)
+        if (_acceptedCount == null && FirebaseAuth.instance.currentUser != null)
+          // Same height as the numbers, so the card doesn't change size when they arrive.
+          const LoadingBlock(
+            label: 'Loading your impact',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Skeleton(height: 58, color: Colors.white),
+              SizedBox(height: 8),
+              Skeleton(height: 14, width: 220, color: Colors.white),
+            ]),
+          )
+        else if (none)
           Text('Nothing dropped off yet. Your impact shows up here once you do.', style: Figma.body(15, color: Figma.ink))
         else ...[
           Row(children: [

@@ -153,7 +153,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
             children: [
               Text(
                 'Sell Online',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -162,7 +162,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
               const SizedBox(height: 4),
               Text(
                 'List your clothes on popular resale platforms',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
@@ -219,7 +219,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
                     children: [
                       Text(
                         platform.name,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -235,7 +235,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
                         ),
                         child: Text(
                           platform.bestFor,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.alegreyaSans(
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: platform.color,
@@ -247,7 +247,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
                   const SizedBox(height: 4),
                   Text(
                     platform.description,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.alegreyaSans(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                       height: 1.4,
@@ -305,7 +305,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
               const SizedBox(width: 12),
               Text(
                 'Selling Tips',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -338,7 +338,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
                       children: [
                         Text(
                           tip.title,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.alegreyaSans(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
@@ -347,7 +347,7 @@ class _OnlineResellersScreenState extends State<OnlineResellersScreen> {
                         const SizedBox(height: 2),
                         Text(
                           tip.description,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.alegreyaSans(
                             fontSize: 12,
                             color:
                                 Colors.white.withValues(alpha: 0.85),
