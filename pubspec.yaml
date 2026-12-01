@@ -82,6 +82,8 @@ flutter:
   assets:
     - assets/img/person.png
     - assets/img/home.png
+    # The app's fonts, bundled so they don't download (and re-draw the page) on every launch.
+    - assets/google_fonts/
     - assets/test_data/
 
   # An image asset can refer to one or more resolution-specific "variants", see

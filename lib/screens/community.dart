@@ -378,7 +378,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: Figma.card(tint.$1, radius: 16),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Row(children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),

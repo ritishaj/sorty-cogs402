@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/screens/welcome/welcome.dart';
 import 'package:sorty/theme/figma.dart';
-import 'package:sorty/widgets/soft_ui.dart';
 
 /// Landing page, laid out like `main`'s: full purple gradient, logo, what
 /// the app does, and one white button.
@@ -34,32 +33,27 @@ class StartScreen extends StatelessWidget {
                 child: IntrinsicHeight(
                   child: Column(children: [
                     const Spacer(flex: 2),
-                    Reveal(
-                      child: Column(children: [
-                        Container(
-                          width: 84,
-                          height: 84,
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(24)),
-                          child: const Icon(Icons.checkroom, color: Colors.white, size: 42),
-                        ),
-                        const SizedBox(height: 20),
-                        Semantics(header: true, child: Text('Sorty', style: Figma.heading(48, color: Colors.white, weight: FontWeight.w700))),
-                        Text('by DreamStill', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
-                        const SizedBox(height: 10),
-                        Text('Hello! Let’s get to sorting.', style: Figma.heading(24, color: Colors.white)),
-                      ]),
-                    ),
+                    Column(children: [
+                      Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(24)),
+                        child: const Icon(Icons.checkroom, color: Colors.white, size: 42),
+                      ),
+                      const SizedBox(height: 20),
+                      Semantics(header: true, child: Text('Sorty', style: Figma.heading(48, color: Colors.white, weight: FontWeight.w700))),
+                      Text('by DreamStill', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
+                      const SizedBox(height: 10),
+                      Text('Hello! Let’s get to sorting.', style: Figma.heading(24, color: Colors.white)),
+                    ]),
                     const Spacer(flex: 2),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 36),
-                      child: Reveal(
-                        delay: const Duration(milliseconds: 200),
-                        child: Column(children: [
-                          feature(Icons.photo_camera_outlined, 'Photograph an item you’re done with'),
-                          feature(Icons.lightbulb_outline_rounded, 'Get a suggestion: resell, donate, recycle or repair'),
-                          feature(Icons.map_outlined, 'Find drop-off spots and plan one trip'),
-                        ]),
-                      ),
+                      child: Column(children: [
+                        feature(Icons.photo_camera_outlined, 'Photograph an item you’re done with'),
+                        feature(Icons.lightbulb_outline_rounded, 'Get a suggestion: resell, donate, recycle or repair'),
+                        feature(Icons.map_outlined, 'Find drop-off spots and plan one trip'),
+                      ]),
                     ),
                     const Spacer(flex: 2),
                     Padding(

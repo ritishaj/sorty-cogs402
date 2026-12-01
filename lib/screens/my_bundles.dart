@@ -138,7 +138,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
             children: [
               Text(
                 'My Bundles',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -147,7 +147,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
               const SizedBox(height: 4),
               Text(
                 '${_sorts.length} item${_sorts.length == 1 ? '' : 's'} sorted',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
@@ -192,7 +192,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                 const SizedBox(height: 24),
                 Text(
                   'No bundles yet',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -204,7 +204,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                   child: Text(
                     'Sort your first garment to start building bundles!',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.alegreyaSans(
                       fontSize: 14,
                       color: AppColors.textSecondary,
                     ),
@@ -266,7 +266,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                     children: [
                       Text(
                         category.name,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -274,7 +274,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                       ),
                       Text(
                         '${items.length} item${items.length == 1 ? '' : 's'}',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.alegreyaSans(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),
@@ -291,7 +291,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                   ),
                   child: Text(
                     '${items.length}',
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.alegreyaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: category.color,
@@ -306,7 +306,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
               padding: const EdgeInsets.all(24),
               child: Text(
                 'No items in this bundle yet',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.alegreyaSans(
                   fontSize: 13,
                   color: AppColors.textTertiary,
                 ),
@@ -334,7 +334,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                 icon: const Icon(Icons.location_on_outlined, size: 18),
                 label: Text(
                   'View Drop-off Locations',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -406,7 +406,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                 if (date != null)
                   Text(
                     _formatDate(date),
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.alegreyaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
@@ -415,7 +415,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                 const SizedBox(height: 2),
                 Text(
                   _getConditionLabel(score),
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.alegreyaSans(
                     fontSize: 12,
                     color: AppColors.textTertiary,
                   ),

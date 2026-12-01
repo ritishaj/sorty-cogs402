@@ -383,7 +383,7 @@ class _EventCard extends StatelessWidget {
     final d = event.startsAt;
     final card = Padding(
       padding: const EdgeInsets.all(14),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Row(children: [
         Container(
           width: 54,
           padding: const EdgeInsets.symmetric(vertical: 8),

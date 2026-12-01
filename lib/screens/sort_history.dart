@@ -60,7 +60,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
         elevation: 0,
         title: Text(
           'Sort History',
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.alegreyaSans(
             fontSize: 20,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -110,7 +110,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
                 label: Text(labels[index]),
-                labelStyle: GoogleFonts.poppins(
+                labelStyle: GoogleFonts.alegreyaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: isSelected ? Colors.white : AppColors.textSecondary,
@@ -145,7 +145,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
             _filterDecision == null
                 ? 'No sorts yet'
                 : 'No ${_filterDecision!.toLowerCase()} items',
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.alegreyaSans(
               fontSize: 18,
               fontWeight: FontWeight.w500,
               color: AppColors.textSecondary,
@@ -154,7 +154,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
           const SizedBox(height: 8),
           Text(
             'Start sorting your clothes to see history here',
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.alegreyaSans(
               fontSize: 14,
               color: AppColors.textTertiary,
             ),
@@ -280,7 +280,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
                             const SizedBox(width: 4),
                             Text(
                               decision,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.alegreyaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: decisionColor,
@@ -306,7 +306,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
                   const SizedBox(height: 6),
                   Text(
                     _getConditionLabel(score),
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.alegreyaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
@@ -315,7 +315,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
                   if (date != null)
                     Text(
                       _formatDate(date),
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.alegreyaSans(
                         fontSize: 12,
                         color: AppColors.textTertiary,
                       ),

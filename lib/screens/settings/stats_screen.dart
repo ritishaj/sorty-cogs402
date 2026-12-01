@@ -90,7 +90,7 @@ class _StatsScreenState extends State<StatsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: [
                 const PageHeader('Your impact', subtitle: 'What your finished items add up to', icon: Icons.eco_outlined),
-                Reveal(child: _totalCard()),
+                _totalCard(),
                 _section('Estimated impact'),
                 _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', const Color(0xFF4C8059)),
                 _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet', Figma.lavenderDark),

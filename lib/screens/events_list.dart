@@ -25,7 +25,7 @@ class EventsListScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.white, elevation: 0,
         leading: IconButton(icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary), onPressed: () => Navigator.pop(context)),
-        title: Text('Upcoming Events', style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        title: Text('Upcoming Events', style: GoogleFonts.alegreyaSans(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         bottom: PreferredSize(preferredSize: const Size.fromHeight(1), child: Container(height: 1, color: AppColors.divider)),
       ),
       body: ListView.builder(
@@ -54,27 +54,27 @@ class EventsListScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Expanded(child: Text(e.name, style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
+                        Expanded(child: Text(e.name, style: GoogleFonts.alegreyaSans(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(color: e.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-                          child: Text(e.price, style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600, color: e.color)),
+                          child: Text(e.price, style: GoogleFonts.alegreyaSans(fontSize: 11, fontWeight: FontWeight.w600, color: e.color)),
                         ),
                       ]),
                       const SizedBox(height: 4),
                       Row(children: [
                         Icon(Icons.calendar_today, size: 13, color: AppColors.textTertiary),
                         const SizedBox(width: 4),
-                        Text(e.date, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textTertiary)),
+                        Text(e.date, style: GoogleFonts.alegreyaSans(fontSize: 12, color: AppColors.textTertiary)),
                       ]),
                       const SizedBox(height: 2),
                       Row(children: [
                         Icon(Icons.location_on_outlined, size: 13, color: AppColors.textTertiary),
                         const SizedBox(width: 4),
-                        Expanded(child: Text(e.location, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textTertiary))),
+                        Expanded(child: Text(e.location, style: GoogleFonts.alegreyaSans(fontSize: 12, color: AppColors.textTertiary))),
                       ]),
                       const SizedBox(height: 6),
-                      Text(e.description, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary)),
+                      Text(e.description, style: GoogleFonts.alegreyaSans(fontSize: 12, color: AppColors.textSecondary)),
                     ],
                   ),
                 ),

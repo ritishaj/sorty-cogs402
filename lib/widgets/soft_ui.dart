@@ -307,3 +307,30 @@ ButtonStyle primaryButton({Color color = Figma.lavenderDark}) => FilledButton.st
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     );
+
+/// A grey block shown where content will appear once it has loaded, so the
+/// page keeps its shape instead of jumping when the data arrives.
+class Skeleton extends StatelessWidget {
+  const Skeleton({super.key, this.height = 16, this.width = double.infinity, this.radius = 8, this.color = const Color(0xFFECE9F1)});
+  final double height;
+  final double width;
+  final double radius;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius)),
+      );
+}
+
+/// Groups placeholders so screen readers hear "Loading" once, not each block.
+class LoadingBlock extends StatelessWidget {
+  const LoadingBlock({super.key, required this.child, this.label = 'Loading'});
+  final Widget child;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(container: true, label: label, excludeSemantics: true, child: child);
+}
