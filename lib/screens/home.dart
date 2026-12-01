@@ -15,6 +15,9 @@ import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/tap_card.dart';
+import 'package:sorty/screens/my_sorts.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 /// Home (Figma: "Home"): sort or open the map, plus the clear-out nudge,
 /// drop-off reminder, impact so far and the next DreamStill event.
@@ -126,31 +129,28 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 14),
                         ],
                         _goalOrNudge(records),
-                        const SizedBox(height: 20),
-                        Text('How can we help you today?', style: Figma.body(17, color: Figma.ink)),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
+                        const SectionHeading('How can we help you today?'),
                         _ActionCard(
                           color: Figma.pink,
                           title: 'Sort my clothes!',
                           body: 'Tell us about an item you’re done with, and we’ll suggest what you can do with it.',
                           icon: Icons.sync_rounded,
+                          large: true,
                           onTap: () => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.sortTab),
                         ),
                         const SizedBox(height: 14),
+                        _quickActions(),
+                        const SizedBox(height: 14),
+                        const _TipBanner(),
+                        const SizedBox(height: 14),
+                        const SectionHeading('Your progress'),
                         _impactCard(records),
                         const SizedBox(height: 14),
-                        if (bag.isEmpty) ...[
-                          _ActionCard(
-                            color: Figma.peach,
-                            title: 'Show me the map',
-                            body: 'Thrift stores, consignment stores and recycling spots in Vancouver.',
-                            icon: Icons.map_outlined,
-                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MapScreen())),
-                          ),
-                          const SizedBox(height: 14),
-                        ],
                         _pointsCard(),
                         const SizedBox(height: 14),
+                        ..._recentItems(records),
+                        const SectionHeading('Coming up'),
                         _eventCard(upcomingSwapEvent(DateTime.now())),
                       ],
                     ),
@@ -316,39 +316,158 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           TextButton(
             onPressed: () => _changeGoal(goal, cancel: true),
-            child: Text('Stop this goal', style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600)),
+            child: Text('Stop this goal', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)),
           ),
         ]),
       ];
+
+  /// Shortcuts to the places people go most, like the `develop` Home.
+  Widget _quickActions() {
+    final nav = MainNavigation.navigationKey.currentState;
+    Widget tile(IconData icon, String label, Color color, VoidCallback onTap) => Expanded(
+          child: Semantics(
+            button: true,
+            label: label,
+            excludeSemantics: true,
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              child: Ink(
+                decoration: softCardDecoration(radius: 16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                    child: Column(children: [
+                      IconBadge(icon, color: color, size: 42),
+                      const SizedBox(height: 6),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: Figma.body(13, color: Figma.ink, weight: FontWeight.w600))),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    return Row(children: [
+      tile(Icons.map_outlined, 'Map', const Color(0xFF4C8059), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MapScreen()))),
+      const SizedBox(width: 10),
+      tile(Icons.checkroom_outlined, 'My clothes', Figma.lavenderDark, () => nav?.updateIndex(MainNavigationState.closetTab)),
+      const SizedBox(width: 10),
+      tile(Icons.shopping_bag_outlined, 'My bag', Figma.orangeText, _openBag),
+      const SizedBox(width: 10),
+      tile(Icons.local_offer_outlined, 'Rewards', const Color(0xFF4376BA), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen()))),
+    ]);
+  }
+
+  /// The three newest items, like `develop`'s "Recent sorts".
+  List<Widget> _recentItems(List<SortRecord> records) {
+    final recent = records.where((r) => !r.deleted).toList()
+      ..sort((a, b) => (b.createdAt ?? DateTime.now()).compareTo(a.createdAt ?? DateTime.now()));
+    return [
+      Row(children: [
+        const Expanded(child: SectionHeading('Recent items')),
+        if (recent.isNotEmpty)
+          TextButton(
+            onPressed: () => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.closetTab),
+            child: Text('See all', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+          ),
+      ]),
+      if (recent.isEmpty)
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: softCardDecoration(),
+          child: Text('Nothing sorted yet. Items you sort show up here.', style: Figma.body(15), textAlign: TextAlign.center),
+        )
+      else
+        for (final r in recent.take(3)) _recentTile(r),
+      const SizedBox(height: 14),
+    ];
+  }
+
+  Widget _recentTile(SortRecord r) {
+    final decision = r.finalDecision;
+    final status = r.isCompleted
+        ? 'Done'
+        : r.inBag
+            ? 'In your bag'
+            : r.isKept
+                ? 'Keeping it'
+                : r.isRejected
+                    ? 'You said no'
+                    : 'Not decided yet';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          decoration: softCardDecoration(radius: 16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(children: [
+                SizedBox(width: 52, height: 52, child: GarmentPhoto(url: r.frontUrl, radius: 12)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text([r.itemType ?? 'Item', if (r.brand != null) r.brand!].join(' · '),
+                        style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text('${decision.toUpperCase()} · $status', style: Figma.body(13, color: decisionColor(decision), weight: FontWeight.w700)),
+                  ]),
+                ),
+                if (r.conditionScore > 0) Text('${r.conditionScore}/4', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600)),
+                const Icon(Icons.chevron_right_rounded, color: Figma.ink),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _impactCard(List<SortRecord> records) {
     final impact = ImpactService.completed(records);
     final hangers = ImpactService.hangersFreed(records);
     final none = impact.kgDiverted == 0;
-    return Material(
+    return TapCard(
       color: Figma.cream,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen())),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Your impact', style: Figma.heading(20)),
-            const SizedBox(height: 4),
-            Text(
-              none
-                  ? 'Your impact shows up here once you drop something off.'
-                  : '${ImpactEstimate.kg(impact.kgDiverted)} kg kept out of landfill · $hangers hanger${hangers == 1 ? '' : 's'} freed up',
-              style: Figma.body(16, color: Figma.ink, weight: none ? FontWeight.w400 : FontWeight.w600),
-            ),
-            if (!none && impact.co2Kg > 0)
-              Text('About ${ImpactEstimate.kg(impact.co2Kg)} kg CO₂e saved', style: Figma.body(13)),
+      padding: const EdgeInsets.all(16),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen())),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Your impact', style: Figma.heading(20)),
+        const SizedBox(height: 8),
+        if (none)
+          Text('Your impact shows up here once you drop something off.', style: Figma.body(15, color: Figma.ink))
+        else ...[
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _stat('${ImpactEstimate.kg(impact.kgDiverted)} kg', 'kept out of landfill'),
+            const SizedBox(width: 8),
+            _stat('$hangers', hangers == 1 ? 'hanger freed' : 'hangers freed'),
+            const SizedBox(width: 8),
+            _stat('${ImpactEstimate.kg(impact.co2Kg)} kg', 'CO₂e saved'),
           ]),
-        ),
-      ),
+          const SizedBox(height: 6),
+          Text('Estimates. Tap to see how they’re worked out.', style: Figma.body(12)),
+        ],
+      ]),
     );
   }
+
+  Widget _stat(String value, String label) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          decoration: Figma.card(Colors.white, radius: Figma.radiusSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: Figma.heading(20, weight: FontWeight.w700))),
+            Text(label, style: Figma.body(12, color: Figma.ink)),
+          ]),
+        ),
+      );
 
   Widget _pointsCard() {
     return StreamBuilder<RewardsState>(
@@ -358,15 +477,11 @@ class _HomeScreenState extends State<HomeScreen> {
         final next = s == null
             ? null
             : RewardsService.rewards.where((r) => r.cost > s.balance).fold<Reward?>(null, (a, r) => a == null || r.cost < a.cost ? r : a);
-        return Material(
+        return TapCard(
           color: Figma.lavender,
-          borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen())),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(children: [
+          padding: const EdgeInsets.all(16),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen())),
+          child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Points & rewards', style: Figma.heading(20)),
@@ -380,10 +495,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text('${next.cost - s!.balance} more for ${next.title.toLowerCase()} at ${next.store}', style: Figma.body(13, color: Figma.ink)),
                   ]),
                 ),
-                const Icon(Icons.local_offer_outlined, size: 40, color: Figma.ink),
+                const Icon(Icons.local_offer_outlined, size: 36, color: Figma.ink),
               ]),
-            ),
-          ),
         );
       },
     );
@@ -398,7 +511,6 @@ class _HomeScreenState extends State<HomeScreen> {
         border: Border.all(color: Figma.lavender, width: 1.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Coming up', style: Figma.body(12, color: Figma.muted)),
         Text(e.title, style: Figma.heading(20)),
         const SizedBox(height: 4),
         Text('${shortDate(e.start)}, ${shortTime(e.start)}–${shortTime(e.end)}', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
@@ -407,12 +519,12 @@ class _HomeScreenState extends State<HomeScreen> {
         Text(e.details, style: Figma.body(13)),
         const SizedBox(height: 10),
         _interested
-            ? Text('See you there! It’s in your calendar.', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600))
-            : OutlinedButton.icon(
+            ? Text('See you there! It’s in your calendar.', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600))
+            : FilledButton.icon(
                 onPressed: () => _interestedIn(e),
                 icon: const Icon(Icons.event_available_outlined, size: 18),
                 label: Text('I’m interested', style: Figma.body(15, color: Figma.ink)),
-                style: OutlinedButton.styleFrom(foregroundColor: Figma.ink),
+                style: Figma.secondaryButton,
               ),
       ]),
     );
@@ -420,7 +532,9 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _ActionCard extends StatelessWidget {
-  const _ActionCard({required this.color, required this.title, required this.body, required this.icon, required this.onTap});
+  const _ActionCard({required this.color, required this.title, required this.body, required this.icon, required this.onTap, this.large = false});
+  /// The page's main action is a little bigger.
+  final bool large;
   final Color color;
   final String title;
   final String body;
@@ -429,32 +543,26 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return TapCard(
       color: color,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: Figma.heading(22)),
-                    const SizedBox(height: 6),
-                    Text(body, style: Figma.body(14)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Icon(icon, size: 48, color: Figma.ink),
-            ],
-          ),
+      padding: EdgeInsets.all(large ? 22 : 18),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: Figma.heading(large ? 26 : 22, weight: large ? FontWeight.w700 : FontWeight.w500)),
+            const SizedBox(height: 6),
+            Text(body, style: Figma.body(14, color: Figma.ink)),
+          ]),
         ),
-      ),
+        const SizedBox(width: 12),
+        Container(
+          width: large ? 64 : 54,
+          height: large ? 64 : 54,
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.75), shape: BoxShape.circle),
+          child: Icon(icon, size: large ? 34 : 28, color: Figma.ink),
+        ),
+      ]),
+      onTap: onTap,
     );
   }
 }
@@ -467,13 +575,90 @@ class ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = user?.profileImageUrl;
-    return GestureDetector(
-      onTap: () => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.profileTab),
-      child: CircleAvatar(
-        radius: 18,
-        backgroundColor: Figma.pink,
-        backgroundImage: url != null && url.isNotEmpty ? CachedNetworkImageProvider(url) : null,
-        child: url == null || url.isEmpty ? const Icon(Icons.person, size: 20, color: Figma.ink) : null,
+    // The picture stays 36px, but the tap area is 48px so it's easy to hit.
+    return Semantics(
+      button: true,
+      label: 'Open your profile',
+      child: InkResponse(
+        onTap: () => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.profileTab),
+        radius: 26,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: CircleAvatar(
+              radius: 18,
+              backgroundColor: Figma.pink,
+              backgroundImage: url != null && url.isNotEmpty ? CachedNetworkImageProvider(url) : null,
+              child: url == null || url.isEmpty ? const Icon(Icons.person, size: 20, color: Figma.ink) : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Practical care and repair tips, one at a time, like `develop`'s
+/// "Did you know?" banner. These are everyday advice, not statistics, so they
+/// don't need a source. Tap for another.
+const List<String> careTips = [
+  'Wash clothes in cold water and air-dry them when you can. It’s gentler on the fabric.',
+  'A fabric shaver removes pilling in a few minutes.',
+  'Sew a loose button back on as soon as you notice it, before it falls off.',
+  'Wash dark jeans inside out to help keep their colour.',
+  'Fold heavy knits instead of hanging them, so they keep their shape.',
+  'Not sure about an item? Ask yourself if you’d buy it again today.',
+  'Before you donate, wash items and check the pockets.',
+];
+
+class _TipBanner extends StatefulWidget {
+  const _TipBanner();
+  @override
+  State<_TipBanner> createState() => _TipBannerState();
+}
+
+class _TipBannerState extends State<_TipBanner> {
+  late int _i = DateTime.now().day % careTips.length;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Quick tip: ${careTips[_i]} Tap for another tip.',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => setState(() => _i = (_i + 1) % careTips.length),
+        child: Container(
+          width: double.infinity,
+          height: 132,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+          decoration: BoxDecoration(
+            // Both ends are dark enough for white text.
+            gradient: LinearGradient(colors: [Figma.lavenderDark, Color.lerp(Figma.lavenderDark, Figma.ink, 0.3)!]),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.tips_and_updates_outlined, color: Colors.white, size: 20),
+              const SizedBox(width: 6),
+              Text('Quick tip', style: Figma.body(15, color: Colors.white, weight: FontWeight.w700)),
+              const Spacer(),
+              const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+            ]),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: Text(careTips[_i], key: ValueKey(_i), maxLines: 3, overflow: TextOverflow.ellipsis,
+                      style: Figma.body(17, color: Colors.white, weight: FontWeight.w500)),
+                ),
+              ),
+            ),
+            Text('Tap for another tip', style: Figma.body(12, color: Colors.white)),
+          ]),
+        ),
       ),
     );
   }

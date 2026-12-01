@@ -30,9 +30,25 @@ void main() {
 
     flowTest('each photo box opens the chooser for its own side', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: SortClothesScreen()));
-      await tester.tap(find.text('Add back'));
+      await tester.tap(find.text('Back'));
       await tester.pumpAndSettle();
       expect(find.text('Photo of the back'), findsOneWidget);
+    });
+
+    flowTest('three square slots: front and back required, brand tag optional', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SortClothesScreen()));
+      expect(find.text('Required'), findsNWidgets(2));
+      expect(find.text('Optional'), findsOneWidget);
+      await tester.tap(find.text('Brand tag'));
+      await tester.pumpAndSettle();
+      expect(find.text('Photo of the brand tag'), findsOneWidget);
+    });
+
+    flowTest('each details card says whether it changes the advice', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SortClothesScreen()));
+      expect(find.textContaining('This changes the advice'), findsNWidgets(2)); // damage, brand
+      expect(find.textContaining('not the advice'), findsOneWidget); // item type
+      expect(find.textContaining('doesn’t change the advice'), findsOneWidget); // material
     });
 
     flowTest('damage chips show their severity choices and can be cleared', (tester) async {
@@ -189,6 +205,17 @@ void main() {
       expect(find.text('Recommended'), findsOneWidget);
     });
 
+    flowTest('shows the recommendation card and the reasons as points', (tester) async {
+      await open(tester);
+      expect(find.text('Sorty recommends'), findsOneWidget);
+      expect(find.text('3 out of 4 · Good'), findsOneWidget);
+      expect(find.text('Why this decision'), findsOneWidget);
+      expect(find.text('What you told us'), findsOneWidget);
+      expect(find.text('No damage'), findsOneWidget);
+      expect(find.text('No brand given'), findsOneWidget);
+      expect(find.textContaining('doesn’t assess your photos'), findsOneWidget);
+    });
+
     flowTest('picking another option changes what Accept will do', (tester) async {
       await open(tester);
       await tester.tap(find.text('Repair'));
@@ -317,5 +344,11 @@ void main() {
       expect(find.byType(SortResultScreen), findsNothing);
       expect(g.outcomes.single.status, 'rejected');
     });
+  });
+
+  test('reasons split into one point per sentence', () {
+    expect(reasonPoints('No damage. Patagonia usually sells well secondhand.'), ['No damage.', 'Patagonia usually sells well secondhand.']);
+    expect(reasonPoints('A missing button is one of the easiest fixes.'), ['A missing button is one of the easiest fixes.']);
+    expect(reasonPoints(''), isEmpty);
   });
 }

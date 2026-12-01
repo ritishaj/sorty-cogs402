@@ -14,10 +14,10 @@ import 'package:sorty/theme/figma.dart';
 
 Color decisionColor(String decision) {
   switch (decision) {
-    case 'Resell': return const Color(0xFF5E9E6E);
-    case 'Donate': return const Color(0xFF4F7FC0);
-    case 'Recycle': return const Color(0xFFB98A1E);
-    case 'Repair': return const Color(0xFFC0602E);
+    case 'Resell': return const Color(0xFF4C8059);
+    case 'Donate': return const Color(0xFF4376BA);
+    case 'Recycle': return const Color(0xFF946E18);
+    case 'Repair': return const Color(0xFFB65B2C);
     case 'Keep': return const Color(0xFF7A5BA6);
     default: return Figma.inkSoft;
   }
@@ -135,6 +135,8 @@ class _MySortsScreenState extends State<MySortsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                 child: Material(
                   color: Figma.lavender,
+                  elevation: Figma.cardElevation,
+                  shadowColor: Figma.shadow,
                   borderRadius: BorderRadius.circular(16),
                   child: ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -403,9 +405,9 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             child: TextButton.icon(
               onPressed: _deleting ? null : _delete,
               icon: _deleting
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Figma.orange))
-                  : const Icon(Icons.delete_outline, color: Figma.orange),
-              label: Text('Delete this item', style: Figma.body(15, color: Figma.orange, weight: FontWeight.w600)),
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Figma.orangeText))
+                  : const Icon(Icons.delete_outline, color: Figma.orangeText),
+              label: Text('Delete this item', style: Figma.body(15, color: Figma.orangeText, weight: FontWeight.w600)),
             ),
           ),
         ],

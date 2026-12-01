@@ -9,10 +9,12 @@ import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/services/sort_gateway.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/local_photo.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 import 'package:uuid/uuid.dart';
 
-/// Sort (Figma: "Sort"): front and back photos, then optional details,
-/// then "Scan now".
+/// Sort (Figma: "Sort"): front and back photos (plus an optional brand tag
+/// photo), then the details cards, then "Scan now". Card layout follows the
+/// `develop` branch.
 class SortClothesScreen extends StatefulWidget {
   const SortClothesScreen({super.key, this.gateway = const SortGateway()});
   final SortGateway gateway;
@@ -59,6 +61,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   final _brandController = TextEditingController();
   XFile? _front;
   XFile? _back;
+  /// Optional. Saved with the item; Sorty doesn't read it.
+  XFile? _tag;
   String? _itemType;
   final List<({TextEditingController name, TextEditingController percent})> _materials = [];
   final Map<String, int?> _damage = {}; // damage type -> chosen severity value
@@ -97,6 +101,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     setState(() {
       _front = null;
       _back = null;
+      _tag = null;
       _itemType = null;
       _damage.clear();
       _noDamage = false;
@@ -111,10 +116,16 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     _addMaterial();
   }
 
-  Future<void> _pick(ImageSource source, {required bool back}) async {
+  Future<void> _pick(ImageSource source, _Side side) async {
     try {
       final f = await _picker.pickImage(source: source, imageQuality: 85, maxWidth: 1800, maxHeight: 1800);
-      if (f != null) setState(() => back ? _back = f : _front = f);
+      if (f != null) {
+        setState(() => switch (side) {
+              _Side.front => _front = f,
+              _Side.back => _back = f,
+              _Side.tag => _tag = f,
+            });
+      }
     } catch (_) {
       final message = source == ImageSource.camera
           ? 'Couldn’t open the camera. Tap the photo box again and pick “Choose from photos”.'
@@ -123,7 +134,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     }
   }
 
-  void _choosePhoto({required bool back}) {
+  void _choosePhoto(_Side side) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -134,18 +145,18 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text(back ? 'Photo of the back' : 'Photo of the front', style: Figma.heading(22)),
+              child: Text(side.sheetTitle, style: Figma.heading(22)),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined, color: Figma.ink),
             title: Text('Take a photo', style: Figma.body(16, color: Figma.ink)),
-            onTap: () { Navigator.pop(ctx); _pick(ImageSource.camera, back: back); },
+            onTap: () { Navigator.pop(ctx); _pick(ImageSource.camera, side); },
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined, color: Figma.ink),
             title: Text('Choose from photos', style: Figma.body(16, color: Figma.ink)),
-            onTap: () { Navigator.pop(ctx); _pick(ImageSource.gallery, back: back); },
+            onTap: () { Navigator.pop(ctx); _pick(ImageSource.gallery, side); },
           ),
           const SizedBox(height: 12),
         ]),
@@ -172,7 +183,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   Future<void> _scan() async {
     // Both sides are needed: damage on the back changes the decision too.
     if (_front == null || _back == null) {
-      _choosePhoto(back: _front != null);
+      _choosePhoto(_front == null ? _Side.front : _Side.back);
       return;
     }
     if (_damage.isEmpty && !_noDamage) {
@@ -194,7 +205,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       sid: _session.id,
       front: _front,
       back: _back,
-      tag: null,
+      tag: _tag,
       surveyData: SurveyData(reason: 'Not provided', timeOwning: 'Not provided', brand: brand.isEmpty ? 'Not provided' : brand, thrifted: false, style: 'Not provided', timesWorn: 'Not provided', price: 'Not provided'),
       manualInputData: input,
       price: result.estimatedOriginalPrice,
@@ -220,18 +231,25 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: GestureDetector(
+          // Tapping the background closes the keyboard. Screen readers don't
+          // need it announced as a full-screen button.
+          excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
             children: [
               Text('Let’s get to it', style: Figma.heading(28)),
-              const SizedBox(height: 20),
-              Row(children: [
-                Expanded(child: _photoBox(back: false)),
-                const SizedBox(width: 12),
-                Expanded(child: _photoBox(back: true)),
+              const SizedBox(height: 4),
+              Text('Photos of both sides, then a few details.', style: Figma.body(15)),
+              const SizedBox(height: 18),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: _photoBox(_Side.front)),
+                const SizedBox(width: 10),
+                Expanded(child: _photoBox(_Side.back)),
+                const SizedBox(width: 10),
+                Expanded(child: _photoBox(_Side.tag)),
               ]),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               SizedBox(
                 height: 58,
                 child: FilledButton(
@@ -239,6 +257,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: Figma.lavender,
                     foregroundColor: Figma.ink,
+                    elevation: 3,
+                    shadowColor: Figma.shadow,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
@@ -259,55 +279,71 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
               Text('Additional Details', style: Figma.body(18, color: Figma.ink, weight: FontWeight.w600)),
-              Text(
-                'The damage question is required; the rest is optional. Brand and damage change the advice; material and item type don’t. '
-                'Item type is used for matches and impact estimates. Sorty doesn’t assess your photos yet.',
-                style: Figma.body(13),
+              Text('Sorty doesn’t assess your photos yet. The advice comes from the brand and damage you enter.', style: Figma.body(13)),
+              const SizedBox(height: 14),
+              SoftCard(
+                title: 'Any damage? (required)',
+                icon: Icons.healing_outlined,
+                hint: 'Pick what applies, or “No damage”. This changes the advice.',
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _chip('No damage', _noDamage, () => setState(() {
+                        _noDamage = !_noDamage;
+                        if (_noDamage) _damage.clear();
+                      })),
+                      ..._damageOptions.keys.map((d) {
+                        final selected = _damage.containsKey(d);
+                        return _chip(d, selected, () => setState(() {
+                          if (selected) {
+                            _damage.remove(d);
+                          } else {
+                            _noDamage = false;
+                            final options = _damageOptions[d]!;
+                            _damage[d] = options.isEmpty ? null : options.first.value;
+                          }
+                        }));
+                      }),
+                    ],
+                  ),
+                  for (final d in _damage.keys.where((d) => _damageOptions[d]!.isNotEmpty)) _severityRow(d),
+                ]),
               ),
-              const SizedBox(height: 16),
-              _label('What is it?'),
-              Wrap(spacing: 8, runSpacing: 8, children: itemTypes.map((t) => _chip(t, _itemType == t, () => setState(() => _itemType = _itemType == t ? null : t))).toList()),
-              const SizedBox(height: 20),
-              _label('Brand'),
-              _field(_brandController, 'e.g. Levi’s, Patagonia, H&M'),
-              const SizedBox(height: 20),
-              Row(children: [
-                Expanded(child: _label('Material')),
-                IconButton(
-                  tooltip: 'Add material',
-                  onPressed: _addMaterial,
-                  icon: const Icon(Icons.add, color: Figma.ink),
-                ),
-              ]),
-              for (var i = 0; i < _materials.length; i++) _materialRow(i),
-              Text('check your product label', style: Figma.body(12, color: Figma.muted)),
-              const SizedBox(height: 20),
-              _label('Any damage? (required)'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _chip('No damage', _noDamage, () => setState(() {
-                    _noDamage = !_noDamage;
-                    if (_noDamage) _damage.clear();
-                  })),
-                  ..._damageOptions.keys.map((d) {
-                  final selected = _damage.containsKey(d);
-                  return _chip(d, selected, () => setState(() {
-                    if (selected) {
-                      _damage.remove(d);
-                    } else {
-                      _noDamage = false;
-                      final options = _damageOptions[d]!;
-                      _damage[d] = options.isEmpty ? null : options.first.value;
-                    }
-                  }));
-                }),
-                ],
+              const SizedBox(height: 14),
+              SoftCard(
+                title: 'Brand',
+                icon: Icons.label_outline,
+                hint: 'Optional. This changes the advice. Leave it blank if you don’t know.',
+                child: _field(_brandController, 'e.g. Levi’s, Patagonia, H&M'),
               ),
-              for (final d in _damage.keys.where((d) => _damageOptions[d]!.isNotEmpty)) _severityRow(d),
+              const SizedBox(height: 14),
+              SoftCard(
+                title: 'What is it?',
+                icon: Icons.checkroom_outlined,
+                hint: 'Optional. Used for matches and impact estimates, not the advice.',
+                child: Wrap(spacing: 8, runSpacing: 8, children: itemTypes.map((t) => _chip(t, _itemType == t, () => setState(() => _itemType = _itemType == t ? null : t))).toList()),
+              ),
+              const SizedBox(height: 14),
+              SoftCard(
+                title: 'Material',
+                icon: Icons.texture_outlined,
+                hint: 'Optional. Check your product label. This doesn’t change the advice.',
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (var i = 0; i < _materials.length; i++) _materialRow(i),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _addMaterial,
+                      icon: const Icon(Icons.add, color: Figma.ink, size: 20),
+                      label: Text('Add material', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+                    ),
+                  ),
+                ]),
+              ),
             ],
           ),
         ),
@@ -315,54 +351,52 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     );
   }
 
-  Widget _photoBox({required bool back}) {
-    final photo = back ? _back : _front;
-    final side = back ? 'Back' : 'Front';
+  /// A square photo slot (Front, Back or Brand tag) with its name underneath.
+  Widget _photoBox(_Side side) {
+    final photo = switch (side) { _Side.front => _front, _Side.back => _back, _Side.tag => _tag };
+    final name = side.label.toLowerCase();
     return Semantics(
       button: true,
-      label: photo == null ? 'Add a photo of the ${side.toLowerCase()}' : 'Change the ${side.toLowerCase()} photo',
+      label: photo == null ? 'Add a photo of the $name' : 'Change the $name photo',
+      excludeSemantics: true,
       child: GestureDetector(
-        onTap: () => _choosePhoto(back: back),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(side, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
-          const SizedBox(height: 6),
+        onTap: () => _choosePhoto(side),
+        child: Column(children: [
           AspectRatio(
-            aspectRatio: 0.8,
+            aspectRatio: 1,
             child: Container(
               decoration: BoxDecoration(
-                color: Figma.pink,
-                borderRadius: BorderRadius.circular(20),
+                color: photo == null ? Figma.pink : null,
+                borderRadius: BorderRadius.circular(18),
+                border: photo == null ? Border.all(color: Figma.lavender, width: 1.5) : null,
+                boxShadow: photo == null ? null : softShadow,
                 image: photo != null ? DecorationImage(image: localPhoto(photo), fit: BoxFit.cover) : null,
               ),
               child: photo == null
                   ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Icon(Icons.add_a_photo_outlined, size: 56, color: Figma.ink),
-                      const SizedBox(height: 6),
-                      Text('Add ${side.toLowerCase()}', style: Figma.body(14, color: Figma.ink)),
+                      const Icon(Icons.add_a_photo_outlined, size: 30, color: Figma.ink),
+                      const SizedBox(height: 4),
+                      Text(side.required ? 'Required' : 'Optional',
+                          style: Figma.body(12, color: side.required ? Figma.ink : Figma.inkSoft, weight: side.required ? FontWeight.w700 : FontWeight.w400)),
                     ])
-                  : Align(
+                  : const Align(
                       alignment: Alignment.topRight,
                       child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Chip(
-                          avatar: const Icon(Icons.edit, size: 14),
-                          label: Text('Change', style: Figma.body(12, color: Figma.ink)),
-                          backgroundColor: Colors.white,
-                          visualDensity: VisualDensity.compact,
-                        ),
+                        padding: EdgeInsets.all(6),
+                        child: CircleAvatar(radius: 13, backgroundColor: Colors.white, child: Icon(Icons.edit, size: 14, color: Figma.ink)),
                       ),
                     ),
             ),
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(side.label, style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
           ),
         ]),
       ),
     );
   }
-
-  Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w500)),
-      );
 
   Widget _chip(String text, bool selected, VoidCallback onTap) {
     return ChoiceChip(
@@ -390,7 +424,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
         filled: true,
         fillColor: const Color(0xFFF6F3F7),
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide.none),
       ),
     );
@@ -444,4 +478,16 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       ]),
     );
   }
+}
+
+/// The three photo slots on the Sort screen.
+enum _Side {
+  front('Front', 'Photo of the front', true),
+  back('Back', 'Photo of the back', true),
+  tag('Brand tag', 'Photo of the brand tag', false);
+
+  const _Side(this.label, this.sheetTitle, this.required);
+  final String label;
+  final String sheetTitle;
+  final bool required;
 }

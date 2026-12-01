@@ -52,6 +52,8 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: color,
+        elevation: 1.5,
+        shadowColor: Figma.shadow,
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),

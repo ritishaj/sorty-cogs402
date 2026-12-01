@@ -7,6 +7,7 @@ import 'package:sorty/models/manual_input_data.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/models/survey_data.dart';
+import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/services/sort_gateway.dart';
 
 /// Tests can't load the app's fonts, so text is drawn with a much wider
@@ -114,3 +115,65 @@ String screenText(WidgetTester tester) => tester
     .widgetList<RichText>(find.byType(RichText))
     .map((t) => t.text.toPlainText())
     .join('\n');
+
+/// Tips and events held in memory, and what was posted or deleted.
+class FakePosts extends CommunityPosts {
+  FakePosts({List<Tip>? tips, List<CommunityEvent>? events, this.succeed = true})
+      : tipList = tips ?? [],
+        eventList = events ?? [];
+  final List<Tip> tipList;
+  final List<CommunityEvent> eventList;
+  final bool succeed;
+  final List<String> sharedTips = [];
+  final List<String> submittedEvents = [];
+  final List<String> deleted = [];
+
+  @override
+  Stream<List<Tip>> tips(String uid) => Stream.multi((c) => c.add(tipList));
+  @override
+  Stream<List<CommunityEvent>> events(String uid) => Stream.multi((c) => c.add(eventList));
+  @override
+  Future<bool> shareTip({required String uid, required String authorName, required String text}) async {
+    sharedTips.add('$authorName: $text');
+    return succeed;
+  }
+
+  @override
+  Future<bool> deleteTip(String id) async {
+    deleted.add(id);
+    return succeed;
+  }
+
+  @override
+  Future<bool> submitEvent({required String uid, required String title, required String description, required String place, required DateTime startsAt, String? link}) async {
+    submittedEvents.add(title);
+    return succeed;
+  }
+
+  @override
+  Future<bool> deleteEvent(String id) async {
+    deleted.add(id);
+    return succeed;
+  }
+}
+
+Tip tip(String id, {String userId = 'someone', String status = 'approved', String text = 'Wash dark jeans inside out.'}) =>
+    Tip(id: id, userId: userId, authorName: userId == 'me' ? 'Sam' : 'Alex', text: text, status: status, createdAt: DateTime(2026, 11, 20));
+
+/// A Resell result with a price range, item type and damage, so every part of the result card shows.
+SortData resellSort() => SortData(
+      sid: 'test-resell',
+      front: null,
+      back: null,
+      tag: null,
+      surveyData: SurveyData(reason: 'Not provided', timeOwning: 'Not provided', brand: 'Patagonia', thrifted: false, style: 'Not provided', timesWorn: 'Not provided', price: 'Not provided'),
+      manualInputData: ManualInputData(damage: true, damageType: const ['Stain'], stainDamageLevel: 4),
+      price: 90,
+      decision: 'Resell',
+      conditionScore: 4,
+      itemType: 'Jacket / Coat',
+      materials: const [],
+      resaleLow: 30,
+      resaleHigh: 45,
+      reason: 'The stain is barely noticeable. Patagonia usually sells well secondhand.',
+    );

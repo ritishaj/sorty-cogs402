@@ -126,33 +126,34 @@ class RewardsService {
   }
 
   /// Live points, badges, goals and coupons for one user.
+  ///
+  /// Can be listened to more than once: when a screen rebuilds, Flutter may
+  /// recreate the widget reading it, and each listener gets its own live
+  /// connection (Firestore sends the current data straight away).
   static Stream<RewardsState> watch(String uid) {
-    late StreamController<RewardsState> controller;
-    final subs = <StreamSubscription>[];
-    List<SortRecord>? records;
-    Map<String, dynamic>? user;
-    void emit() {
-      if (records != null && user != null) controller.add(RewardsState.from(records!, user!));
-    }
+    return Stream.multi((controller) {
+      List<SortRecord>? records;
+      Map<String, dynamic>? user;
+      void emit() {
+        if (records != null && user != null) controller.add(RewardsState.from(records!, user!));
+      }
 
-    controller = StreamController<RewardsState>(
-      onListen: () {
-        subs.add(SortService.userSortRecords(uid).listen((r) {
+      final subs = <StreamSubscription>[
+        SortService.userSortRecords(uid).listen((r) {
           records = r;
           emit();
-        }, onError: controller.addError));
-        subs.add(FirebaseFirestore.instance.collection('users').doc(uid).snapshots().listen((d) {
+        }, onError: controller.addError),
+        FirebaseFirestore.instance.collection('users').doc(uid).snapshots().listen((d) {
           user = d.data() ?? {};
           emit();
-        }, onError: controller.addError));
-      },
-      onCancel: () {
+        }, onError: controller.addError),
+      ];
+      controller.onCancel = () {
         for (final s in subs) {
           s.cancel();
         }
-      },
-    );
-    return controller.stream;
+      };
+    });
   }
 }
 

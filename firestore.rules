@@ -43,5 +43,40 @@ service cloud.firestore {
 
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
+
+    // Community tips and events. New posts are 'pending': only the author
+    // sees them until a reviewer sets status to 'approved' in the Firebase
+    // console (the console isn't limited by these rules). Authors can delete
+    // their own posts but can't edit them or approve them.
+    function newPost(fields) {
+      return signedIn() &&
+        request.resource.data.keys().hasOnly(fields) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time;
+    }
+    function text(field, min, max) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= min &&
+        request.resource.data[field].size() <= max;
+    }
+    function visible() {
+      return signedIn() && (resource.data.status == 'approved' || resource.data.userId == request.auth.uid);
+    }
+
+    match /tips/{tipId} {
+      allow read: if visible();
+      allow create: if newPost(['userId', 'authorName', 'text', 'status', 'createdAt']) &&
+        text('text', 10, 1000) && text('authorName', 1, 40);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /events/{eventId} {
+      allow read: if visible();
+      allow create: if newPost(['userId', 'title', 'description', 'place', 'startsAt', 'link', 'status', 'createdAt']) &&
+        text('title', 1, 100) && text('description', 1, 1000) && text('place', 1, 200) && text('link', 0, 500) &&
+        request.resource.data.startsAt is timestamp;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
   }
 }

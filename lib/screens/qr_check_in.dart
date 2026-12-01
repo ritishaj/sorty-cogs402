@@ -70,7 +70,7 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
-            Text(_error!, style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600)),
+            Text(_error!, style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)),
           ],
           const SizedBox(height: 20),
           Text('Or type the code', style: Figma.body(14, color: Figma.muted)),

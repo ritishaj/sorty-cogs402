@@ -11,6 +11,7 @@ import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/screens/community.dart';
+import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/services/rewards_service.dart';
 
 import 'helpers.dart';
@@ -103,6 +104,98 @@ void main() {
     test('calendar title handles one item and several', () {
       expect(dropOffTitle(1), 'Sorty drop-off: 1 item');
       expect(dropOffTitle(3), 'Sorty drop-off: 3 items');
+    });
+  });
+
+  group('Community tips and events', () {
+    Future<FakePosts> open(WidgetTester tester, FakePosts posts, String section) async {
+      await tester.pumpWidget(MaterialApp(
+        home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com', name: 'Sam Lee'), listings: records(const []), posts: posts),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(section));
+      await tester.pumpAndSettle();
+      return posts;
+    }
+
+    flowTest('Items is the default, so the three item tabs work as before', (tester) async {
+      await tester.pumpWidget(MaterialApp(home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records(const []), posts: FakePosts())));
+      await tester.pumpAndSettle();
+      expect(find.text('Wanted'), findsOneWidget);
+      expect(find.text('Share a tip'), findsNothing);
+    });
+
+    flowTest('Tips shows approved tips, and your own pending tip with a label and delete', (tester) async {
+      final posts = await open(tester, FakePosts(tips: [tip('a'), tip('b', userId: 'me', status: 'pending', text: 'Fold heavy knits.')]), 'Tips');
+      expect(find.text('Wash dark jeans inside out.'), findsOneWidget);
+      expect(find.text('Fold heavy knits.'), findsOneWidget);
+      expect(find.text('Waiting for review'), findsOneWidget);
+      expect(find.text('Sam (you)'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete your tip'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(posts.deleted, ['b']);
+    });
+
+    flowTest('Tips: empty state', (tester) async {
+      await open(tester, FakePosts(), 'Tips');
+      expect(find.text('No tips yet. Be the first to share one!'), findsOneWidget);
+    });
+
+    flowTest('Share a tip needs 10 characters and posts under your first name', (tester) async {
+      final posts = await open(tester, FakePosts(), 'Tips');
+      await tester.tap(find.text('Share a tip'));
+      await tester.pumpAndSettle();
+      FilledButton share() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Share'));
+      expect(share().onPressed, isNull);
+      await tester.enterText(find.byType(TextField), 'Too short');
+      await tester.pump();
+      expect(find.text('Write at least 10 characters.'), findsOneWidget);
+      expect(share().onPressed, isNull);
+      await tester.enterText(find.byType(TextField), 'Air-dry knitwear flat.');
+      await tester.pump();
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+      expect(posts.sharedTips, ['Sam: Air-dry knitwear flat.']);
+      expect(find.textContaining('once it’s been checked'), findsOneWidget);
+    });
+
+    flowTest('Events lists the sample swap and posted events', (tester) async {
+      final soon = DateTime.now().add(const Duration(days: 3));
+      await open(
+        tester,
+        FakePosts(events: [
+          CommunityEvent(id: 'e1', userId: 'someone', title: 'Repair café', description: 'Bring a jacket to mend.', place: 'Library', startsAt: soon, status: 'approved', link: 'https://example.com'),
+          CommunityEvent(id: 'e2', userId: 'me', title: 'My swap', description: 'Small swap.', place: 'My building', startsAt: soon, status: 'pending'),
+        ]),
+        'Events',
+      );
+      expect(find.text('DreamStill Clothing Swap'), findsOneWidget);
+      expect(find.text('Sample event'), findsOneWidget);
+      expect(find.text('Repair café'), findsOneWidget);
+      expect(find.text('Tap for details'), findsOneWidget);
+      expect(find.text('Waiting for review'), findsOneWidget);
+      expect(find.byTooltip('Delete your event'), findsOneWidget);
+    });
+
+    flowTest('Submit event explains what’s missing and rejects non-web links', (tester) async {
+      final posts = await open(tester, FakePosts(), 'Events');
+      await tester.tap(find.text('Submit event'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit for review'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add a title, description, place, and date and time.'), findsOneWidget);
+      expect(posts.submittedEvents, isEmpty);
+    });
+
+    test('links and names', () {
+      expect(isWebLink('https://example.com/event'), isTrue);
+      expect(isWebLink('javascript:alert(1)'), isFalse);
+      expect(isWebLink('example.com'), isFalse);
+      expect(authorNameFor('Sam Lee'), 'Sam');
+      expect(authorNameFor(null), 'Sorty member');
+      expect(authorNameFor('   '), 'Sorty member');
     });
   });
 }

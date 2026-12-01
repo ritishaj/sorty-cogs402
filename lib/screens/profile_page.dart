@@ -8,6 +8,7 @@ import 'package:sorty/screens/profile_setup.dart';
 import 'package:sorty/screens/settings/settings_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/tap_card.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/screens/rewards_screen.dart';
@@ -91,6 +92,8 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 16),
               Material(
                 color: Colors.white,
+                elevation: Figma.cardElevation,
+                shadowColor: Figma.shadow,
                 borderRadius: BorderRadius.circular(20),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
@@ -110,8 +113,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 10),
+              const SectionHeading('About you'),
               _row(Icons.location_on_outlined, user.location?.isNotEmpty == true ? user.location! : 'location', _editProfile),
+              const SectionHeading('Your progress'),
               _row(Icons.checkroom_outlined, impact, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen()))),
               StreamBuilder<RewardsState>(
                 stream: _rewards,
@@ -124,6 +129,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   );
                 },
               ),
+              const SectionHeading('More'),
               Builder(builder: (rowContext) => _row(Icons.add_circle_outline, 'invite friends', () => _invite(rowContext))),
               _row(Icons.facebook, 'connect your facebook', () {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Facebook connection isn’t part of this demo yet.')));
@@ -141,6 +147,8 @@ class _ProfilePageState extends State<ProfilePage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.white,
+        elevation: 1.5,
+        shadowColor: Figma.shadow,
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
@@ -151,6 +159,7 @@ class _ProfilePageState extends State<ProfilePage> {
               Icon(icon, size: 22, color: Figma.ink),
               const SizedBox(width: 12),
               Expanded(child: Text(label, style: Figma.body(16, color: Figma.ink))),
+              const Icon(Icons.chevron_right_rounded, color: Figma.ink),
             ]),
           ),
         ),

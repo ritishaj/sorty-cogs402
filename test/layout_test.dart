@@ -20,6 +20,7 @@ import 'package:sorty/screens/sort_clothes.dart';
 import 'package:sorty/screens/sort_result.dart';
 import 'package:sorty/screens/welcome/sign_in.dart';
 import 'package:sorty/screens/welcome/start.dart';
+import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/services/sort_gateway.dart';
 
 import 'helpers.dart';
@@ -122,6 +123,25 @@ void main() {
           then: () => tap(t, find.text(name).first),
         ));
   }
+
+  for (final name in ['Tips', 'Events']) {
+    testWidgets('community: $name', (t) => check(
+          t,
+          'community-$name',
+          CommunityScreen(
+            user: AppUser(uid: 'me', email: 'me@example.com', name: 'Sam'),
+            listings: records(const []),
+            posts: FakePosts(
+              tips: [tip('a', text: 'A fairly long tip about washing dark jeans inside out in cold water so they keep their colour.'), tip('b', userId: 'me', status: 'pending')],
+              events: [CommunityEvent(id: 'e', userId: 'me', title: 'Neighbourhood repair café and clothing swap', description: 'Bring things to mend.', place: 'Mount Pleasant Community Centre, 1 Kingsway', startsAt: DateTime.now().add(const Duration(days: 2)), status: 'pending', link: 'https://example.com')],
+            ),
+          ),
+          height: 1500,
+          then: () => tap(t, find.bySemanticsLabel(name)),
+        ));
+  }
+
+  testWidgets('result for a Resell item with a price', (t) => check(t, 'result-resell', SortResultScreen(sortData: resellSort(), gateway: FakeGateway()), height: 1500));
 
   testWidgets('clear-out bag', (t) => check(t, 'bag', ClearOutBagScreen(records: records([record('a'), record('b', itemType: 'Top / T-shirt')])), height: 1500));
 
