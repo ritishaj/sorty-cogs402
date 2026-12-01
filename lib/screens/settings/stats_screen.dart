@@ -31,7 +31,10 @@ class _StatsScreenState extends State<StatsScreen> {
   Future<void> _loadStats() async {
     try {
       final user = FirebaseAuth.instance.currentUser;
-      if (user == null) return;
+      if (user == null) {
+        if (mounted) setState(() => _isLoading = false);
+        return;
+      }
 
       final snapshot = await FirebaseFirestore.instance
           .collection('sorts')
@@ -95,21 +98,23 @@ class _StatsScreenState extends State<StatsScreen> {
                 Text('Your impact', style: Figma.heading(30)),
                 const SizedBox(height: 18),
                 _totalCard(),
-                _section('Breakdown'),
-                _breakdownRow(Icons.sell_outlined, 'Resell', _resellCount),
-                _breakdownRow(Icons.volunteer_activism_outlined, 'Donate', _donateCount),
-                _breakdownRow(Icons.recycling, 'Recycle', _recycleCount),
-                _breakdownRow(Icons.build_outlined, 'Repair', _repairCount),
                 _section('Estimated impact'),
                 _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill'),
                 _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet'),
-                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L', 'of water saved (approx., re-used items)'),
-                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided (approx., re-used items)'),
+                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L', 'of water saved (estimate, if reused)'),
+                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided (estimate, if reused)'),
                 const SizedBox(height: 4),
                 Text(
                   'Counts items you’ve marked as dropped off, sold, repaired or handed over. ${ImpactService.sourcesText}',
                   style: Figma.body(12, color: Figma.muted),
                 ),
+                const SizedBox(height: 8),
+                _howCalculated(),
+                _section('Breakdown'),
+                _breakdownRow(Icons.sell_outlined, 'Resell', _resellCount),
+                _breakdownRow(Icons.volunteer_activism_outlined, 'Donate', _donateCount),
+                _breakdownRow(Icons.recycling, 'Recycle', _recycleCount),
+                _breakdownRow(Icons.build_outlined, 'Repair', _repairCount),
                 const SizedBox(height: 18),
                 _whyItMatters(),
               ],
@@ -181,6 +186,21 @@ class _StatsScreenState extends State<StatsScreen> {
         child: child,
       );
 
+  Widget _howCalculated() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: Figma.card(Figma.cream, radius: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('How we calculate this', style: Figma.heading(20)),
+        const SizedBox(height: 8),
+        Text(ImpactService.howCalculated, style: Figma.body(14, color: Figma.ink)),
+        const SizedBox(height: 8),
+        Text(ImpactService.assumptionText, style: Figma.body(14, color: Figma.ink)),
+      ]),
+    );
+  }
+
   Widget _whyItMatters() {
     return Container(
       padding: const EdgeInsets.all(18),
@@ -189,7 +209,7 @@ class _StatsScreenState extends State<StatsScreen> {
         Text('Why it matters', style: Figma.heading(20)),
         const SizedBox(height: 8),
         Text(
-          'The fashion industry produces approximately 10% of global carbon emissions — more than international flights and maritime shipping combined. By sorting your clothes responsibly, you\'re helping to close the loop on textile waste.',
+          'By sorting your clothes responsibly, you’re helping to close the loop on textile waste.',
           style: Figma.body(14, color: Figma.ink),
         ),
       ]),

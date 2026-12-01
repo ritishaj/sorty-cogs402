@@ -24,7 +24,10 @@ class StartScreen extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                const SizedBox(height: 40),
+                const SizedBox(height: 16),
+                // Dark text: white is hard to read at this size on lavender.
+                Text('Sorty by DreamStill', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                const SizedBox(height: 16),
                 Text('Hello!', style: Figma.heading(34, color: Colors.white, weight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text('Lets get to sorting', style: Figma.heading(30, color: Colors.white, weight: FontWeight.w600)),

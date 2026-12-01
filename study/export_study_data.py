@@ -72,6 +72,27 @@ def when(t):
     return t.isoformat(timespec="minutes") if t else ""
 
 
+def chosen_option(d):
+    """What the participant actually picked. Blank if they never picked."""
+    return d.get("chosenDecision") or ""
+
+
+def followed_advice(d):
+    """'yes' or 'no', or blank when they haven't answered.
+
+    Rejecting counts as not following. An accepted, kept or finished item
+    counts only by the choice saved with it; Sorty's own recommendation is
+    never filled in as if the participant had picked it.
+    """
+    status = d.get("status")
+    if status == "rejected":
+        return "no"
+    chosen = chosen_option(d)
+    if status not in ("accepted", "completed", "kept") or not chosen:
+        return ""
+    return "yes" if chosen == (d.get("recommendedDecision") or d.get("decision")) else "no"
+
+
 def load_participants():
     with open(os.path.join(PRIVATE, "participants.csv")) as f:
         return {row["uid"]: row["id"] for row in csv.DictReader(f)}
@@ -107,7 +128,6 @@ def main():
         if not pid:
             continue
         recommended = d.get("recommendedDecision") or d.get("decision")
-        chosen = d.get("chosenDecision") or recommended
         row = {
             "participant": pid,
             "item_id": doc.id,
@@ -118,8 +138,9 @@ def main():
             "resale_high": d.get("resaleHigh", ""),
             "sorty_said": recommended,
             "why": d.get("recommendationReason", ""),
-            "they_chose": chosen,
-            "followed_advice": "yes" if chosen == recommended else "no",
+            "they_chose": chosen_option(d),
+            "followed_advice": followed_advice(d),
+            "times_scanned": len(d.get("recommendationHistory", [])) or "",
             "status": d.get("status", ""),
             "reject_reasons": "; ".join(d.get("rejectReasons", [])),
             "would_rather": d.get("rejectInstead", ""),
@@ -170,7 +191,9 @@ def main():
             "participant": pid,
             "profile_type": user.get("profileType", ""),
             "items_sorted": len(sorts),
-            "followed_advice": count(lambda s: (s.get("chosenDecision") or s.get("recommendedDecision")) == s.get("recommendedDecision")),
+            "followed_advice": count(lambda s: followed_advice(s) == "yes"),
+            "did_not_follow": count(lambda s: followed_advice(s) == "no"),
+            "no_answer": count(lambda s: followed_advice(s) == ""),
             "picked_other_option": count(lambda s: s.get("chosenDecision") not in (None, s.get("recommendedDecision"))),
             "rejected": count(lambda s: s.get("status") == "rejected"),
             "kept": count(lambda s: s.get("status") == "kept"),

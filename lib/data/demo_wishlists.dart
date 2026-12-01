@@ -1,7 +1,7 @@
 /// Mock wishlist data for the user-testing demo. Only organizations
 /// (shops, repairers, recyclers, community groups) post wishlists. Nothing here is matched
 /// against real users; it lets participants see what wishlist matching
-/// ("Wanted by 2 nearby") and the community board would feel like.
+/// and the community board would feel like.
 library;
 
 const List<String> itemTypes = [
@@ -30,23 +30,26 @@ class WishlistEntry {
     required this.profileType,
     required this.wants,
     required this.itemTypes,
-    required this.distance,
   });
   final String who;
   final String profileType;
   final String wants;
   final List<String> itemTypes;
-  final String distance; // approximate only, never an address
 }
 
+/// Distances and "nearby" aren't shown: nothing here measures them.
+String wantedLabel(int organizations) => organizations == 1
+    ? '1 sample organization wants this type of item'
+    : '$organizations sample organizations want this type of item';
+
 const List<WishlistEntry> demoWishlists = [
-  WishlistEntry(who: 'Kits Community Shelter', profileType: 'Community group / shelter', wants: 'Winter coats & warm sweaters', itemTypes: ['Jacket / Coat', 'Sweater'], distance: '1.8 km'),
-  WishlistEntry(who: 'Riley Park Sewing Collective', profileType: 'Community group / shelter', wants: 'Denim for upcycling workshops', itemTypes: ['Pants / Jeans'], distance: '1.2 km'),
-  WishlistEntry(who: 'Front & Company', profileType: 'Thrift / consignment shop', wants: 'Brand-name jackets & dresses, excellent condition', itemTypes: ['Jacket / Coat', 'Dress / Skirt'], distance: '3.4 km'),
-  WishlistEntry(who: 'FabCycle', profileType: 'Recycler', wants: '100% cotton tops & tees, any condition', itemTypes: ['Top / T-shirt'], distance: '2.6 km'),
-  WishlistEntry(who: 'Mount Pleasant Family Hub', profileType: 'Community group / shelter', wants: 'Kids\' winter jackets, sizes 6–10', itemTypes: ['Kids\' clothing', 'Jacket / Coat'], distance: '0.9 km'),
-  WishlistEntry(who: 'Main Street Mending Co.', profileType: 'Repair service', wants: 'Sweaters with small holes to practise darning', itemTypes: ['Sweater'], distance: '4.1 km'),
-  WishlistEntry(who: 'DTES Women\'s Centre', profileType: 'Community group / shelter', wants: 'Activewear & shoes, good condition', itemTypes: ['Activewear', 'Shoes'], distance: '2.2 km'),
+  WishlistEntry(who: 'Kits Community Shelter', profileType: 'Community group / shelter', wants: 'Winter coats & warm sweaters', itemTypes: ['Jacket / Coat', 'Sweater']),
+  WishlistEntry(who: 'Riley Park Sewing Collective', profileType: 'Community group / shelter', wants: 'Denim for upcycling workshops', itemTypes: ['Pants / Jeans']),
+  WishlistEntry(who: 'Front & Company', profileType: 'Thrift / consignment shop', wants: 'Brand-name jackets & dresses, excellent condition', itemTypes: ['Jacket / Coat', 'Dress / Skirt']),
+  WishlistEntry(who: 'FabCycle', profileType: 'Recycler', wants: '100% cotton tops & tees, any condition', itemTypes: ['Top / T-shirt']),
+  WishlistEntry(who: 'Mount Pleasant Family Hub', profileType: 'Community group / shelter', wants: 'Kids\' winter jackets, sizes 6–10', itemTypes: ['Kids\' clothing', 'Jacket / Coat']),
+  WishlistEntry(who: 'Main Street Mending Co.', profileType: 'Repair service', wants: 'Sweaters with small holes to practise darning', itemTypes: ['Sweater']),
+  WishlistEntry(who: 'DTES Women\'s Centre', profileType: 'Community group / shelter', wants: 'Activewear & shoes, good condition', itemTypes: ['Activewear', 'Shoes']),
 ];
 
 class CommunityListing {

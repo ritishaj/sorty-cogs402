@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 class StorageService {
   static final FirebaseStorage _storage = FirebaseStorage.instance;
@@ -44,6 +45,8 @@ class StorageService {
     }
   }
 
+  static String temporaryImagePath(String directory) => '$directory/compressed_${const Uuid().v4()}.jpg';
+
   // Compress image to target size (approximately 100KB)
   static Future<File> compressImage(File file) async {
     // Read image file
@@ -75,7 +78,8 @@ class StorageService {
     
     // Create a temporary file to store the compressed image
     final tempDir = await getTemporaryDirectory();
-    final tempPath = '${tempDir.path}/compressed_profile_image.jpg';
+    // A new name each time: front and back upload together and must not share a file.
+    final tempPath = temporaryImagePath(tempDir.path);
     final compressedFile = File(tempPath);
     
     // Write compressed data to file

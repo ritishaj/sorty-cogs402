@@ -44,8 +44,28 @@ class AuthService {
       }
       return null;
 
-    } catch (e) {
-      return null;
+    } on FirebaseAuthException {
+      rethrow; // the form explains it with signInErrorMessage
+    }
+  }
+
+  /// A plain explanation for a Firebase sign-in error code.
+  static String signInErrorMessage(String code) {
+    switch (code) {
+      case 'invalid-credential':
+      case 'invalid-login-credentials':
+      case 'wrong-password':
+      case 'user-not-found':
+      case 'invalid-email':
+        return 'Incorrect login credentials.';
+      case 'network-request-failed':
+        return 'Couldn’t connect. Check your internet connection and try again.';
+      case 'too-many-requests':
+        return 'Too many attempts. Wait a little, then try again.';
+      case 'user-disabled':
+        return 'This account has been turned off.';
+      default:
+        return 'Couldn’t sign in right now. Please try again.';
     }
   }
 

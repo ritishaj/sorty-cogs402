@@ -90,8 +90,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Align(alignment: Alignment.centerRight, child: ProfileAvatar(user: widget.userData)),
-                        const SizedBox(height: 24),
+                        Row(children: [
+                          // App title, so it's clear which app this is (P6 asked for clearer branding).
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text('Sorty', style: Figma.heading(34, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                            ),
+                          ),
+                          ProfileAvatar(user: widget.userData),
+                        ]),
+                        const SizedBox(height: 16),
                         Text.rich(
                           TextSpan(children: [
                             const TextSpan(text: 'Welcome back'),
@@ -105,6 +114,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 16),
                         ..._reminder(bag),
+                        // Near the top, so a bag with items in it is easy to find.
+                        if (bag.isNotEmpty) ...[
+                          _ActionCard(
+                            color: Figma.peach,
+                            title: 'My clear-out bag',
+                            body: '${bag.length} item${bag.length == 1 ? '' : 's'} ready to go. See them on one trip and plan your drop-off.',
+                            icon: Icons.shopping_bag_outlined,
+                            onTap: _openBag,
+                          ),
+                          const SizedBox(height: 14),
+                        ],
                         _goalOrNudge(records),
                         const SizedBox(height: 20),
                         Text('How can we help you today?', style: Figma.body(17, color: Figma.ink)),
@@ -112,30 +132,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         _ActionCard(
                           color: Figma.pink,
                           title: 'Sort my clothes!',
-                          body: 'We will assess the condition of your old clothing and suggest what you can do with it.',
+                          body: 'Tell us about an item you’re done with, and we’ll suggest what you can do with it.',
                           icon: Icons.sync_rounded,
                           onTap: () => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.sortTab),
                         ),
                         const SizedBox(height: 14),
-                        if (bag.isNotEmpty)
-                          _ActionCard(
-                            color: Figma.peach,
-                            title: 'My clear-out bag',
-                            body: '${bag.length} item${bag.length == 1 ? '' : 's'} ready to go. See them on one trip and plan your drop-off.',
-                            icon: Icons.shopping_bag_outlined,
-                            onTap: _openBag,
-                          )
-                        else
+                        _impactCard(records),
+                        const SizedBox(height: 14),
+                        if (bag.isEmpty) ...[
                           _ActionCard(
                             color: Figma.peach,
                             title: 'Show me the map',
-                            body: 'Thrift stores, consignment stores, recycling facilities in your neighborhood.',
+                            body: 'Thrift stores, consignment stores and recycling spots in Vancouver.',
                             icon: Icons.map_outlined,
                             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MapScreen())),
                           ),
-                        const SizedBox(height: 20),
-                        _impactCard(records),
-                        const SizedBox(height: 14),
+                          const SizedBox(height: 14),
+                        ],
                         _pointsCard(),
                         const SizedBox(height: 14),
                         _eventCard(upcomingSwapEvent(DateTime.now())),
@@ -362,6 +375,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       s == null ? 'Earn points by dropping things off.' : '${s.balance} points · ${s.badgesEarned} badge${s.badgesEarned == 1 ? '' : 's'} · ${s.goalsCompleted} goal${s.goalsCompleted == 1 ? '' : 's'} done',
                       style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600),
                     ),
+                    Text(RewardsService.pointsHelp, style: Figma.body(12, color: Figma.ink)),
                     if (next != null)
                       Text('${next.cost - s!.balance} more for ${next.title.toLowerCase()} at ${next.store}', style: Figma.body(13, color: Figma.ink)),
                   ]),

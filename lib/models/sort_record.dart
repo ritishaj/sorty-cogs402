@@ -79,6 +79,8 @@ class SortRecord {
   bool get inBag => isToDo && finalDecision != 'Keep';
   String get finalDecision => chosenDecision ?? recommendation;
   bool get isClaimed => claimedBy != null;
+  /// Shown on the Up for grabs board: listed and not finished yet.
+  bool get onBoard => listed && !isCompleted;
 
   factory SortRecord.fromDoc(DocumentSnapshot doc) {
     final d = doc.data() as Map<String, dynamic>? ?? {};

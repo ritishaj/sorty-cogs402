@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:sorty/services/auth_service.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,6 +17,7 @@ class _SignInFormState extends State<SignInForm> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   String? _errorFeedback;
+  bool _showPassword = false;
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +54,18 @@ class _SignInFormState extends State<SignInForm> {
 
   Widget _buildField(TextEditingController ctrl, String hint, IconData icon, bool obscure, String? Function(String?) validator) {
     return TextFormField(
-      controller: ctrl, obscureText: obscure, validator: validator,
+      controller: ctrl, obscureText: obscure && !_showPassword, validator: validator,
       style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: hint, hintStyle: GoogleFonts.poppins(color: AppColors.textTertiary),
         prefixIcon: Icon(icon, color: AppColors.textTertiary, size: 20),
+        suffixIcon: !obscure
+            ? null
+            : IconButton(
+                tooltip: _showPassword ? 'Hide password' : 'Show password',
+                icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: AppColors.textTertiary, size: 20),
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+              ),
         filled: true, fillColor: AppColors.surfaceVariant,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: dreamstillOrange, width: 2)),
@@ -76,8 +85,10 @@ class _SignInFormState extends State<SignInForm> {
       } else {
         setState(() => _errorFeedback = 'Incorrect login credentials.');
       }
-    } catch (e) {
-      setState(() => _errorFeedback = e.toString().contains(']') ? e.toString().split(']')[1] : e.toString());
+    } on FirebaseAuthException catch (e) {
+      if (mounted) setState(() => _errorFeedback = AuthService.signInErrorMessage(e.code));
+    } catch (_) {
+      if (mounted) setState(() => _errorFeedback = AuthService.signInErrorMessage('unknown'));
     }
   }
 }

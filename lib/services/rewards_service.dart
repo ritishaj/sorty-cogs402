@@ -17,6 +17,10 @@ import 'package:sorty/services/sort_service.dart';
 class RewardsService {
   RewardsService._();
 
+  static const String pointsHelp =
+      'Points come only from QR check-ins and weekly goals reached with them. '
+      'Items you mark done yourself still count toward your impact.';
+
   /// Checked in with the QR code at the drop-off spot (verified).
   static const int pointsCheckIn = 50;
   /// Reached a weekly clear-out goal (counting QR check-ins only).

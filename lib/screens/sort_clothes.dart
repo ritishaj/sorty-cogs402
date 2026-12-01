@@ -6,6 +6,7 @@ import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/models/survey_data.dart';
 import 'package:sorty/screens/sort_result.dart';
 import 'package:sorty/services/decision_service.dart';
+import 'package:sorty/services/sort_gateway.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/local_photo.dart';
 import 'package:uuid/uuid.dart';
@@ -13,7 +14,8 @@ import 'package:uuid/uuid.dart';
 /// Sort (Figma: "Sort"): front and back photos, then optional details,
 /// then "Scan now".
 class SortClothesScreen extends StatefulWidget {
-  const SortClothesScreen({super.key});
+  const SortClothesScreen({super.key, this.gateway = const SortGateway()});
+  final SortGateway gateway;
   @override
   State<SortClothesScreen> createState() => _SortClothesScreenState();
 }
@@ -38,6 +40,20 @@ const Map<String, List<_Severity>> _damageOptions = {
   'Missing Button': [],
 };
 
+/// Choices offered beside the material field; typing anything still works.
+const List<String> materialChoices = [
+  'Cotton',
+  'Polyester',
+  'Viscose / rayon',
+  'Nylon',
+  'Wool',
+  'Acrylic',
+  'Linen',
+  'Spandex / elastane',
+  'Don’t know',
+  'Other',
+];
+
 class _SortClothesScreenState extends State<SortClothesScreen> {
   final ImagePicker _picker = ImagePicker();
   final _brandController = TextEditingController();
@@ -46,6 +62,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   String? _itemType;
   final List<({TextEditingController name, TextEditingController percent})> _materials = [];
   final Map<String, int?> _damage = {}; // damage type -> chosen severity value
+  /// "No damage" was chosen. Scanning needs this or at least one damage type.
+  bool _noDamage = false;
+  /// Lasts until the form is reset, so a rescan updates the same record.
+  SortSession _session = SortSession(const Uuid().v4());
 
   @override
   void initState() {
@@ -79,6 +99,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       _back = null;
       _itemType = null;
       _damage.clear();
+      _noDamage = false;
+      _session = SortSession(const Uuid().v4());
       _brandController.clear();
       for (final m in _materials) {
         m.name.dispose();
@@ -94,7 +116,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       final f = await _picker.pickImage(source: source, imageQuality: 85, maxWidth: 1800, maxHeight: 1800);
       if (f != null) setState(() => back ? _back = f : _front = f);
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the camera or photos.')));
+      final message = source == ImageSource.camera
+          ? 'Couldn’t open the camera. Tap the photo box again and pick “Choose from photos”.'
+          : 'Couldn’t open your photos. Please try again.';
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -150,6 +175,12 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       _choosePhoto(back: _front != null);
       return;
     }
+    if (_damage.isEmpty && !_noDamage) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Under “Any damage?”, pick what applies or “No damage”.')));
+      return;
+    }
     FocusScope.of(context).unfocus();
     final brand = _brandController.text.trim();
     final input = _manualInput();
@@ -160,7 +191,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
         .toList();
 
     final sortData = SortData(
-      sid: const Uuid().v4(),
+      sid: _session.id,
       front: _front,
       back: _back,
       tag: null,
@@ -178,7 +209,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
 
     final finished = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => SortResultScreen(sortData: sortData, photo: _front)),
+      MaterialPageRoute(builder: (_) => SortResultScreen(sortData: sortData, photo: _front, session: _session, gateway: widget.gateway)),
     );
     if (finished == true && mounted) _reset();
   }
@@ -220,17 +251,21 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
               Center(
                 child: Text(
                   _front == null
-                      ? 'Take a photo of the front and the back, then we will make a decision for you'
+                      ? 'Add the front and back. Lay the item flat or hang it, show all of it, and use good light.'
                       : _back == null
                           ? 'Front added. Now turn it over and add the back.'
-                          : 'Both sides added. Add details below if you like, then tap Scan now.',
+                          : 'Both sides added. Answer “Any damage?” below, then tap Scan now.',
                   style: Figma.body(14, color: Figma.muted),
                   textAlign: TextAlign.center,
                 ),
               ),
               const SizedBox(height: 28),
               Text('Additional Details', style: Figma.body(18, color: Figma.ink, weight: FontWeight.w600)),
-              Text('Optional, but it helps the decision', style: Figma.body(13, color: Figma.muted)),
+              Text(
+                'The damage question is required; the rest is optional. Brand and damage change the advice; material and item type don’t. '
+                'Item type is used for matches and impact estimates. Sorty doesn’t assess your photos yet.',
+                style: Figma.body(13),
+              ),
               const SizedBox(height: 16),
               _label('What is it?'),
               Wrap(spacing: 8, runSpacing: 8, children: itemTypes.map((t) => _chip(t, _itemType == t, () => setState(() => _itemType = _itemType == t ? null : t))).toList()),
@@ -249,21 +284,28 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
               for (var i = 0; i < _materials.length; i++) _materialRow(i),
               Text('check your product label', style: Figma.body(12, color: Figma.muted)),
               const SizedBox(height: 20),
-              _label('Any damage?'),
+              _label('Any damage? (required)'),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _damageOptions.keys.map((d) {
+                children: [
+                  _chip('No damage', _noDamage, () => setState(() {
+                    _noDamage = !_noDamage;
+                    if (_noDamage) _damage.clear();
+                  })),
+                  ..._damageOptions.keys.map((d) {
                   final selected = _damage.containsKey(d);
                   return _chip(d, selected, () => setState(() {
                     if (selected) {
                       _damage.remove(d);
                     } else {
+                      _noDamage = false;
                       final options = _damageOptions[d]!;
                       _damage[d] = options.isEmpty ? null : options.first.value;
                     }
                   }));
-                }).toList(),
+                }),
+                ],
               ),
               for (final d in _damage.keys.where((d) => _damageOptions[d]!.isNotEmpty)) _severityRow(d),
             ],
@@ -294,7 +336,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
               ),
               child: photo == null
                   ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(back ? Icons.flip_outlined : Icons.add_a_photo_outlined, size: 56, color: Figma.ink),
+                      const Icon(Icons.add_a_photo_outlined, size: 56, color: Figma.ink),
                       const SizedBox(height: 6),
                       Text('Add ${side.toLowerCase()}', style: Figma.body(14, color: Figma.ink)),
                     ])
@@ -336,12 +378,13 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     );
   }
 
-  Widget _field(TextEditingController c, String hint, {TextInputType? keyboard}) {
+  Widget _field(TextEditingController c, String hint, {TextInputType? keyboard, Widget? suffix}) {
     return TextField(
       controller: c,
       keyboardType: keyboard,
       style: Figma.body(15, color: Figma.ink),
       decoration: InputDecoration(
+        suffixIcon: suffix,
         hintText: hint,
         hintStyle: Figma.body(15, color: Figma.muted),
         filled: true,
@@ -358,7 +401,22 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(children: [
-        Expanded(flex: 3, child: _field(m.name, 'Material, e.g. cotton')),
+        Expanded(
+          flex: 3,
+          child: _field(
+            m.name,
+            'Type or pick',
+            suffix: PopupMenuButton<String>(
+              tooltip: 'Pick a material',
+              icon: const Icon(Icons.arrow_drop_down, color: Figma.ink),
+              color: Colors.white,
+              onSelected: (v) => m.name.text = v,
+              itemBuilder: (_) => [
+                for (final choice in materialChoices) PopupMenuItem(value: choice, child: Text(choice, style: Figma.body(15, color: Figma.ink))),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(width: 8),
         Expanded(child: _field(m.percent, '%', keyboard: TextInputType.number)),
         IconButton(
