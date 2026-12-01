@@ -8,7 +8,8 @@ import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/share_screen.dart';
 import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/services/impact_service.dart';
-import 'package:sorty/services/sort_service.dart';
+import 'package:sorty/screens/main_navigation.dart';
+import 'package:sorty/services/sort_gateway.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/local_photo.dart';
 import 'package:image_picker/image_picker.dart';
@@ -17,9 +18,12 @@ import 'package:sorty/widgets/reject_reason_sheet.dart';
 /// Result (Figma: "You did it!"). Pops with `true` once the participant has
 /// accepted or rejected, so the Sort screen can reset.
 class SortResultScreen extends StatefulWidget {
-  const SortResultScreen({super.key, required this.sortData, this.photo});
+  const SortResultScreen({super.key, required this.sortData, this.photo, this.session, this.gateway = const SortGateway()});
   final SortData sortData;
   final XFile? photo;
+  /// Shared with the Sort screen so a rescan updates the same record.
+  final SortSession? session;
+  final SortGateway gateway;
 
   @override
   State<SortResultScreen> createState() => _SortResultScreenState();
@@ -32,6 +36,15 @@ class _SortResultScreenState extends State<SortResultScreen> {
   String? _hub;
   /// Set when the item was offered straight to one organization.
   String? _offeredTo;
+  late final SortSession _session = widget.session ?? SortSession(widget.sortData.sid);
+  /// Set when saving the item (or its photos) didn't work.
+  SaveResult _itemSave = SaveResult.saved;
+  /// The latest choice, kept so it can be saved again.
+  ({String status, Map<String, dynamic> extra})? _lastOutcome;
+  bool _choiceUnsaved = false;
+  bool _retrying = false;
+  bool _rejecting = false;
+  late ScaffoldMessengerState _messenger;
   /// The option the participant picks; starts on Sorty's recommendation.
   late String _choice = widget.sortData.decision;
 
@@ -50,11 +63,66 @@ class _SortResultScreenState extends State<SortResultScreen> {
   void initState() {
     super.initState();
     // Saved straight away with status 'suggested'; accept / reject update it.
-    SortService.backgroundStoreSortData(_sort, (ok) {
-      if (!ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save this sort. Check your connection.')));
-      }
-    });
+    Future.microtask(_saveItem);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.of(context);
+  }
+
+  /// Tell them even if they've already left this screen.
+  void _warnAfterLeaving() => _messenger.showSnackBar(
+        const SnackBar(content: Text('We couldn’t confirm your last sort was saved. Check it in My clothes.')),
+      );
+
+  Future<void> _saveItem() async {
+    final firstSave = !_session.created;
+    _session.created = true;
+    final result = await widget.gateway.saveSort(_sort, firstSave: firstSave);
+    if (result == SaveResult.failed && firstSave) _session.created = false;
+    if (!mounted) {
+      if (result != SaveResult.saved) _warnAfterLeaving();
+      return;
+    }
+    setState(() => _itemSave = result);
+  }
+
+  Future<bool> _saveChoice(String status, Map<String, dynamic> extra) async {
+    final outcome = (status: status, extra: extra);
+    _lastOutcome = outcome;
+    final ok = await widget.gateway.recordOutcome(_sort.sid, status, extra);
+    // A newer choice decides what's shown.
+    if (_lastOutcome != outcome) return ok;
+    if (!mounted) {
+      if (!ok) _warnAfterLeaving();
+      return ok;
+    }
+    setState(() => _choiceUnsaved = !ok);
+    return ok;
+  }
+
+  /// Saves the item first if needed, so the choice has a record to go on.
+  Future<void> _retry() async {
+    setState(() => _retrying = true);
+    final itemHadFailed = _itemSave == SaveResult.failed;
+    if (itemHadFailed) {
+      await _saveItem();
+    } else if (_itemSave == SaveResult.photosMissing) {
+      final result = await widget.gateway.retryPhotos(_sort);
+      if (mounted) setState(() => _itemSave = result);
+    }
+    final last = _lastOutcome;
+    var choiceSaved = false;
+    // A choice that already saved is only sent again if the item itself had
+    // failed, so retrying photos never moves the time of a choice.
+    if (mounted && last != null && _itemSave != SaveResult.failed && (_choiceUnsaved || itemHadFailed)) {
+      choiceSaved = await _saveChoice(last.status, last.extra);
+    }
+    if (!mounted) return;
+    setState(() => _retrying = false);
+    if (choiceSaved && last!.status == 'rejected') _finishReject();
   }
 
   Color get _decisionColor => _colorFor(_sort.decision);
@@ -73,21 +141,57 @@ class _SortResultScreenState extends State<SortResultScreen> {
   Future<void> _accept() async {
     setState(() => _accepted = true);
     // Keep & wear it: nothing to drop off, so it skips the bag and earns no impact.
-    SortService.recordOutcome(_sort.sid, _keeping ? 'kept' : 'accepted', _choiceFields);
+    _saveChoice(_keeping ? 'kept' : 'accepted', _choiceFields);
   }
 
   /// Impact only counts once the participant confirms the item left the house.
   Future<void> _complete() async {
     setState(() => _completed = true);
-    SortService.recordOutcome(_sort.sid, 'completed', {'completedVia': 'self-report'});
+    _saveChoice('completed', {'completedVia': 'self-report'});
   }
 
   Future<void> _reject() async {
     final feedback = await showRejectReasonSheet(context);
     if (feedback == null || !mounted) return;
-    SortService.recordOutcome(_sort.sid, 'rejected', feedback.toMap());
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thanks, your feedback was saved.')));
+    // Only say it saved, and leave, once it really has.
+    setState(() => _rejecting = true);
+    final ok = await _saveChoice('rejected', feedback.toMap());
+    if (!mounted) return;
+    setState(() => _rejecting = false);
+    if (ok) _finishReject();
+  }
+
+  void _finishReject() {
+    _messenger.showSnackBar(const SnackBar(content: Text('Thanks, your feedback was saved.')));
     Navigator.pop(context, true);
+  }
+
+  void _backHome() {
+    Navigator.pop(context, true);
+    MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.homeTab);
+  }
+
+  Widget _saveBanner() {
+    final message = _itemSave == SaveResult.failed
+        ? 'We couldn’t confirm this sort was saved. Check your connection.'
+        : _choiceUnsaved
+            ? 'We couldn’t confirm your choice was saved. Check your connection.'
+            : 'Your sort saved, but a photo didn’t upload.';
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: Figma.card(Figma.peach, radius: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(message, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        FilledButton(
+          onPressed: _retrying ? null : _retry,
+          style: FilledButton.styleFrom(backgroundColor: Figma.ink),
+          child: Text(_retrying ? 'Retrying…' : 'Retry', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+        ),
+      ]),
+    );
   }
 
   Future<void> _offerToWishlist(List<WishlistEntry> matches) async {
@@ -120,7 +224,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
       _hub = hub;
       _accepted = true;
     });
-    SortService.recordOutcome(_sort.sid, 'accepted', {
+    _saveChoice('accepted', {
       ..._choiceFields,
       'wishlistChoice': 'offer',
       'offeredTo': matches.map((m) => m.who).toList(),
@@ -139,7 +243,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
       _hub = org.who;
       _accepted = true;
     });
-    SortService.recordOutcome(_sort.sid, 'accepted', {
+    _saveChoice('accepted', {
       ..._choiceFields,
       'wishlistChoice': 'offer',
       'offeredTo': [org.who],
@@ -160,7 +264,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   void _usualDropOff() {
     setState(() => _wishlistChoice = 'dropoff');
-    SortService.recordOutcome(_sort.sid, _accepted ? 'accepted' : 'suggested', {'wishlistChoice': 'dropoff'});
+    _saveChoice(_accepted ? 'accepted' : 'suggested', {'wishlistChoice': 'dropoff'});
     Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: _choice)));
   }
 
@@ -187,13 +291,19 @@ class _SortResultScreenState extends State<SortResultScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
             children: [
-              Text('You did it!', style: Figma.heading(30)),
+              Text('Your result', style: Figma.heading(30)),
               const SizedBox(height: 20),
+              if (_itemSave != SaveResult.saved || _choiceUnsaved) _saveBanner(),
               _summary(),
               if (_sort.reason.isNotEmpty) ...[
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
                 _reasonCard(),
               ],
+              const SizedBox(height: 8),
+              Text(
+                'Sorty doesn’t assess your photos yet. This advice comes from the brand and damage you enter.',
+                style: Figma.body(13),
+              ),
               const SizedBox(height: 20),
               _optionsList(),
               if (matches.isNotEmpty) ...[
@@ -204,7 +314,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
               _bigButton(
                 _accepted ? (_keeping ? 'KEEPING IT ✓' : 'ACCEPTED ✓') : _keeping ? 'KEEP & WEAR IT' : 'ACCEPT: ${_choice.toUpperCase()}',
                 Figma.lavender,
-                _accepted ? null : _accept,
+                _accepted || _rejecting ? null : _accept,
               ),
               if (_accepted) ...[
                 const SizedBox(height: 12),
@@ -217,10 +327,17 @@ class _SortResultScreenState extends State<SortResultScreen> {
               const SizedBox(height: 16),
               _shareRow(),
               const SizedBox(height: 16),
-              if (_accepted)
-                _bigButton('SORT ANOTHER ITEM', Figma.peach, () => Navigator.pop(context, true))
-              else
-                _bigButton('REJECT', Figma.orange, _reject),
+              if (_accepted) ...[
+                _bigButton('SORT ANOTHER ITEM', Figma.lavender, () => Navigator.pop(context, true)),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: _backHome,
+                  icon: const Icon(Icons.home_outlined, size: 20),
+                  label: Text('Back to Home', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
+                  style: OutlinedButton.styleFrom(foregroundColor: Figma.ink, minimumSize: const Size.fromHeight(48)),
+                ),
+              ] else
+                _bigButton(_rejecting ? 'SAVING…' : 'REJECT', Figma.orange, _rejecting ? null : _reject),
             ],
           ),
         ),
@@ -248,10 +365,13 @@ class _SortResultScreenState extends State<SortResultScreen> {
           const SizedBox(height: 8),
           Semantics(
             label: 'Condition score $score out of 4',
-            child: Row(children: [
-              ...List.generate(4, (i) => Icon(i < score ? Icons.star_rounded : Icons.star_outline_rounded, size: 20, color: Figma.orange)),
-              const SizedBox(width: 6),
-              Text(DecisionService.conditionLabel(score), style: Figma.body(14)),
+            // The words wrap under the stars on narrow phones.
+            child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(4, (i) => Icon(i < score ? Icons.star_rounded : Icons.star_outline_rounded, size: 20, color: Figma.orange)),
+              ),
+              Text('$score out of 4 · ${DecisionService.conditionLabel(score)}', style: Figma.body(14)),
             ]),
           ),
           const SizedBox(height: 8),
@@ -274,8 +394,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
       decoration: Figma.card(Figma.cream, radius: 14),
       child: Text.rich(
         TextSpan(children: [
-          TextSpan(text: 'Why? ', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
-          TextSpan(text: _sort.reason, style: Figma.body(15, color: Figma.ink)),
+          TextSpan(text: 'Why? ', style: Figma.body(18, color: Figma.ink, weight: FontWeight.w700)),
+          TextSpan(text: _sort.reason, style: Figma.body(18, color: Figma.ink)),
         ]),
       ),
     );
@@ -310,7 +430,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
           style: Figma.body(15, color: Figma.ink),
         ),
         const SizedBox(height: 4),
-        Text('Estimate based on WRAP (2017) and EU JRC (2014) averages.', style: Figma.body(12, color: Figma.muted)),
+        Text(ImpactService.estimateNote(_choice), style: Figma.body(12, color: Figma.inkSoft)),
         const SizedBox(height: 10),
         if (_completed)
           Text('Done ✓', style: Figma.body(15, color: const Color(0xFF5E9E6E), weight: FontWeight.w700))
@@ -356,7 +476,11 @@ class _SortResultScreenState extends State<SortResultScreen> {
       'Keep' => (Icons.checkroom_outlined, 'Not ready to let go? Keep wearing it.'),
       'Donate' => (Icons.volunteer_activism_outlined, 'Give it to a thrift store or charity.'),
       'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin.'),
-      _ => (Icons.build_outlined, 'Fix it with a tailor or repair café and keep wearing it.'),
+      _ => (
+          Icons.build_outlined,
+          'Fix it with a tailor or repair café and keep wearing it. A repair café is a community meet-up where '
+              'volunteers help you fix things. For pilling, a fabric shaver (a small tool that trims off the bobbles) can help.',
+        ),
     };
     final impact = option == 'Keep'
         ? 'Stays in your closet, no drop-off needed'
@@ -420,9 +544,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
         Row(children: [
           const Icon(Icons.favorite_rounded, color: Figma.lavenderDark, size: 20),
           const SizedBox(width: 6),
-          Text('Wanted by ${matches.length} nearby', style: Figma.heading(19)),
+          Expanded(child: Text(wantedLabel(matches.length), style: Figma.heading(19))),
         ]),
-        Text('Local organizations looking for this', style: Figma.body(12, color: Figma.muted)),
+        Text('Matched by item type only. Material, condition and size aren’t checked.', style: Figma.body(12, color: Figma.inkSoft)),
         const SizedBox(height: 10),
         for (final m in matches)
           Padding(
@@ -431,7 +555,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(m.who, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
-                  Text('${m.wants} · ${m.distance}', style: Figma.body(13)),
+                  Text(m.wants, style: Figma.body(13)),
                 ]),
               ),
               if (_wishlistChoice != 'offer' && orgLocation(m.who) != null)

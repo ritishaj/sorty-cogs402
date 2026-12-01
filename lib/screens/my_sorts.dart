@@ -425,7 +425,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_completed ? 'Counted in your impact: $what.' : 'When it’s done, this adds $what.', style: Figma.body(15, color: Figma.ink)),
         const SizedBox(height: 4),
-        Text('Estimate based on WRAP (2017) and EU JRC (2014) averages.', style: Figma.body(12, color: Figma.muted)),
+        Text(ImpactService.estimateNote(r.finalDecision), style: Figma.body(12, color: Figma.inkSoft)),
         if (!_completed) ...[
           const SizedBox(height: 10),
           FilledButton(

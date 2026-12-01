@@ -10,23 +10,32 @@ import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
 
+/// One line under each tab, in tab order.
+const List<String> communityTabHelp = [
+  'The types of item that sample organizations are looking for. Matches don’t check their other requirements.',
+  'Free items people are giving away. Claiming isn’t a swap: you pick a hub for pick-up.',
+  'Items you’ve claimed and the pick-up hub you chose.',
+];
+
 /// Community board (no Figma frame yet). Wishlists and listings are mock data
 /// for the user-testing walkthrough. Only organizations post wishlists; an
 /// organization's own wishlist is saved to its profile.
 class CommunityScreen extends StatefulWidget {
-  const CommunityScreen({super.key, required this.user});
+  const CommunityScreen({super.key, required this.user, this.listings});
   final AppUser user;
+  /// Tests pass their own listings; the app reads the live ones.
+  final Stream<List<SortRecord>>? listings;
 
   @override
   State<CommunityScreen> createState() => _CommunityScreenState();
 }
 
 class _CommunityScreenState extends State<CommunityScreen> {
-  int _tab = 0; // 0 = wanted nearby, 1 = up for grabs, 2 = my claims
+  int _tab = 0; // 0 = wanted, 1 = up for grabs, 2 = my claims
   late List<String> _wishlist = widget.user.wishlist;
   /// Sample posts claimed this session: title → pick-up hub.
   final Map<String, String> _claimed = {};
-  final Stream<List<SortRecord>> _listings = SortService.listedSortRecords();
+  late final Stream<List<SortRecord>> _listings = widget.listings ?? SortService.listedSortRecords();
 
   @override
   void didUpdateWidget(CommunityScreen oldWidget) {
@@ -48,7 +57,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('What can you use?', style: Figma.heading(24)),
               const SizedBox(height: 4),
-              Text('We’ll tell people nearby when they sort something on your list.', style: Figma.body(14)),
+              Text('Saved to your profile. In this demo, it isn’t used for matching yet.', style: Figma.body(14)),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
@@ -103,7 +112,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Pick it up at a hub', style: Figma.heading(22)),
             const SizedBox(height: 4),
-            Text('The owner drops it off. You never share an address.', style: Figma.body(14)),
+            Text('The owner is meant to drop it off here, but this demo doesn’t notify them yet. You never share an address.', style: Figma.body(14)),
             const SizedBox(height: 8),
             for (final h in demoHubs)
               ListTile(
@@ -203,8 +212,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Things you’ve claimed and where to pick them up.', style: Figma.body(14)),
-        const SizedBox(height: 12),
         for (final r in mine) row(GarmentPhoto(url: r.frontUrl, radius: 12), r.itemType ?? 'Item', r.claimHub ?? 'a partner hub', () => _cancelReal(r)),
         for (final l in samples)
           row(
@@ -228,7 +235,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             const SizedBox(height: 12),
             Text('Community', style: Figma.heading(30)),
             const SizedBox(height: 4),
-            Text('See what local organizations need, and find a home for your clothes.', style: Figma.body(15)),
+            Text('See what organizations are looking for, and find a home for your clothes.', style: Figma.body(15)),
             if (widget.user.isOrganization) ...[
               const SizedBox(height: 18),
               _myWishlist(),
@@ -236,7 +243,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             const SizedBox(height: 20),
             SegmentedButton<int>(
               segments: const [
-                ButtonSegment(value: 0, label: Text('Wanted nearby')),
+                ButtonSegment(value: 0, label: Text('Wanted')),
                 ButtonSegment(value: 1, label: Text('Up for grabs')),
                 ButtonSegment(value: 2, label: Text('My claims')),
               ],
@@ -250,11 +257,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 textStyle: Figma.body(15, weight: FontWeight.w600),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
+            Text(communityTabHelp[_tab], style: Figma.body(14)),
+            const SizedBox(height: 14),
             if (_tab == 0) ...[
               ...demoWishlists.map(_wishlistTile),
               const SizedBox(height: 12),
-              Text('Sample organizations for this demo.', style: Figma.body(12, color: Figma.muted), textAlign: TextAlign.center),
+              Text('These are sample entries for this demo.', style: Figma.body(12, color: Figma.muted), textAlign: TextAlign.center),
             ] else if (_tab == 1)
               _upForGrabs()
             else
@@ -309,7 +318,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(w.who, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
-            Text('${w.profileType} · ${w.distance} away', style: Figma.body(12, color: Figma.muted)),
+            Text('Sample · ${w.profileType}', style: Figma.body(12, color: Figma.inkSoft)),
             const SizedBox(height: 6),
             Text('Looking for: ${w.wants}', style: Figma.body(14, color: Figma.ink)),
           ]),
@@ -323,7 +332,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return StreamBuilder<List<SortRecord>>(
       stream: _listings,
       builder: (context, snapshot) {
-        final real = snapshot.data ?? const <SortRecord>[];
+        // Finished items leave the board; claims on them stay in My claims.
+        final real = (snapshot.data ?? const <SortRecord>[]).where((r) => r.onBoard).toList();
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (snapshot.connectionState == ConnectionState.waiting && real.isEmpty)
             const Padding(
@@ -423,13 +433,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     ),
                 ]),
                 const SizedBox(height: 10),
-                Row(children: [
-                  if (wantedBy > 0) ...[
+                if (wantedBy > 0) ...[
+                  Row(children: [
                     const Icon(Icons.favorite_rounded, size: 16, color: Figma.lavenderDark),
                     const SizedBox(width: 4),
-                    Text('Wanted by $wantedBy nearby', style: Figma.body(13, color: Figma.ink)),
-                  ],
-                  const Spacer(),
+                    Expanded(child: Text(wantedLabel(wantedBy), style: Figma.body(13, color: Figma.ink))),
+                  ]),
+                  const SizedBox(height: 6),
+                ],
+                Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   if (claimed && onCancel != null) ...[
                     Text('Claimed by you ✓', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600)),
                     TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600))),

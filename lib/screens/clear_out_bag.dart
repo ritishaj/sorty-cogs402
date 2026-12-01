@@ -11,18 +11,22 @@ import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/services/trip_service.dart';
 import 'package:sorty/theme/figma.dart';
 
+/// The calendar event's title.
+String dropOffTitle(int items) => 'Sorty drop-off: $items item${items == 1 ? '' : 's'}';
+
 /// Clear-out bag: everything accepted but not dropped off yet, grouped into
 /// one trip, with a planned day and QR check-in at each stop.
 class ClearOutBagScreen extends StatefulWidget {
-  const ClearOutBagScreen({super.key});
+  const ClearOutBagScreen({super.key, this.records});
+  /// Tests pass their own items; the app reads the signed-in user's.
+  final Stream<List<SortRecord>>? records;
   @override
   State<ClearOutBagScreen> createState() => _ClearOutBagScreenState();
 }
 
 class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
-  final Stream<List<SortRecord>>? _stream = FirebaseAuth.instance.currentUser == null
-      ? null
-      : SortService.userSortRecords(FirebaseAuth.instance.currentUser!.uid);
+  late final Stream<List<SortRecord>>? _stream = widget.records ??
+      (FirebaseAuth.instance.currentUser == null ? null : SortService.userSortRecords(FirebaseAuth.instance.currentUser!.uid));
   GoogleMapController? _map;
 
   @override
@@ -69,7 +73,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
     ].join('\n');
     await launchUrl(
       googleCalendarUrl(
-        title: 'Sorty drop-off: ${stops.fold<int>(0, (n, s) => n + s.items.length)} items',
+        title: dropOffTitle(stops.fold<int>(0, (n, s) => n + s.items.length)),
         start: when,
         end: when.add(const Duration(hours: 1)),
         details: details,
@@ -154,6 +158,12 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
                 style: Figma.body(16, color: Figma.ink),
               ),
               const SizedBox(height: 12),
+              Text(RewardsService.pointsHelp, style: Figma.body(13)),
+              const SizedBox(height: 14),
+              Text('Your stops', style: Figma.heading(22)),
+              const SizedBox(height: 8),
+              for (var i = 0; i < stops.length; i++) _stopCard(i + 1, stops[i]),
+              const SizedBox(height: 6),
               ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: SizedBox(
@@ -195,10 +205,6 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
               ),
               const SizedBox(height: 18),
               _planCard(stops, planned),
-              const SizedBox(height: 22),
-              Text('Your stops', style: Figma.heading(22)),
-              const SizedBox(height: 8),
-              for (var i = 0; i < stops.length; i++) _stopCard(i + 1, stops[i]),
             ],
           );
         },

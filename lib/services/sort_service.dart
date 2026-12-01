@@ -7,6 +7,7 @@ import 'package:sorty/models/manual_input_data.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/models/survey_data.dart';
+import 'package:sorty/services/sort_gateway.dart';
 import 'package:sorty/services/storage_service.dart';
 import 'package:uuid/uuid.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,13 +25,18 @@ class SortService {
   // Store sort data in Firestore and images in Storage.
   // The document is written before the images upload, so status updates made
   // right after (accept / reject) are never overwritten.
-  static Future<bool> storeSortData(SortData sortData) async {
+  // [firstSave] is false when the same item is scanned again: the record is
+  // updated and keeps its original creation time.
+  static const Duration _writeTimeout = Duration(seconds: 15);
+  static const Duration _uploadTimeout = Duration(seconds: 60);
+
+  static Future<SaveResult> storeSortData(SortData sortData, {bool firstSave = true}) async {
     try {
       // Get current user ID
       final userId = FirebaseAuth.instance.currentUser?.uid;
       if (userId == null) {
         print('No authenticated user found');
-        return false;
+        return SaveResult.failed;
       }
       
       // Generate a unique ID for this sort if not already set
@@ -79,8 +85,23 @@ class SortService {
         'recommendationReason': sortData.reason,
         'itemType': sortData.itemType,
         'materials': sortData.materials.map((m) => m.toMap()).toList(),
-        'createdAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+        if (firstSave) 'createdAt': FieldValue.serverTimestamp(),
+        // A rescan clears the earlier handover choice.
+        if (!firstSave) 'wishlistChoice': FieldValue.delete(),
+        // Every scan is kept, so earlier advice isn't lost on a rescan.
+        'recommendationHistory': FieldValue.arrayUnion([
+          {
+            'decision': sortData.decision,
+            'conditionScore': sortData.conditionScore,
+            'reason': sortData.reason,
+            'itemType': sortData.itemType,
+            'brand': sortData.surveyData.brand,
+            'damageType': sortData.manualInputData.damageType,
+            'at': Timestamp.now(),
+          },
+        ]),
+      }, SetOptions(merge: true)).timeout(_writeTimeout);
+      write.ignore(); // awaited below, after the uploads
       
       // Upload images to Firebase Storage
       final Map<String, String> imageUrls = await _uploadSortImages(
@@ -92,14 +113,41 @@ class SortService {
       );
       await write;
       if (imageUrls.isNotEmpty) {
-        await doc.set({'imageUrls': imageUrls}, SetOptions(merge: true));
+        await doc.set({'imageUrls': imageUrls}, SetOptions(merge: true)).timeout(_writeTimeout);
       }
       
-      return true;
+      return _photoResult(sortData, imageUrls);
     } catch (e) {
       print('Error storing sort data: $e');
-      return false;
+      return SaveResult.failed;
     }
+  }
+
+  /// Upload the photos again without touching the item's other fields.
+  static Future<SaveResult> retryPhotos(SortData sortData) async {
+    try {
+      final userId = FirebaseAuth.instance.currentUser?.uid;
+      if (userId == null) return SaveResult.photosMissing;
+      final urls = await _uploadSortImages(
+        sortId: sortData.sid,
+        userId: userId,
+        front: sortData.front,
+        back: sortData.back,
+        tag: sortData.tag,
+      );
+      if (urls.isNotEmpty) {
+        await _sortsCollection.doc(sortData.sid).set({'imageUrls': urls}, SetOptions(merge: true)).timeout(_writeTimeout);
+      }
+      return _photoResult(sortData, urls);
+    } catch (e) {
+      print('Error uploading photos: $e');
+      return SaveResult.photosMissing;
+    }
+  }
+
+  static SaveResult _photoResult(SortData sortData, Map<String, String> urls) {
+    final expected = [sortData.front, sortData.back, sortData.tag].whereType<XFile>().length;
+    return urls.length < expected ? SaveResult.photosMissing : SaveResult.saved;
   }
 
   // Record what the user did with a recommendation: status is 'accepted' or
@@ -110,7 +158,7 @@ class SortService {
         'status': status,
         '${status}At': FieldValue.serverTimestamp(),
         ...extra,
-      }, SetOptions(merge: true));
+      }, SetOptions(merge: true)).timeout(_writeTimeout);
       return true;
     } catch (e) {
       print('Error recording outcome: $e');
@@ -151,8 +199,8 @@ class SortService {
 
         // On the web there is no file path, so upload the bytes directly.
         if (kIsWeb) {
-          await ref.putData(await imageFile.readAsBytes(), SettableMetadata(contentType: imageFile.mimeType ?? 'image/jpeg'));
-          return await ref.getDownloadURL();
+          await ref.putData(await imageFile.readAsBytes(), SettableMetadata(contentType: imageFile.mimeType ?? 'image/jpeg')).timeout(_uploadTimeout);
+          return await ref.getDownloadURL().timeout(_writeTimeout);
         }
 
         // Convert XFile to File
@@ -162,10 +210,10 @@ class SortService {
         final File compressedFile = await StorageService.compressImage(file);
         
         // Upload the compressed file
-        await ref.putFile(compressedFile);
+        await ref.putFile(compressedFile).timeout(_uploadTimeout);
         
         // Get the download URL
-        final downloadUrl = await ref.getDownloadURL();
+        final downloadUrl = await ref.getDownloadURL().timeout(_writeTimeout);
         
         return downloadUrl;
       } catch (e) {
@@ -188,21 +236,6 @@ class SortService {
     if (results[2] != null) imageUrls['tag'] = results[2]!;
     
     return imageUrls;
-  }
-  
-  // Background upload for sort data and images
-  static Future<void> backgroundStoreSortData(SortData sortData, Function(bool) onComplete) async {
-    // Create an isolate or compute to handle the upload in the background
-    // For now we'll use a microtask to move it off the main thread
-    Future.microtask(() async {
-      try {
-        final result = await storeSortData(sortData);
-        onComplete(result);
-      } catch (e) {
-        print('Error in background upload: $e');
-        onComplete(false);
-      }
-    });
   }
   
   // Delete an item the participant made. Its photos are always removed.

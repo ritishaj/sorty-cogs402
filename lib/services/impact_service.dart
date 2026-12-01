@@ -41,6 +41,27 @@ class ImpactService {
     }
   }
 
+  /// The note under an estimate for one item.
+  static String estimateNote(String decision) {
+    final reuse = keepsInUse(decision) ? ', assuming the item is used again' : '';
+    return 'An estimate$reuse. Based on figures cited from WRAP (2017) and EU JRC (2014), not independently checked.';
+  }
+
+  /// How the estimates are worked out, in plain words, from the numbers the app uses.
+  static String get howCalculated {
+    final tee = weightKg('Top / T-shirt');
+    final water = forItem('Top / T-shirt', 'Donate').waterLitres * 2;
+    return 'Weight: an average for each item type (for example, ${tee.toStringAsFixed(2)} kg for a T-shirt).\n'
+        'CO₂e: weight × ${co2PerKgReused.toStringAsFixed(2)} kg, for resold, donated or repaired items.\n'
+        'Water: weight × about ${ImpactEstimate.litres(waterLitresPerKgReused)} L, for the same items.\n'
+        'Recycled items count toward weight only.\n'
+        'Example: two donated T-shirts are 2 × ${tee.toStringAsFixed(2)} kg of clothing, or about ${ImpactEstimate.litres(water)} L of water.';
+  }
+
+  static const String assumptionText =
+      'These figures assume each item gets used again. Counting a repair this way is Sorty’s own assumption. '
+      'Sorty can’t confirm what happens to an item, and hasn’t independently checked the source figures.';
+
   /// kg CO2e saved per kg of clothing re-used (WRAP 2017: 21 t / 4 t).
   static const double co2PerKgReused = 21000 / 4000;
 

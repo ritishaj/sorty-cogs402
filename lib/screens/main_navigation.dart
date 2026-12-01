@@ -69,7 +69,7 @@ class MainNavigationState extends State<MainNavigation> {
         color: Colors.white,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -77,7 +77,7 @@ class MainNavigationState extends State<MainNavigation> {
                 _navItem(sortTab, Icons.donut_large_outlined, Icons.donut_large_rounded, 'Sort'),
                 _navItem(closetTab, Icons.checkroom_outlined, Icons.checkroom, 'My clothes'),
                 _navItem(communityTab, Icons.people_outline, Icons.people_rounded, 'Community'),
-                _navItem(profileTab, Icons.settings_outlined, Icons.settings, 'Profile'),
+                _navItem(profileTab, Icons.person_outline, Icons.person_rounded, 'Profile'),
               ],
             ),
           ),
@@ -90,16 +90,34 @@ class MainNavigationState extends State<MainNavigation> {
     final selected = _selectedIndex == index;
     const idle = Figma.muted;
     const active = Figma.ink;
-    return Semantics(
-      label: label,
-      button: true,
-      selected: selected,
-      child: InkResponse(
-        onTap: () => _onItemTapped(index),
-        radius: 28,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(selected ? activeIcon : icon, size: 28, color: selected ? active : idle),
+    // Equal widths, so five labels fit on a narrow phone.
+    return Expanded(
+      child: Semantics(
+        label: label,
+        button: true,
+        selected: selected,
+        child: InkResponse(
+          onTap: () => _onItemTapped(index),
+          radius: 32,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(selected ? activeIcon : icon, size: 28, color: selected ? active : idle),
+              const SizedBox(height: 2),
+              // Screen readers already get the name from the label above.
+              ExcludeSemantics(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    // Darker than the idle icon so small text stays readable.
+                    style: Figma.body(12, color: selected ? active : Figma.inkSoft, weight: selected ? FontWeight.w700 : FontWeight.w500),
+                  ),
+                ),
+              ),
+            ]),
+          ),
         ),
       ),
     );
