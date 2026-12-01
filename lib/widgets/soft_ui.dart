@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
+
+/// Building blocks for the card style borrowed from the `develop` branch:
+/// white cards with a soft shadow, small tinted icon badges and gentle
+/// entrance motion. Colours and fonts stay the app's own (see [Figma]).
+
+/// The soft shadow under white cards.
+const List<BoxShadow> softShadow = [
+  BoxShadow(color: Color(0x142B1E2F), blurRadius: 14, offset: Offset(0, 4)),
+];
+
+/// A faint outline as well as the shadow, so white cards stand out on the
+/// app's white pages (`develop` used an off-white page instead).
+BoxDecoration softCardDecoration({Color color = Colors.white, double radius = 18}) =>
+    BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius), border: Border.all(color: Figma.outline), boxShadow: softShadow);
+
+/// A white card with a soft shadow. Give it a [title] for a heading row with
+/// an icon badge, and a [hint] for a short line under the heading.
+class SoftCard extends StatelessWidget {
+  const SoftCard({super.key, required this.child, this.title, this.icon, this.hint, this.padding = const EdgeInsets.all(16), this.color = Colors.white});
+  final Widget child;
+  final String? title;
+  final IconData? icon;
+  final String? hint;
+  final EdgeInsets padding;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: softCardDecoration(color: color),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (title != null) ...[
+          Row(children: [
+            if (icon != null) ...[
+              IconBadge(icon!, size: 32),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Semantics(header: true, child: Text(title!, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700))),
+            ),
+          ]),
+          if (hint != null) ...[
+            const SizedBox(height: 4),
+            Text(hint!, style: Figma.body(13)),
+          ],
+          const SizedBox(height: 12),
+        ],
+        child,
+      ]),
+    );
+  }
+}
+
+/// A rounded square with a tinted background behind an icon.
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, {super.key, this.color = Figma.lavenderDark, this.size = 40});
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(size * 0.3)),
+      child: Icon(icon, color: color, size: size * 0.55),
+    );
+  }
+}
+
+/// A tappable card that leads somewhere: badge, title, subtitle and an arrow.
+class LinkCard extends StatelessWidget {
+  const LinkCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.color = Figma.lavenderDark});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: Ink(
+        decoration: softCardDecoration(),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              IconBadge(icon, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                  Text(subtitle, style: Figma.body(13)),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Figma.ink),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small rounded label. [warning] marks damage.
+class TagChip extends StatelessWidget {
+  const TagChip(this.label, {super.key, this.warning = false});
+  final String label;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: warning ? Figma.peach : const Color(0xFFF3F0F5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(label, style: Figma.body(13, color: warning ? Figma.orangeText : Figma.ink, weight: FontWeight.w600)),
+    );
+  }
+}
+
+/// Fades and slides its child up into place after [delay]. Shown straight
+/// away when the phone asks for reduced motion.
+class Reveal extends StatefulWidget {
+  const Reveal({super.key, required this.child, this.delay = Duration.zero, this.duration = const Duration(milliseconds: 420)});
+  final Widget child;
+  final Duration delay;
+  final Duration duration;
+
+  @override
+  State<Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
+  // The delay is the start of one animation, so no separate timer is left running.
+  late final AnimationController _c = AnimationController(vsync: this, duration: widget.delay + widget.duration);
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: Interval(widget.delay.inMicroseconds / (widget.delay + widget.duration).inMicroseconds, 1, curve: Curves.easeOutCubic),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _t,
+      child: widget.child,
+      builder: (context, child) => Opacity(
+        opacity: _t.value,
+        child: Transform.translate(offset: Offset(0, 16 * (1 - _t.value)), child: child),
+      ),
+    );
+  }
+}
+
+/// Underlined section tabs, like the `develop` Community tab bar.
+class SectionTabs extends StatelessWidget {
+  const SectionTabs({super.key, required this.labels, required this.selected, required this.onSelected});
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Figma.outline))),
+      child: Row(children: [
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == selected,
+              label: labels[i],
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: () => onSelected(i),
+                child: Container(
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: i == selected ? Figma.lavenderDark : Colors.transparent, width: 3)),
+                  ),
+                  child: Text(
+                    labels[i],
+                    style: Figma.body(16, color: i == selected ? Figma.lavenderDark : Figma.inkSoft, weight: i == selected ? FontWeight.w700 : FontWeight.w500),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}

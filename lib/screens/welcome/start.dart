@@ -28,9 +28,9 @@ class StartScreen extends StatelessWidget {
                 // Dark text: white is hard to read at this size on lavender.
                 Text('Sorty by DreamStill', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
                 const SizedBox(height: 16),
-                Text('Hello!', style: Figma.heading(34, color: Colors.white, weight: FontWeight.w700)),
+                Text('Hello!', style: Figma.heading(34, color: Figma.ink, weight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Text('Lets get to sorting', style: Figma.heading(30, color: Colors.white, weight: FontWeight.w600)),
+                Text('Let’s get to sorting', style: Figma.heading(30, color: Figma.ink, weight: FontWeight.w600)),
                 const SizedBox(height: 16),
                 Expanded(
                   child: Image.asset('assets/img/person.png', fit: BoxFit.contain),
@@ -46,7 +46,8 @@ class StartScreen extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Figma.ink,
                         foregroundColor: Colors.white,
-                        elevation: 0,
+                        elevation: 3,
+                        shadowColor: Figma.shadow,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       child: Text('divert your clothes now', style: Figma.heading(18, color: Colors.white)),

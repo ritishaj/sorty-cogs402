@@ -14,6 +14,7 @@ import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/local_photo.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sorty/widgets/reject_reason_sheet.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 /// Result (Figma: "You did it!"). Pops with `true` once the participant has
 /// accepted or rejected, so the Sort screen can reset.
@@ -129,10 +130,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   static Color _colorFor(String decision) {
     switch (decision) {
-      case 'Resell': return const Color(0xFF5E9E6E);
-      case 'Donate': return const Color(0xFF4F7FC0);
-      case 'Recycle': return const Color(0xFFB98A1E);
-      case 'Repair': return const Color(0xFFC0602E);
+      case 'Resell': return const Color(0xFF4C8059);
+      case 'Donate': return const Color(0xFF4376BA);
+      case 'Recycle': return const Color(0xFF946E18);
+      case 'Repair': return const Color(0xFFB65B2C);
       case 'Keep': return const Color(0xFF7A5BA6);
       default: return Figma.ink;
     }
@@ -294,16 +295,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
               Text('Your result', style: Figma.heading(30)),
               const SizedBox(height: 20),
               if (_itemSave != SaveResult.saved || _choiceUnsaved) _saveBanner(),
-              _summary(),
-              if (_sort.reason.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                _reasonCard(),
-              ],
-              const SizedBox(height: 8),
-              Text(
-                'Sorty doesn’t assess your photos yet. This advice comes from the brand and damage you enter.',
-                style: Figma.body(13),
-              ),
+              Reveal(child: _summary()),
+              const SizedBox(height: 12),
+              Reveal(delay: const Duration(milliseconds: 220), child: _reasonCard()),
               const SizedBox(height: 20),
               _optionsList(),
               if (matches.isNotEmpty) ...[
@@ -330,11 +324,11 @@ class _SortResultScreenState extends State<SortResultScreen> {
               if (_accepted) ...[
                 _bigButton('SORT ANOTHER ITEM', Figma.lavender, () => Navigator.pop(context, true)),
                 const SizedBox(height: 10),
-                OutlinedButton.icon(
+                FilledButton.icon(
                   onPressed: _backHome,
                   icon: const Icon(Icons.home_outlined, size: 20),
                   label: Text('Back to Home', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
-                  style: OutlinedButton.styleFrom(foregroundColor: Figma.ink, minimumSize: const Size.fromHeight(48)),
+                  style: Figma.secondaryButton.copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48))),
                 ),
               ] else
                 _bigButton(_rejecting ? 'SAVING…' : 'REJECT', Figma.orange, _rejecting ? null : _reject),
@@ -345,59 +339,103 @@ class _SortResultScreenState extends State<SortResultScreen> {
     );
   }
 
+  /// The recommendation, large, on a card in the decision's colour.
   Widget _summary() {
     final score = _sort.conditionScore;
-    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      Container(
-        width: 130,
-        height: 130,
-        decoration: BoxDecoration(
-          color: Figma.pink,
-          borderRadius: BorderRadius.circular(18),
-          image: widget.photo != null ? DecorationImage(image: localPhoto(widget.photo!), fit: BoxFit.cover) : null,
-        ),
-        child: widget.photo == null ? const Icon(Icons.image_outlined, size: 64, color: Figma.ink) : null,
-      ),
-      const SizedBox(width: 18),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_sort.itemType ?? 'Your item', style: Figma.heading(24)),
-          const SizedBox(height: 8),
-          Semantics(
-            label: 'Condition score $score out of 4',
-            // The words wrap under the stars on narrow phones.
-            child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(4, (i) => Icon(i < score ? Icons.star_rounded : Icons.star_outline_rounded, size: 20, color: Figma.orange)),
-              ),
-              Text('$score out of 4 · ${DecisionService.conditionLabel(score)}', style: Figma.body(14)),
-            ]),
-          ),
-          const SizedBox(height: 8),
-          Text('Sorty says', style: Figma.body(12, color: Figma.muted)),
-          Text(
-            _sort.resaleEstimate > 0 ? '${_sort.decision}: ~\$${_sort.resaleEstimate}' : _sort.decision,
-            style: Figma.heading(26, color: _decisionColor, weight: FontWeight.w700),
-          ),
-          if (_sort.resaleHigh > 0)
-            Text('Likely \$${_sort.resaleLow}–\$${_sort.resaleHigh}', style: Figma.body(13, color: Figma.muted)),
-        ]),
-      ),
-    ]);
-  }
-
-  Widget _reasonCard() {
+    final color = _decisionColor;
+    final icon = switch (_sort.decision) {
+      'Resell' => Icons.sell_outlined,
+      'Donate' => Icons.volunteer_activism_outlined,
+      'Recycle' => Icons.recycling,
+      'Repair' => Icons.build_outlined,
+      _ => Icons.checkroom_outlined,
+    };
+    final white = Figma.body(14, color: Colors.white);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: Figma.card(Figma.cream, radius: 14),
-      child: Text.rich(
-        TextSpan(children: [
-          TextSpan(text: 'Why? ', style: Figma.body(18, color: Figma.ink, weight: FontWeight.w700)),
-          TextSpan(text: _sort.reason, style: Figma.body(18, color: Figma.ink)),
-        ]),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        // Darkens towards the corner, never lighter, so white text stays readable.
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color, Color.lerp(color, Figma.ink, 0.3)!]),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
       ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(14)),
+              child: Icon(icon, color: Colors.white, size: 26),
+            ),
+            const SizedBox(height: 10),
+            Text('Sorty recommends', style: white),
+            Text(_sort.decision, style: Figma.heading(34, color: Colors.white, weight: FontWeight.w700)),
+            Text(_sort.itemType ?? 'Your item', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Semantics(
+              label: 'Condition score $score out of 4',
+              excludeSemantics: true,
+              child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+                _Stars(score: score),
+                Text('$score out of 4 · ${DecisionService.conditionLabel(score)}', style: white),
+              ]),
+            ),
+            if (_sort.resaleHigh > 0) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(16)),
+                child: Text('Estimated resale: \$${_sort.resaleLow}–\$${_sort.resaleHigh}',
+                    style: Figma.body(14, color: Colors.white, weight: FontWeight.w700)),
+              ),
+            ],
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Container(
+          width: 88,
+          height: 88,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white, width: 2),
+            image: widget.photo != null ? DecorationImage(image: localPhoto(widget.photo!), fit: BoxFit.cover) : null,
+          ),
+          child: widget.photo == null ? const Icon(Icons.image_outlined, size: 40, color: Colors.white) : null,
+        ),
+      ]),
+    );
+  }
+
+  /// Why Sorty suggested it, as short points, plus what the person told us.
+  Widget _reasonCard() {
+    final damage = _sort.manualInputData.damageType ?? const <String>[];
+    return SoftCard(
+      title: 'Why this decision',
+      icon: Icons.lightbulb_outline_rounded,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final point in reasonPoints(_sort.reason))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Padding(padding: EdgeInsets.only(top: 7), child: Icon(Icons.circle, size: 7, color: Figma.lavenderDark)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(point, style: Figma.body(17, color: Figma.ink))),
+            ]),
+          ),
+        const SizedBox(height: 6),
+        Text('What you told us', style: Figma.body(13, color: Figma.muted, weight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          if (_sort.itemType != null) TagChip(_sort.itemType!),
+          TagChip(_sort.surveyData.brand == 'Not provided' ? 'No brand given' : 'Brand: ${_sort.surveyData.brand}'),
+          if (damage.isEmpty) const TagChip('No damage') else for (final d in damage) TagChip(d, warning: true),
+        ]),
+        const SizedBox(height: 10),
+        Text('Sorty doesn’t assess your photos yet. This advice comes from the brand and damage you enter.', style: Figma.body(13)),
+      ]),
     );
   }
 
@@ -433,7 +471,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         Text(ImpactService.estimateNote(_choice), style: Figma.body(12, color: Figma.inkSoft)),
         const SizedBox(height: 10),
         if (_completed)
-          Text('Done ✓', style: Figma.body(15, color: const Color(0xFF5E9E6E), weight: FontWeight.w700))
+          Text('Done ✓', style: Figma.body(15, color: Figma.greenText, weight: FontWeight.w700))
         else ...[
           Text('Not yet? It’s waiting in your clear-out bag, where you can plan one trip for everything.', style: Figma.body(13)),
           const SizedBox(height: 8),
@@ -443,9 +481,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
               style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
               child: Text('Open my clear-out bag', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
             ),
-            OutlinedButton(
+            FilledButton(
               onPressed: _complete,
-              style: OutlinedButton.styleFrom(foregroundColor: Figma.ink),
+              style: Figma.secondaryButton,
               child: Text(done, style: Figma.body(15, color: Figma.ink)),
             ),
           ]),
@@ -505,7 +543,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
               border: Border.all(color: selected ? Figma.lavenderDark : const Color(0xFFE2DDE6), width: selected ? 2 : 1),
             ),
             child: Row(children: [
-              Icon(icon, color: color, size: 28),
+              IconBadge(icon, color: color, size: 42),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -535,11 +573,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
   Widget _wishlistCard(List<WishlistEntry> matches) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Figma.lavender, width: 1.5),
-      ),
+      decoration: softCardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Icon(Icons.favorite_rounded, color: Figma.lavenderDark, size: 20),
@@ -559,17 +593,17 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 ]),
               ),
               if (_wishlistChoice != 'offer' && orgLocation(m.who) != null)
-                OutlinedButton(
+                FilledButton(
                   onPressed: () => _offerDirect(m),
-                  style: OutlinedButton.styleFrom(foregroundColor: Figma.ink, side: const BorderSide(color: Figma.lavenderDark)),
-                  child: Text('Offer', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
+                  style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, minimumSize: const Size(48, 44)),
+                  child: Text('Offer', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
                 ),
             ]),
           ),
         const SizedBox(height: 6),
         if (_offeredTo != null) ...[
           Text('Reserved for $_offeredTo! Take it to: ${orgLocation(_offeredTo!)?.address ?? _offeredTo}',
-              style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600)),
+              style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text('It’s in your clear-out bag as its own stop. Check in there with their code.', style: Figma.body(13)),
           const SizedBox(height: 8),
@@ -580,7 +614,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
             style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
           ),
         ] else if (_wishlistChoice == 'offer')
-          Text('Reserved! Drop it at: $_hub', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600))
+          Text('Reserved! Drop it at: $_hub', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600))
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton(
@@ -588,9 +622,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
               style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, foregroundColor: Colors.white),
               child: Text('Leave it at a hub', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
             ),
-            OutlinedButton(
+            FilledButton(
               onPressed: _usualDropOff,
-              style: OutlinedButton.styleFrom(foregroundColor: Figma.ink),
+              style: Figma.secondaryButton,
               child: Text('Use the usual drop-off', style: Figma.body(15, color: Figma.ink)),
             ),
           ]),
@@ -608,8 +642,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
           disabledBackgroundColor: color.withValues(alpha: 0.6),
           foregroundColor: Figma.ink,
           disabledForegroundColor: Figma.ink,
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          elevation: onTap == null ? 0 : 3,
+          shadowColor: Figma.shadow,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Figma.radiusSmall + 2)),
         ),
         child: Text(label, style: Figma.heading(22, weight: FontWeight.w600)),
       ),
@@ -617,21 +652,11 @@ class _SortResultScreenState extends State<SortResultScreen> {
   }
 
   Widget _mapCard() {
-    return Material(
-      color: Figma.pink,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: _choice))),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-          child: Column(children: [
-            Text('See where you can take your clothes', style: Figma.body(15, color: Figma.ink), textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            const Icon(Icons.map_outlined, size: 40, color: Figma.ink),
-          ]),
-        ),
-      ),
+    return LinkCard(
+      icon: Icons.map_outlined,
+      title: 'See where you can take your clothes',
+      subtitle: '$_choice spots on the map',
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: _choice))),
     );
   }
 
@@ -643,7 +668,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         MaterialPageRoute(builder: (_) => ShareScreen(photo: widget.photo, decision: _choice, itemType: _sort.itemType)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 9),
         child: Row(children: [
           const Icon(Icons.camera_alt_outlined, size: 30, color: Figma.ink),
           const SizedBox(width: 6),
@@ -651,6 +676,61 @@ class _SortResultScreenState extends State<SortResultScreen> {
           const SizedBox(width: 12),
           Text('share on your socials', style: Figma.body(16, color: Figma.ink)),
         ]),
+      ),
+    );
+  }
+}
+
+/// Splits Sorty's reason into one point per sentence.
+List<String> reasonPoints(String reason) =>
+    reason.split(RegExp(r'(?<=[.!?])\s+')).map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+
+/// Four stars that pop in one after another (shown at once with reduced motion).
+class _Stars extends StatefulWidget {
+  const _Stars({required this.score});
+  final int score;
+  @override
+  State<_Stars> createState() => _StarsState();
+}
+
+class _StarsState extends State<_Stars> with SingleTickerProviderStateMixin {
+  // The first 300 ms are a pause, so no separate timer is left running.
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(4, (i) {
+          final lit = i < widget.score;
+          final t = ((_c.value * 1300 - 300) / 1000).clamp(0.0, 1.0);
+          final pop = Curves.elasticOut.transform(((t - i * 0.18) / 0.4).clamp(0.0, 1.0));
+          return Transform.scale(
+            scale: lit ? pop : 1,
+            child: Icon(lit ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: Colors.white.withValues(alpha: lit ? 1 : 0.55)),
+          );
+        }),
       ),
     );
   }

@@ -29,6 +29,14 @@ class AppTheme {
           color: AppColors.textPrimary,
         ),
       ),
+      // Rounded, floating messages in the app's dark colour.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF2B1E2F),
+        contentTextStyle: GoogleFonts.alegreyaSans(fontSize: 15, color: Colors.white),
+        actionTextColor: const Color(0xFFF5DCE8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(

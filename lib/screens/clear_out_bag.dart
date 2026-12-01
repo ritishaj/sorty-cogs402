@@ -197,11 +197,11 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              OutlinedButton.icon(
+              FilledButton.icon(
                 onPressed: () => launchUrl(TripService.directionsUrl(stops), mode: LaunchMode.externalApplication),
                 icon: const Icon(Icons.directions_outlined),
                 label: Text('Open the trip in Google Maps', style: Figma.body(15, color: Figma.ink)),
-                style: OutlinedButton.styleFrom(foregroundColor: Figma.ink, minimumSize: const Size.fromHeight(46)),
+                style: Figma.secondaryButton.copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48))),
               ),
               const SizedBox(height: 18),
               _planCard(stops, planned),
@@ -239,11 +239,11 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
             style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
           ),
           if (planned != null && !overdue)
-            OutlinedButton.icon(
+            FilledButton.icon(
               onPressed: () => _addReminder(stops, planned),
               icon: const Icon(Icons.notifications_active_outlined, size: 18),
               label: Text('Add a reminder', style: Figma.body(15, color: Figma.ink)),
-              style: OutlinedButton.styleFrom(foregroundColor: Figma.ink),
+              style: Figma.secondaryButton,
             ),
         ]),
       ]),
@@ -290,7 +290,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
                 child: Column(children: [
                   SizedBox(width: 56, height: 56, child: GarmentPhoto(url: r.frontUrl, radius: 10)),
                   const SizedBox(height: 2),
-                  Text(r.itemType ?? 'Item', style: Figma.body(11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Semantics(container: true, child: Text(r.itemType ?? 'Item', style: Figma.body(11), maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ]),
               );
             },

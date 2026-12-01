@@ -66,7 +66,10 @@ class MainNavigationState extends State<MainNavigation> {
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: Container(
-        color: Colors.white,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Figma.outline)),
+        ),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -102,7 +105,16 @@ class MainNavigationState extends State<MainNavigation> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(selected ? activeIcon : icon, size: 28, color: selected ? active : idle),
+              // U4: a pill behind the current tab marks where you are.
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+                decoration: BoxDecoration(
+                  color: selected ? Figma.lavender.withValues(alpha: 0.45) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(selected ? activeIcon : icon, size: 26, color: selected ? active : idle),
+              ),
               const SizedBox(height: 2),
               // Screen readers already get the name from the label above.
               ExcludeSemantics(

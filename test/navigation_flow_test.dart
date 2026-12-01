@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/models/app_user.dart';
+import 'package:sorty/screens/home.dart' show careTips;
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/screens/welcome/start.dart';
@@ -87,9 +88,30 @@ void main() {
     expect(find.byType(StatsScreen), findsOneWidget);
   });
 
-  _flow('Home with an empty bag offers the map and no bag card', (tester) async {
+  _flow('Home with an empty bag offers the shortcuts and no bag card', (tester) async {
     await openApp(tester);
-    expect(find.text('Show me the map'), findsOneWidget);
+    for (final s in ['Map', 'My clothes', 'My bag', 'Rewards']) {
+      expect(find.bySemanticsLabel(s), findsWidgets, reason: s);
+    }
     expect(find.text('My clear-out bag'), findsNothing);
+    expect(find.text('Recent items'), findsOneWidget);
+  });
+
+  _flow('Home: the My clothes shortcut opens the My clothes tab', (tester) async {
+    await openApp(tester);
+    await tester.tap(find.bySemanticsLabel('My clothes').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, MainNavigationState.closetTab);
+  });
+
+  _flow('Home: tapping the tip shows another', (tester) async {
+    await openApp(tester);
+    final i = careTips.indexWhere((t) => find.text(t).evaluate().isNotEmpty);
+    final next = careTips[(i + 1) % careTips.length];
+    expect(find.text(next), findsNothing);
+    await tester.tap(find.text('Quick tip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(next), findsOneWidget);
   });
 }

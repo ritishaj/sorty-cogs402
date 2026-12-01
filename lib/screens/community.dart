@@ -9,6 +9,9 @@ import 'package:sorty/screens/home.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
+import 'package:sorty/screens/community_feed.dart';
+import 'package:sorty/services/community_posts.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 /// One line under each tab, in tab order.
 const List<String> communityTabHelp = [
@@ -21,10 +24,14 @@ const List<String> communityTabHelp = [
 /// for the user-testing walkthrough. Only organizations post wishlists; an
 /// organization's own wishlist is saved to its profile.
 class CommunityScreen extends StatefulWidget {
-  const CommunityScreen({super.key, required this.user, this.listings});
+  const CommunityScreen({super.key, required this.user, this.listings, this.posts = const CommunityPosts()});
   final AppUser user;
+
   /// Tests pass their own listings; the app reads the live ones.
   final Stream<List<SortRecord>>? listings;
+
+  /// Tips and events. Tests pass a fake.
+  final CommunityPosts posts;
 
   @override
   State<CommunityScreen> createState() => _CommunityScreenState();
@@ -32,7 +39,12 @@ class CommunityScreen extends StatefulWidget {
 
 class _CommunityScreenState extends State<CommunityScreen> {
   int _tab = 0; // 0 = wanted, 1 = up for grabs, 2 = my claims
+  int _section = 0; // 0 = items (the three tabs above), 1 = tips, 2 = events
+  /// Opened the first time each section is shown.
+  Stream<List<Tip>>? _tips;
+  Stream<List<CommunityEvent>>? _events;
   late List<String> _wishlist = widget.user.wishlist;
+
   /// Sample posts claimed this session: title → pick-up hub.
   final Map<String, String> _claimed = {};
   late final Stream<List<SortRecord>> _listings = widget.listings ?? SortService.listedSortRecords();
@@ -208,25 +220,45 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 Text('Pick up at $hub', style: Figma.body(13)),
               ]),
             ),
-            TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600))),
+            TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600))),
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final r in mine) row(GarmentPhoto(url: r.frontUrl, radius: 12), r.itemType ?? 'Item', r.claimHub ?? 'a partner hub', () => _cancelReal(r)),
-        for (final l in samples)
-          row(
-            l.image != null ? ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(l.image!, fit: BoxFit.cover)) : const GarmentPhoto(radius: 12),
-            l.title,
-            _claimed[l.title]!,
-            () => _cancelSample(l),
-          ),
-      ]);
+      for (final r in mine) row(GarmentPhoto(url: r.frontUrl, radius: 12), r.itemType ?? 'Item', r.claimHub ?? 'a partner hub', () => _cancelReal(r)),
+      for (final l in samples)
+        row(
+          l.image != null
+              ? ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(l.image!, fit: BoxFit.cover))
+              : const GarmentPhoto(radius: 12),
+          l.title,
+          _claimed[l.title]!,
+          () => _cancelSample(l),
+        ),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
+    final uid = widget.user.uid;
     return Scaffold(
       backgroundColor: Colors.white,
+      floatingActionButton: switch (_section) {
+        1 => FloatingActionButton.extended(
+            onPressed: () => showShareTipSheet(context, posts: widget.posts, uid: uid, profileName: widget.user.name),
+            backgroundColor: Figma.lavenderDark,
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.edit_outlined),
+            label: Text('Share a tip', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
+          ),
+        2 => FloatingActionButton.extended(
+            onPressed: () => showSubmitEventSheet(context, posts: widget.posts, uid: uid),
+            backgroundColor: Figma.lavenderDark,
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.add),
+            label: Text('Submit event', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
+          ),
+        _ => null,
+      },
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
@@ -236,41 +268,51 @@ class _CommunityScreenState extends State<CommunityScreen> {
             Text('Community', style: Figma.heading(30)),
             const SizedBox(height: 4),
             Text('See what organizations are looking for, and find a home for your clothes.', style: Figma.body(15)),
-            if (widget.user.isOrganization) ...[
-              const SizedBox(height: 18),
-              _myWishlist(),
-            ],
-            const SizedBox(height: 20),
-            SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 0, label: Text('Wanted')),
-                ButtonSegment(value: 1, label: Text('Up for grabs')),
-                ButtonSegment(value: 2, label: Text('My claims')),
-              ],
-              selected: {_tab},
-              showSelectedIcon: false,
-              onSelectionChanged: (s) => setState(() => _tab = s.first),
-              style: SegmentedButton.styleFrom(
-                selectedBackgroundColor: Figma.pink,
-                selectedForegroundColor: Figma.ink,
-                foregroundColor: Figma.inkSoft,
-                textStyle: Figma.body(15, weight: FontWeight.w600),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(communityTabHelp[_tab], style: Figma.body(14)),
             const SizedBox(height: 14),
-            if (_tab == 0) ...[
-              ...demoWishlists.map(_wishlistTile),
-              const SizedBox(height: 12),
-              Text('These are sample entries for this demo.', style: Figma.body(12, color: Figma.muted), textAlign: TextAlign.center),
-            ] else if (_tab == 1)
-              _upForGrabs()
-            else
-              StreamBuilder<List<SortRecord>>(
-                stream: _listings,
-                builder: (context, snapshot) => _myClaims(snapshot.data ?? const [], widget.user.uid),
+            SectionTabs(labels: const ['Items', 'Tips', 'Events'], selected: _section, onSelected: (i) => setState(() => _section = i)),
+            if (_section == 1) ...[
+              const SizedBox(height: 16),
+              TipsSection(stream: _tips ??= widget.posts.tips(uid), uid: uid, posts: widget.posts),
+            ] else if (_section == 2) ...[
+              const SizedBox(height: 16),
+              EventsSection(stream: _events ??= widget.posts.events(uid), uid: uid, posts: widget.posts),
+            ] else ...[
+              if (widget.user.isOrganization) ...[
+                const SizedBox(height: 18),
+                _myWishlist(),
+              ],
+              const SizedBox(height: 20),
+              SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: 0, label: Text('Wanted')),
+                  ButtonSegment(value: 1, label: Text('Up for grabs')),
+                  ButtonSegment(value: 2, label: Text('My claims')),
+                ],
+                selected: {_tab},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => setState(() => _tab = s.first),
+                style: SegmentedButton.styleFrom(
+                  selectedBackgroundColor: Figma.pink,
+                  selectedForegroundColor: Figma.ink,
+                  foregroundColor: Figma.inkSoft,
+                  textStyle: Figma.body(15, weight: FontWeight.w600),
+                ),
               ),
+              const SizedBox(height: 10),
+              Text(communityTabHelp[_tab], style: Figma.body(14)),
+              const SizedBox(height: 14),
+              if (_tab == 0) ...[
+                ...demoWishlists.map(_wishlistTile),
+                const SizedBox(height: 12),
+                Text('These are sample entries for this demo.', style: Figma.body(12, color: Figma.muted), textAlign: TextAlign.center),
+              ] else if (_tab == 1)
+                _upForGrabs()
+              else
+                StreamBuilder<List<SortRecord>>(
+                  stream: _listings,
+                  builder: (context, snapshot) => _myClaims(snapshot.data ?? const [], widget.user.uid),
+                ),
+            ],
           ],
         ),
       ),
@@ -308,12 +350,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: Figma.card(Figma.pink, radius: 16),
+      decoration: softCardDecoration(),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CircleAvatar(
-          backgroundColor: Colors.white,
-          child: const Icon(Icons.storefront_outlined, color: Figma.ink),
-        ),
+        const IconBadge(Icons.storefront_outlined),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -355,9 +394,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               mine: r.userId == uid,
               onClaim: () => _claimReal(r),
               onCancel: r.claimedBy == uid ? () => _cancelReal(r) : null,
-              onTap: r.userId == uid
-                  ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r)))
-                  : null,
+              onTap: r.userId == uid ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))) : null,
             ),
           if (real.isEmpty && snapshot.connectionState != ConnectionState.waiting)
             Padding(
@@ -374,9 +411,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
           ),
           for (final l in demoListings)
             _grabCard(
-              photo: l.image != null
-                  ? ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(l.image!, fit: BoxFit.cover))
-                  : const GarmentPhoto(),
+              photo:
+                  l.image != null ? ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(l.image!, fit: BoxFit.cover)) : const GarmentPhoto(),
               title: l.title,
               tags: [l.itemType, 'Size ${l.size}', l.condition, 'Sorty says: ${l.recommendation}'],
               wantedBy: l.wantedBy,
@@ -409,11 +445,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2DDE6)),
-          ),
+          decoration: softCardDecoration(),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             AspectRatio(aspectRatio: 4 / 3, child: Padding(padding: const EdgeInsets.all(8), child: photo)),
             Padding(
@@ -443,10 +475,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ],
                 Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   if (claimed && onCancel != null) ...[
-                    Text('Claimed by you ✓', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600)),
-                    TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orange, weight: FontWeight.w600))),
+                    Text('Claimed by you ✓', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600)),
+                    TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600))),
                   ] else if (claimed)
-                    Text('Claimed ✓', style: Figma.body(14, color: const Color(0xFF5E9E6E), weight: FontWeight.w600))
+                    Text('Claimed ✓', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600))
                   else if (mine)
                     Text('Your item', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600))
                   else
