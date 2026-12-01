@@ -138,6 +138,13 @@ class FakePosts extends CommunityPosts {
     return succeed;
   }
 
+  final List<String> likes = [];
+  @override
+  Future<bool> setLike({required String tipId, required String uid, required bool liked}) async {
+    likes.add('${liked ? '+' : '-'}$tipId');
+    return succeed;
+  }
+
   @override
   Future<bool> deleteTip(String id) async {
     deleted.add(id);
@@ -157,8 +164,8 @@ class FakePosts extends CommunityPosts {
   }
 }
 
-Tip tip(String id, {String userId = 'someone', String status = 'approved', String text = 'Wash dark jeans inside out.'}) =>
-    Tip(id: id, userId: userId, authorName: userId == 'me' ? 'Sam' : 'Alex', text: text, status: status, createdAt: DateTime(2026, 11, 20));
+Tip tip(String id, {String userId = 'someone', String status = 'approved', String text = 'Wash dark jeans inside out.', List<String> likedBy = const []}) =>
+    Tip(id: id, userId: userId, authorName: userId == 'me' ? 'Sam' : 'Alex', text: text, status: status, createdAt: DateTime(2026, 11, 20), likedBy: likedBy);
 
 /// A Resell result with a price range, item type and damage, so every part of the result card shows.
 SortData resellSort() => SortData(

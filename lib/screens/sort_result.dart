@@ -278,10 +278,12 @@ class _SortResultScreenState extends State<SortResultScreen> {
         if (!didPop) Navigator.pop(context, _accepted);
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Figma.page,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: Figma.page,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
+          scrolledUnderElevation: 0,
           leading: IconButton(
             tooltip: 'Back',
             icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Figma.ink, size: 32),
@@ -290,10 +292,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
-              Text('Your result', style: Figma.heading(30)),
-              const SizedBox(height: 20),
+              const PageHeader('Your result', subtitle: 'What we suggest, and your other options'),
               if (_itemSave != SaveResult.saved || _choiceUnsaved) _saveBanner(),
               Reveal(child: _summary()),
               const SizedBox(height: 12),
@@ -307,7 +308,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
               const SizedBox(height: 20),
               _bigButton(
                 _accepted ? (_keeping ? 'KEEPING IT ✓' : 'ACCEPTED ✓') : _keeping ? 'KEEP & WEAR IT' : 'ACCEPT: ${_choice.toUpperCase()}',
-                Figma.lavender,
+                _accepted ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
                 _accepted || _rejecting ? null : _accept,
               ),
               if (_accepted) ...[
@@ -322,16 +323,11 @@ class _SortResultScreenState extends State<SortResultScreen> {
               _shareRow(),
               const SizedBox(height: 16),
               if (_accepted) ...[
-                _bigButton('SORT ANOTHER ITEM', Figma.lavender, () => Navigator.pop(context, true)),
+                _bigButton('SORT ANOTHER ITEM', Icons.photo_camera_outlined, () => Navigator.pop(context, true)),
                 const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed: _backHome,
-                  icon: const Icon(Icons.home_outlined, size: 20),
-                  label: Text('Back to Home', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
-                  style: Figma.secondaryButton.copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48))),
-                ),
+                _plainButton('Back to Home', Icons.home_outlined, _backHome),
               ] else
-                _bigButton(_rejecting ? 'SAVING…' : 'REJECT', Figma.orange, _rejecting ? null : _reject),
+                _plainButton(_rejecting ? 'SAVING…' : 'REJECT', Icons.close_rounded, _rejecting ? null : _reject),
             ],
           ),
         ),
@@ -441,8 +437,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   Widget _keepNote() {
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: Figma.card(Figma.cream, radius: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: Figma.card(Figma.lilac, radius: 16),
       child: Text(
         'It’s back in your closet. Wearing clothes for longer is one of the simplest ways to cut fashion waste. '
         'We don’t count it as impact, since nothing left the house.',
@@ -460,9 +456,11 @@ class _SortResultScreenState extends State<SortResultScreen> {
         : 'about $kg kg of clothing kept out of landfill';
     final done = ImpactService.doneLabel(_choice, offered: _wishlistChoice == 'offer');
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: Figma.card(Figma.cream, radius: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: Figma.card(Figma.mint, radius: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.eco_outlined, color: Figma.greenText, size: 22),
+        const SizedBox(height: 6),
         Text(
           _completed ? 'Added to your impact: $what.' : 'Once it’s done, this adds $what to your impact.',
           style: Figma.body(15, color: Figma.ink),
@@ -478,7 +476,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClearOutBagScreen())),
-              style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+              style: primaryButton(),
               child: Text('Open my clear-out bag', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
             ),
             FilledButton(
@@ -494,7 +492,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   Widget _optionsList() {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Your options', style: Figma.heading(21)),
+      Semantics(header: true, child: Text('Your options', style: Figma.heading(22, weight: FontWeight.w700))),
       const SizedBox(height: 2),
       Text(_accepted ? 'You chose $_choice.' : 'Go with our pick, or choose another.', style: Figma.body(13, color: Figma.muted)),
       const SizedBox(height: 10),
@@ -538,9 +536,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: selected ? Figma.pink : Colors.white,
+              color: selected ? Figma.lilac : Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: selected ? Figma.lavenderDark : const Color(0xFFE2DDE6), width: selected ? 2 : 1),
+              border: Border.all(color: selected ? Figma.lavenderDark : Figma.outline, width: selected ? 2 : 1),
+              boxShadow: selected ? null : softShadow,
             ),
             child: Row(children: [
               IconBadge(icon, color: color, size: 42),
@@ -553,8 +552,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: Figma.card(Figma.lavender, radius: 10),
-                        child: Text('Recommended', style: Figma.body(11, color: Figma.ink, weight: FontWeight.w600)),
+                        decoration: Figma.card(Figma.lavenderDark, radius: 10),
+                        child: Text('Recommended', style: Figma.body(12, color: Colors.white, weight: FontWeight.w700)),
                       ),
                     ],
                   ]),
@@ -632,21 +631,39 @@ class _SortResultScreenState extends State<SortResultScreen> {
     );
   }
 
-  Widget _bigButton(String label, Color color, VoidCallback? onTap) {
+  /// `main`'s solid Accept button, with an icon.
+  Widget _bigButton(String label, IconData icon, VoidCallback? onTap) {
     return SizedBox(
       height: 54,
-      child: ElevatedButton(
+      child: FilledButton.icon(
         onPressed: onTap,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          disabledBackgroundColor: color.withValues(alpha: 0.6),
-          foregroundColor: Figma.ink,
-          disabledForegroundColor: Figma.ink,
-          elevation: onTap == null ? 0 : 3,
-          shadowColor: Figma.shadow,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Figma.radiusSmall + 2)),
+        icon: Icon(icon, size: 22),
+        label: Text(label, style: Figma.body(17, color: Colors.white, weight: FontWeight.w700)),
+        style: FilledButton.styleFrom(
+          backgroundColor: Figma.lavenderDark,
+          disabledBackgroundColor: Figma.lavenderDark.withValues(alpha: 0.75),
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        child: Text(label, style: Figma.heading(22, weight: FontWeight.w600)),
+      ),
+    );
+  }
+
+  /// `main`'s quieter second button: grey-white with an outline.
+  Widget _plainButton(String label, IconData icon, VoidCallback? onTap) {
+    return SizedBox(
+      height: 54,
+      child: OutlinedButton.icon(
+        onPressed: onTap,
+        icon: Icon(icon, size: 22, color: Figma.inkSoft),
+        label: Text(label, style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700)),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          side: const BorderSide(color: Figma.outline, width: 1.5),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
       ),
     );
   }
@@ -661,21 +678,14 @@ class _SortResultScreenState extends State<SortResultScreen> {
   }
 
   Widget _shareRow() {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
+    return LinkCard(
+      icon: Icons.ios_share_rounded,
+      title: 'Share on your socials',
+      subtitle: 'Tag @dreamstill',
+      color: const Color(0xFFC2416B),
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => ShareScreen(photo: widget.photo, decision: _choice, itemType: _sort.itemType)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        child: Row(children: [
-          const Icon(Icons.camera_alt_outlined, size: 30, color: Figma.ink),
-          const SizedBox(width: 6),
-          const Icon(Icons.facebook, size: 30, color: Figma.ink),
-          const SizedBox(width: 12),
-          Text('share on your socials', style: Figma.body(16, color: Figma.ink)),
-        ]),
       ),
     );
   }

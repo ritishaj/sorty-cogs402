@@ -35,7 +35,7 @@ void _flow(String name, Future<void> Function(WidgetTester) body) {
 }
 
 /// The title of whichever tab is showing. Hidden tabs are skipped by finders.
-const _tabMarkers = ['How can we help you today?', 'Let’s get to it', 'My clothes', 'Community', 'Profile'];
+const _tabMarkers = ['Ready to sort your clothes?', 'Sort your clothes', 'My clothes', 'Community', 'Profile'];
 const _tabNames = ['Home', 'Sort', 'My clothes', 'Community', 'Profile'];
 
 void main() {
@@ -48,7 +48,7 @@ void main() {
 
   _flow('the first screen button opens sign-in', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: StartScreen()));
-    await tester.tap(find.text('divert your clothes now'));
+    await tester.tap(find.text('Divert your clothes now'));
     await tester.pumpAndSettle();
     expect(find.byType(WelcomeScreen), findsOneWidget);
   });

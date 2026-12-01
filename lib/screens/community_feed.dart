@@ -5,7 +5,7 @@ import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/soft_ui.dart';
 
-/// Community → Tips and Events, laid out like the `develop` branch's tabs but
+/// Community → Tips and Events, styled after `main`'s Community page but
 /// stored in Firebase. Posts are reviewed before everyone sees them.
 
 const _months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -93,7 +93,7 @@ class TipsSection extends StatelessWidget {
               child: Text('No tips yet. Be the first to share one!', style: Figma.body(15), textAlign: TextAlign.center),
             ),
           for (final t in tips) ...[
-            Reveal(child: _TipCard(tip: t, mine: t.userId == uid, onDelete: () => _delete(context, t))),
+            Reveal(child: TipCard(tip: t, uid: uid, posts: posts, onDelete: () => _delete(context, t))),
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 72), // room for the Share a tip button
@@ -111,38 +111,121 @@ class TipsSection extends StatelessWidget {
   }
 }
 
-class _TipCard extends StatelessWidget {
-  const _TipCard({required this.tip, required this.mine, required this.onDelete});
+/// Pastel card colours and matching icon colours, used in turn for events
+/// and initiatives (as on `main`).
+const List<(Color, Color)> communityTints = [
+  (Figma.lilac, Figma.lavenderDark),
+  (Figma.mint, Color(0xFF4C8059)),
+  (Figma.cream, Figma.orangeText),
+  (Figma.sky, Color(0xFF4376BA)),
+];
+
+/// An icon that fits what the event is about.
+IconData eventIcon(String title) {
+  final t = title.toLowerCase();
+  if (t.contains('swap')) return Icons.swap_horiz_rounded;
+  if (t.contains('repair') || t.contains('mend') || t.contains('fix')) return Icons.build_outlined;
+  if (t.contains('workshop') || t.contains('class')) return Icons.design_services_outlined;
+  if (t.contains('clean')) return Icons.eco_outlined;
+  return Icons.event_outlined;
+}
+
+/// One tip, as on `main`: an initial in a tinted square, the author, a heart
+/// with the number of likes, and the tip. Approved tips can be liked.
+class TipCard extends StatefulWidget {
+  const TipCard({super.key, required this.tip, required this.uid, required this.posts, this.onDelete});
   final Tip tip;
-  final bool mine;
-  final VoidCallback onDelete;
+  final String uid;
+  final CommunityPosts posts;
+  final VoidCallback? onDelete;
+
+  @override
+  State<TipCard> createState() => _TipCardState();
+}
+
+class _TipCardState extends State<TipCard> {
+  /// Shown straight away; the live data catches up.
+  bool? _liked;
+
+  @override
+  void didUpdateWidget(TipCard old) {
+    super.didUpdateWidget(old);
+    if (old.tip.likedBy != widget.tip.likedBy) _liked = null;
+  }
+
+  Future<void> _toggle(bool liked) async {
+    setState(() => _liked = !liked);
+    final ok = await widget.posts.setLike(tipId: widget.tip.id, uid: widget.uid, liked: !liked);
+    if (!ok && mounted) {
+      setState(() => _liked = liked);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save your like. Check your connection.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final tip = widget.tip;
+    final mine = tip.userId == widget.uid;
+    final storedLike = tip.likedBy.contains(widget.uid);
+    final liked = _liked ?? storedLike;
+    final likes = tip.likes + (liked == storedLike ? 0 : (liked ? 1 : -1));
+    final tint = communityTints[tip.authorName.hashCode.abs() % communityTints.length].$2;
     final d = tip.createdAt;
-    return SoftCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          CircleAvatar(
-            radius: 16,
-            backgroundColor: Figma.lavender.withValues(alpha: 0.35),
-            child: Text(tip.authorName.isEmpty ? '?' : tip.authorName[0].toUpperCase(), style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(mine ? '${tip.authorName} (you)' : tip.authorName, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
-          ),
-          if (d != null) Text('${_months[d.month - 1][0]}${_months[d.month - 1].substring(1).toLowerCase()} ${d.day}', style: Figma.body(13, color: Figma.muted)),
-          if (mine)
-            IconButton(
-              tooltip: 'Delete your tip',
-              onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline, color: Figma.orangeText),
-            ),
-        ]),
-        if (tip.pending) ...[const SizedBox(height: 6), _pendingChip()],
-        const SizedBox(height: 8),
-        Text(tip.text, style: Figma.body(16, color: Figma.ink)),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+      decoration: softCardDecoration(radius: 16),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: tint.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(12)),
+          child: Text(tip.authorName.isEmpty ? '?' : tip.authorName[0].toUpperCase(), style: Figma.body(17, color: tint, weight: FontWeight.w700)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                child: Text(mine ? '${tip.authorName} (you)' : tip.authorName, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+              ),
+              if (d != null) Text('${_months[d.month - 1][0]}${_months[d.month - 1].substring(1).toLowerCase()} ${d.day}', style: Figma.body(13, color: Figma.muted)),
+            ]),
+            if (tip.pending) ...[const SizedBox(height: 4), _pendingChip()],
+            const SizedBox(height: 4),
+            Text(tip.text, style: Figma.body(15, color: Figma.ink).copyWith(height: 1.35)),
+            const SizedBox(height: 2),
+            Row(children: [
+              if (!tip.pending)
+                Semantics(
+                  container: true,
+                  button: true,
+                  toggled: liked,
+                  label: liked ? 'Unlike this tip, $likes likes' : 'Like this tip, $likes likes',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => _toggle(liked),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 20, color: liked ? const Color(0xFFC2416B) : Figma.inkSoft),
+                        const SizedBox(width: 4),
+                        Text('$likes', style: Figma.body(14, color: Figma.inkSoft, weight: FontWeight.w600)),
+                      ]),
+                    ),
+                  ),
+                ),
+              const Spacer(),
+              if (mine && widget.onDelete != null)
+                IconButton(
+                  tooltip: 'Delete your tip',
+                  onPressed: widget.onDelete,
+                  icon: const Icon(Icons.delete_outline, color: Figma.orangeText),
+                ),
+            ]),
+          ]),
+        ),
       ]),
     );
   }
@@ -253,8 +336,8 @@ class EventsSection extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Clothing swaps, repair cafés and workshops. Events are checked before everyone can see them.', style: Figma.body(14)),
           const SizedBox(height: 14),
-          for (final e in all) ...[
-            Reveal(child: _EventCard(event: e, mine: e.userId == uid && !e.sample, onDelete: () => _delete(context, e))),
+          for (final (i, e) in all.indexed) ...[
+            Reveal(child: _EventCard(event: e, mine: e.userId == uid && !e.sample, onDelete: () => _delete(context, e), tint: communityTints[i % communityTints.length])),
             const SizedBox(height: 12),
           ],
           if (snapshot.hasError)
@@ -277,10 +360,11 @@ class EventsSection extends StatelessWidget {
 }
 
 class _EventCard extends StatelessWidget {
-  const _EventCard({required this.event, required this.mine, required this.onDelete});
+  const _EventCard({required this.event, required this.mine, required this.onDelete, required this.tint});
   final CommunityEvent event;
   final bool mine;
   final VoidCallback onDelete;
+  final (Color, Color) tint;
 
   void _addToCalendar() => launchUrl(
         googleCalendarUrl(
@@ -303,8 +387,9 @@ class _EventCard extends StatelessWidget {
         Container(
           width: 54,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(color: Figma.lavender.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
           child: Column(children: [
+            Icon(eventIcon(event.title), size: 18, color: tint.$2),
             Text('${d.day}', style: Figma.heading(24, weight: FontWeight.w700)),
             Text(_months[d.month - 1], style: Figma.body(12, color: Figma.ink, weight: FontWeight.w700)),
           ]),
@@ -343,10 +428,10 @@ class _EventCard extends StatelessWidget {
       ]),
     );
     return Material(
-      color: Colors.white,
+      color: tint.$1,
       borderRadius: BorderRadius.circular(18),
       child: Ink(
-        decoration: softCardDecoration(),
+        decoration: BoxDecoration(color: tint.$1, borderRadius: BorderRadius.circular(18)),
         child: link == null
             ? card
             : InkWell(

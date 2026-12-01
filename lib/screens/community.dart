@@ -10,6 +10,7 @@ import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/screens/community_feed.dart';
+import 'package:sorty/screens/community_hub.dart';
 import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/widgets/soft_ui.dart';
 
@@ -20,8 +21,9 @@ const List<String> communityTabHelp = [
   'Items you’ve claimed and the pick-up hub you chose.',
 ];
 
-/// Community board (no Figma frame yet). Wishlists and listings are mock data
-/// for the user-testing walkthrough. Only organizations post wishlists; an
+/// Community, laid out like `main`'s Community page: a Hub with events, tips,
+/// local initiatives and ways to get involved, then Items, Tips and Events.
+/// Wishlists and sample listings are mock data for the user-testing walkthrough. Only organizations post wishlists; an
 /// organization's own wishlist is saved to its profile.
 class CommunityScreen extends StatefulWidget {
   const CommunityScreen({super.key, required this.user, this.listings, this.posts = const CommunityPosts()});
@@ -39,7 +41,7 @@ class CommunityScreen extends StatefulWidget {
 
 class _CommunityScreenState extends State<CommunityScreen> {
   int _tab = 0; // 0 = wanted, 1 = up for grabs, 2 = my claims
-  int _section = 0; // 0 = items (the three tabs above), 1 = tips, 2 = events
+  int _section = 0; // 0 = hub, 1 = items (the three tabs above), 2 = tips, 3 = events
   /// Opened the first time each section is shown.
   Stream<List<Tip>>? _tips;
   Stream<List<CommunityEvent>>? _events;
@@ -210,7 +212,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     Widget row(Widget photo, String title, String hub, VoidCallback onCancel) => Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
-          decoration: Figma.card(Figma.cream, radius: 20),
+          decoration: softCardDecoration(radius: 16),
           child: Row(children: [
             SizedBox(width: 56, height: 56, child: photo),
             const SizedBox(width: 12),
@@ -240,18 +242,20 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   Widget build(BuildContext context) {
     final uid = widget.user.uid;
+    void shareTip() => showShareTipSheet(context, posts: widget.posts, uid: uid, profileName: widget.user.name);
+    void submitEvent() => showSubmitEventSheet(context, posts: widget.posts, uid: uid);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Figma.page,
       floatingActionButton: switch (_section) {
-        1 => FloatingActionButton.extended(
-            onPressed: () => showShareTipSheet(context, posts: widget.posts, uid: uid, profileName: widget.user.name),
+        2 => FloatingActionButton.extended(
+            onPressed: shareTip,
             backgroundColor: Figma.lavenderDark,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.edit_outlined),
             label: Text('Share a tip', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
           ),
-        2 => FloatingActionButton.extended(
-            onPressed: () => showSubmitEventSheet(context, posts: widget.posts, uid: uid),
+        3 => FloatingActionButton.extended(
+            onPressed: submitEvent,
             backgroundColor: Figma.lavenderDark,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add),
@@ -261,19 +265,39 @@ class _CommunityScreenState extends State<CommunityScreen> {
       },
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
-            Align(alignment: Alignment.centerRight, child: ProfileAvatar(user: widget.user)),
-            const SizedBox(height: 12),
-            Text('Community', style: Figma.heading(30)),
-            const SizedBox(height: 4),
-            Text('See what organizations are looking for, and find a home for your clothes.', style: Figma.body(15)),
+            // `main`'s header: title and line on the left, a badge on the right.
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Semantics(header: true, child: Text('Community', style: Figma.heading(30, weight: FontWeight.w700))),
+                  const SizedBox(height: 4),
+                  Text('Connect, share and find a home for your clothes.', style: Figma.body(15)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              const IconBadge(Icons.groups_outlined, size: 46),
+              ProfileAvatar(user: widget.user),
+            ]),
             const SizedBox(height: 14),
-            SectionTabs(labels: const ['Items', 'Tips', 'Events'], selected: _section, onSelected: (i) => setState(() => _section = i)),
-            if (_section == 1) ...[
+            SectionTabs(labels: const ['Hub', 'Items', 'Tips', 'Events'], selected: _section, onSelected: (i) => setState(() => _section = i)),
+            if (_section == 0) ...[
+              const SizedBox(height: 20),
+              CommunityHub(
+                tips: _tips ??= widget.posts.tips(uid),
+                events: _events ??= widget.posts.events(uid),
+                listings: _listings,
+                uid: uid,
+                posts: widget.posts,
+                onShareTip: shareTip,
+                onSubmitEvent: submitEvent,
+                onOpenSection: (i) => setState(() => _section = i),
+              ),
+            ] else if (_section == 2) ...[
               const SizedBox(height: 16),
               TipsSection(stream: _tips ??= widget.posts.tips(uid), uid: uid, posts: widget.posts),
-            ] else if (_section == 2) ...[
+            ] else if (_section == 3) ...[
               const SizedBox(height: 16),
               EventsSection(stream: _events ??= widget.posts.events(uid), uid: uid, posts: widget.posts),
             ] else ...[
@@ -292,9 +316,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 showSelectedIcon: false,
                 onSelectionChanged: (s) => setState(() => _tab = s.first),
                 style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: Figma.pink,
-                  selectedForegroundColor: Figma.ink,
+                  backgroundColor: Colors.white,
+                  selectedBackgroundColor: Figma.lavenderDark,
+                  selectedForegroundColor: Colors.white,
                   foregroundColor: Figma.inkSoft,
+                  side: const BorderSide(color: Figma.outline),
                   textStyle: Figma.body(15, weight: FontWeight.w600),
                 ),
               ),
@@ -347,12 +373,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Widget _wishlistTile(WishlistEntry w) {
+    final tint = communityTints[demoWishlists.indexOf(w).abs() % communityTints.length];
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: softCardDecoration(),
+      decoration: Figma.card(tint.$1, radius: 16),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const IconBadge(Icons.storefront_outlined),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+          child: Icon(Icons.storefront_outlined, color: tint.$2, size: 22),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -458,11 +489,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final tag in tags)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: Figma.card(Figma.cream, radius: 12),
-                      child: Text(tag, style: Figma.body(12, color: Figma.ink)),
-                    ),
+                    TagChip(tag),
                 ]),
                 const SizedBox(height: 10),
                 if (wantedBy > 0) ...[

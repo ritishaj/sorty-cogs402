@@ -34,6 +34,20 @@ void main() {
     for (final d in ['Resell', 'Donate', 'Recycle', 'Repair']) ('white text on the $d result card', white, decisionColor(d), 4.5),
     ('orange text on damage chips', Figma.orangeText, Figma.peach, 4.5),
     ('dark text on grey chips', Figma.ink, const Color(0xFFF3F0F5), 4.5),
+    ('body text on the off-white page', Figma.inkSoft, Figma.page, 4.5),
+    ('hints on the off-white page', Figma.muted, Figma.page, 4.5),
+    for (final (n, c) in [('mint', Figma.mint), ('sky', Figma.sky), ('lilac', Figma.lilac), ('cream', Figma.cream)]) ('body text on $n tiles', Figma.inkSoft, c, 4.5),
+    ('green text on mint (impact card)', Figma.greenText, Figma.mint, 4.5),
+    ('white text on the purple banner (dark end)', white, Figma.heroGradient.colors.last, 4.5),
+    ('purple text on the white banner button', Figma.lavenderDark, white, 4.5),
+    ('tip banner small text', const Color(0xFFD9D3E3), const Color(0xFF2E2742), 4.5),
+    ('purple text on lilac (Required, Share pill)', Figma.lavenderDark, Figma.lilac, 4.5),
+    ('hints in grey inputs', Figma.muted, const Color(0xFFF1EEF4), 4.5),
+    ('error text on its pink box', const Color(0xFFB3261E), const Color(0xFFFCE8E6), 4.5),
+    ('liked heart count colour on white', const Color(0xFFC2416B), white, 3),
+    ('white text on purple selected chips', white, Figma.lavenderDark, 4.5),
+    ('group labels on the page', Figma.muted, Figma.page, 4.5),
+    for (final (n, c) in [('lilac', Figma.lilac), ('mint', Figma.mint), ('cream', Figma.cream), ('sky', Figma.sky)]) ('dark text on $n community cards', Figma.ink, c, 4.5),
   ];
 
   for (final (name, fg, bg, needed) in pairs) {

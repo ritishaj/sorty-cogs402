@@ -56,7 +56,7 @@ const List<String> materialChoices = [
   'Other',
 ];
 
-class _SortClothesScreenState extends State<SortClothesScreen> {
+class _SortClothesScreenState extends State<SortClothesScreen> with SingleTickerProviderStateMixin {
   final ImagePicker _picker = ImagePicker();
   final _brandController = TextEditingController();
   XFile? _front;
@@ -70,6 +70,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   bool _noDamage = false;
   /// Lasts until the form is reset, so a rescan updates the same record.
   SortSession _session = SortSession(const Uuid().v4());
+  /// The short "Analysis" step after Scan now (from `main`). It walks through
+  /// what the advice is based on, then opens the result.
+  late final AnimationController _analysis = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+  bool _analyzing = false;
 
   @override
   void initState() {
@@ -79,6 +83,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
 
   @override
   void dispose() {
+    _analysis.dispose();
     _brandController.dispose();
     for (final m in _materials) {
       m.name.dispose();
@@ -137,7 +142,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
   void _choosePhoto(_Side side) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Figma.page,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -218,11 +223,24 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       reason: result.reason,
     );
 
+    // With reduced motion on, go straight to the result.
+    if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      setState(() => _analyzing = true);
+      try {
+        await _analysis.forward(from: 0).orCancel;
+      } on TickerCanceled {
+        return;
+      }
+    }
+    if (!mounted) return;
     final finished = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => SortResultScreen(sortData: sortData, photo: _front, session: _session, gateway: widget.gateway)),
     );
-    if (finished == true && mounted) _reset();
+    if (!mounted) return;
+    setState(() => _analyzing = false);
+    _analysis.reset();
+    if (finished == true) _reset();
   }
 
   @override
@@ -236,39 +254,40 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
           excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
             children: [
-              Text('Let’s get to it', style: Figma.heading(28)),
+              Semantics(header: true, child: Text('Sort your clothes', style: Figma.heading(30, weight: FontWeight.w700))),
               const SizedBox(height: 4),
               Text('Photos of both sides, then a few details.', style: Figma.body(15)),
               const SizedBox(height: 18),
+              _photoBox(_Side.front),
+              const SizedBox(height: 12),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: _photoBox(_Side.front)),
-                const SizedBox(width: 10),
                 Expanded(child: _photoBox(_Side.back)),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(child: _photoBox(_Side.tag)),
               ]),
               const SizedBox(height: 18),
               SizedBox(
                 height: 58,
                 child: FilledButton(
-                  onPressed: _scan,
+                  onPressed: _analyzing ? null : _scan,
                   style: FilledButton.styleFrom(
-                    backgroundColor: Figma.lavender,
-                    foregroundColor: Figma.ink,
-                    elevation: 3,
-                    shadowColor: Figma.shadow,
+                    backgroundColor: Figma.lavenderDark,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: Figma.lavenderDark.withValues(alpha: 0.75),
+                    disabledForegroundColor: Colors.white,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
                     _front == null ? 'Add the front' : _back == null ? 'Add the back' : 'Scan now',
-                    style: Figma.heading(26, weight: FontWeight.w600),
+                    style: Figma.heading(24, color: Colors.white, weight: FontWeight.w700),
                   ),
                 ),
               ),
               const SizedBox(height: 6),
-              Center(
+              if (_analyzing) _analysisCard() else Center(
                 child: Text(
                   _front == null
                       ? 'Add the front and back. Lay the item flat or hang it, show all of it, and use good light.'
@@ -351,49 +370,119 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
     );
   }
 
-  /// A square photo slot (Front, Back or Brand tag) with its name underneath.
+  /// A photo slot, as on `main`: the front is the big box, the back and brand
+  /// tag sit underneath as smaller cards with their name on the photo.
   Widget _photoBox(_Side side) {
     final photo = switch (side) { _Side.front => _front, _Side.back => _back, _Side.tag => _tag };
     final name = side.label.toLowerCase();
+    final big = side == _Side.front;
+    final radius = BorderRadius.circular(big ? 20 : 16);
     return Semantics(
       button: true,
       label: photo == null ? 'Add a photo of the $name' : 'Change the $name photo',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: () => _choosePhoto(side),
-        child: Column(children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              decoration: BoxDecoration(
-                color: photo == null ? Figma.pink : null,
-                borderRadius: BorderRadius.circular(18),
-                border: photo == null ? Border.all(color: Figma.lavender, width: 1.5) : null,
-                boxShadow: photo == null ? null : softShadow,
-                image: photo != null ? DecorationImage(image: localPhoto(photo), fit: BoxFit.cover) : null,
-              ),
-              child: photo == null
-                  ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Icon(Icons.add_a_photo_outlined, size: 30, color: Figma.ink),
-                      const SizedBox(height: 4),
-                      Text(side.required ? 'Required' : 'Optional',
-                          style: Figma.body(12, color: side.required ? Figma.ink : Figma.inkSoft, weight: side.required ? FontWeight.w700 : FontWeight.w400)),
-                    ])
-                  : const Align(
-                      alignment: Alignment.topRight,
-                      child: Padding(
-                        padding: EdgeInsets.all(6),
-                        child: CircleAvatar(radius: 13, backgroundColor: Colors.white, child: Icon(Icons.edit, size: 14, color: Figma.ink)),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          height: big ? (photo == null ? 190 : 260) : 120,
+          decoration: BoxDecoration(
+            color: photo == null ? (big ? Figma.lilac : Colors.white) : null,
+            borderRadius: radius,
+            border: photo == null ? Border.all(color: big ? Figma.lavender : Figma.outline, width: big ? 2 : 1.5) : null,
+            boxShadow: photo == null ? null : softShadow,
+            image: photo != null ? DecorationImage(image: localPhoto(photo), fit: BoxFit.cover) : null,
+          ),
+          child: photo == null
+              ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Container(
+                    padding: EdgeInsets.all(big ? 16 : 8),
+                    decoration: BoxDecoration(color: Figma.lavenderDark.withValues(alpha: 0.12), shape: BoxShape.circle),
+                    child: Icon(big ? Icons.camera_alt_rounded : Icons.add_a_photo_outlined, size: big ? 36 : 24, color: Figma.lavenderDark),
+                  ),
+                  SizedBox(height: big ? 10 : 6),
+                  Text(side.label, style: Figma.body(big ? 17 : 15, color: Figma.ink, weight: FontWeight.w700)),
+                  Text(side.required ? 'Required' : 'Optional',
+                      style: Figma.body(13, color: side.required ? Figma.lavenderDark : Figma.muted, weight: side.required ? FontWeight.w700 : FontWeight.w400)),
+                ])
+              : Stack(children: [
+                  // Name on a dark fade along the bottom, so it reads on any photo.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(10, 16, 10, 8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black.withValues(alpha: 0.65), Colors.transparent]),
+                        borderRadius: BorderRadius.vertical(bottom: radius.bottomLeft),
                       ),
+                      child: Text(side.label, style: Figma.body(14, color: Colors.white, weight: FontWeight.w700)),
                     ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(side.label, style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
-          ),
-        ]),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(20)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.edit, color: Colors.white, size: 14),
+                        const SizedBox(width: 4),
+                        Text('Change', style: Figma.body(13, color: Colors.white, weight: FontWeight.w600)),
+                      ]),
+                    ),
+                  ),
+                ]),
+        ),
+      ),
+    );
+  }
+
+  /// `main`'s Analysis card: a progress bar that steps through what the
+  /// advice is based on (the damage and brand entered, not the photos).
+  Widget _analysisCard() {
+    final brand = _brandController.text.trim();
+    final told = [
+      if (_damage.isEmpty) 'No damage' else ..._damage.keys,
+      brand.isEmpty ? 'No brand given' : brand,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: SoftCard(
+        child: AnimatedBuilder(
+          animation: _analysis,
+          builder: (context, _) {
+            final t = _analysis.value;
+            final step = t < 0.34
+                ? 'Checking the damage you entered…'
+                : t < 0.67
+                    ? 'Checking the brand…'
+                    : 'Working out your options…';
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(gradient: Figma.heroGradient, borderRadius: BorderRadius.circular(10)),
+                  child: const Icon(Icons.insights_rounded, color: Colors.white, size: 18),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Analysis', style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700))),
+                Text('${(t * 100).round()}%', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600)),
+              ]),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(value: t, minHeight: 6, color: Figma.lavenderDark, backgroundColor: Figma.lilac),
+              ),
+              const SizedBox(height: 8),
+              Semantics(liveRegion: true, child: Text(step, style: Figma.body(14, color: Figma.inkSoft))),
+              const SizedBox(height: 10),
+              Wrap(spacing: 6, runSpacing: 6, children: [for (final x in told) TagChip(x, warning: x != 'No damage' && _damage.containsKey(x))]),
+            ]);
+          },
+        ),
       ),
     );
   }
@@ -404,10 +493,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
       selected: selected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
-      labelStyle: Figma.body(14, color: Figma.ink),
-      selectedColor: Figma.pink,
+      labelStyle: Figma.body(14, color: selected ? Colors.white : Figma.ink, weight: selected ? FontWeight.w700 : FontWeight.w500),
+      selectedColor: Figma.lavenderDark,
       backgroundColor: Colors.white,
-      side: BorderSide(color: selected ? Figma.lavenderDark : const Color(0xFFE2DDE6)),
+      side: BorderSide(color: selected ? Figma.lavenderDark : Figma.outline),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     );
   }
@@ -422,10 +511,11 @@ class _SortClothesScreenState extends State<SortClothesScreen> {
         hintText: hint,
         hintStyle: Figma.body(15, color: Figma.muted),
         filled: true,
-        fillColor: const Color(0xFFF6F3F7),
+        fillColor: const Color(0xFFF1EEF4),
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide.none),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Figma.lavenderDark, width: 2)),
       ),
     );
   }

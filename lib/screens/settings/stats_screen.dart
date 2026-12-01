@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/screens/my_sorts.dart' show decisionColor;
+import 'package:sorty/widgets/soft_ui.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
@@ -36,10 +38,7 @@ class _StatsScreenState extends State<StatsScreen> {
         return;
       }
 
-      final snapshot = await FirebaseFirestore.instance
-          .collection('sorts')
-          .where('userId', isEqualTo: user.uid)
-          .get();
+      final snapshot = await FirebaseFirestore.instance.collection('sorts').where('userId', isEqualTo: user.uid).get();
 
       // Only items the user has dropped off / sold / repaired count (same rule as Profile).
       final done = snapshot.docs.map(SortRecord.fromDoc).where((r) => r.isCompleted).toList();
@@ -83,26 +82,21 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: Figma.ink),
-      ),
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: Figma.lavenderDark))
           : ListView(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: [
-                Text('Your impact', style: Figma.heading(30)),
-                const SizedBox(height: 18),
-                _totalCard(),
+                const PageHeader('Your impact', subtitle: 'What your finished items add up to', icon: Icons.eco_outlined),
+                Reveal(child: _totalCard()),
                 _section('Estimated impact'),
-                _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill'),
-                _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet'),
-                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L', 'of water saved (estimate, if reused)'),
-                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided (estimate, if reused)'),
+                _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', const Color(0xFF4C8059)),
+                _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet', Figma.lavenderDark),
+                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L', 'of water saved (estimate, if reused)',
+                    const Color(0xFF4376BA)),
+                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided (estimate, if reused)', Figma.orangeText),
                 const SizedBox(height: 4),
                 Text(
                   'Counts items you’ve marked as dropped off, sold, repaired or handed over. ${ImpactService.sourcesText}',
@@ -124,30 +118,43 @@ class _StatsScreenState extends State<StatsScreen> {
 
   Widget _totalCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: Figma.card(Figma.lavender, radius: 24),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$_totalSorts item${_totalSorts == 1 ? '' : 's'} done', style: Figma.heading(32, weight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text(
-          _totalSorts == 0
-              ? 'Drop off, sell or repair something to start counting.'
-              : 'Great job keeping clothes in use and out of landfill!',
-          style: Figma.body(15, color: Figma.ink),
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: Figma.heroGradient,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
+      ),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$_totalSorts item${_totalSorts == 1 ? '' : 's'} done', style: Figma.heading(32, color: Colors.white, weight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(
+              _totalSorts == 0 ? 'Drop off, sell or repair something to start counting.' : 'Great job keeping clothes in use and out of landfill!',
+              style: Figma.body(15, color: Colors.white, weight: FontWeight.w500),
+            ),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(14)),
+          child: const Icon(Icons.emoji_events_outlined, color: Colors.white, size: 30),
         ),
       ]),
     );
   }
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 20, 0, 8),
-        child: Text(title, style: Figma.heading(20)),
+        padding: const EdgeInsets.fromLTRB(2, 24, 0, 12),
+        child: Semantics(header: true, child: Text(title, style: Figma.heading(22, weight: FontWeight.w700))),
       );
 
   Widget _breakdownRow(IconData icon, String label, int count) {
     final share = _totalSorts > 0 ? count / _totalSorts : 0.0;
+    final color = decisionColor(label);
     return _pill(Row(children: [
-      Icon(icon, size: 22, color: Figma.ink),
+      IconBadge(icon, color: color),
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -159,16 +166,16 @@ class _StatsScreenState extends State<StatsScreen> {
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: share, minHeight: 6, color: Figma.lavenderDark, backgroundColor: Colors.white),
+            child: LinearProgressIndicator(value: share, minHeight: 8, color: color, backgroundColor: color.withValues(alpha: 0.12)),
           ),
         ]),
       ),
     ]));
   }
 
-  Widget _row(IconData icon, String value, String description) {
+  Widget _row(IconData icon, String value, String description, Color color) {
     return _pill(Row(children: [
-      Icon(icon, size: 22, color: Figma.ink),
+      IconBadge(icon, color: color),
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -181,8 +188,8 @@ class _StatsScreenState extends State<StatsScreen> {
 
   Widget _pill(Widget child) => Container(
         margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: Figma.card(Figma.cream, radius: 24),
+        padding: const EdgeInsets.all(14),
+        decoration: softCardDecoration(radius: 16),
         child: child,
       );
 
@@ -190,9 +197,13 @@ class _StatsScreenState extends State<StatsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: Figma.card(Figma.cream, radius: 24),
+      decoration: Figma.card(Figma.lilac, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('How we calculate this', style: Figma.heading(20)),
+        Row(children: [
+          const Icon(Icons.calculate_outlined, color: Figma.lavenderDark, size: 22),
+          const SizedBox(width: 8),
+          Expanded(child: Text('How we calculate this', style: Figma.heading(20))),
+        ]),
         const SizedBox(height: 8),
         Text(ImpactService.howCalculated, style: Figma.body(14, color: Figma.ink)),
         const SizedBox(height: 8),
@@ -204,9 +215,13 @@ class _StatsScreenState extends State<StatsScreen> {
   Widget _whyItMatters() {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: Figma.card(Figma.pink, radius: 24),
+      decoration: Figma.card(Figma.mint, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Why it matters', style: Figma.heading(20)),
+        Row(children: [
+          const Icon(Icons.eco_outlined, color: Figma.greenText, size: 22),
+          const SizedBox(width: 8),
+          Expanded(child: Text('Why it matters', style: Figma.heading(20))),
+        ]),
         const SizedBox(height: 8),
         Text(
           'By sorting your clothes responsibly, you’re helping to close the loop on textile waste.',

@@ -1,10 +1,8 @@
 import 'package:sorty/screens/welcome/sign_in.dart';
 import 'package:sorty/screens/welcome/sign_up.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:sorty/theme/app_colors.dart';
-
-const Color dreamstillOrange = Color(0xFFD4762C);
+import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/soft_ui.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -18,27 +16,24 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Figma.page,
+      appBar: pageAppBar(),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
             child: Column(
               children: [
-                const SizedBox(height: 20),
                 Container(
                   width: 64, height: 64,
-                  decoration: BoxDecoration(
-                    color: dreamstillOrange.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(Icons.eco, color: dreamstillOrange, size: 32),
+                  decoration: BoxDecoration(gradient: Figma.heroGradient, borderRadius: BorderRadius.circular(20)),
+                  child: const Icon(Icons.checkroom, color: Colors.white, size: 32),
                 ),
                 const SizedBox(height: 16),
-                Text('Welcome to Sorty', style: GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                Semantics(header: true, child: Text('Welcome to Sorty', style: Figma.heading(30, weight: FontWeight.w700))),
                 const SizedBox(height: 4),
-                Text('by Dreamstill', style: GoogleFonts.poppins(fontSize: 14, color: dreamstillOrange, fontWeight: FontWeight.w500)),
+                Text('by DreamStill', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
                 const SizedBox(height: 32),
                 Container(
                   padding: const EdgeInsets.all(24),
@@ -54,7 +49,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   onPressed: () => setState(() => isSignUpForm = !isSignUpForm),
                   child: Text(
                     isSignUpForm ? 'Already have an account? Sign In' : 'Need an account? Sign Up',
-                    style: GoogleFonts.poppins(color: dreamstillOrange, fontWeight: FontWeight.w500, fontSize: 14),
+                    style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700),
                   ),
                 ),
               ],

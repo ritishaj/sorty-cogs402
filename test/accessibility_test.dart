@@ -67,7 +67,7 @@ void main() {
         await t.tap(find.text('ACCEPT: DONATE'));
         await t.pump(const Duration(milliseconds: 500));
       }));
-  testWidgets('community', (t) => check(t, CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([record('a', listed: true, claimedBy: 'me')]))));
+  testWidgets('community', (t) => check(t, CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([record('a', listed: true, claimedBy: 'me')]), posts: FakePosts(tips: [tip('a', likedBy: ['x'])]))));
   for (final name in ['Tips', 'Events']) {
     testWidgets('community $name', (t) => check(
           t,

@@ -222,3 +222,88 @@ class SectionTabs extends StatelessWidget {
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// Page furniture from `main`: off-white pages with a big bold title and a
+// grey line under it, uppercase group labels, grey filled inputs and solid
+// 52px buttons.
+// ---------------------------------------------------------------------------
+
+/// The app bar for pages opened on top of a tab: just the back arrow, on the
+/// page colour. The page's title is a [PageHeader] in the body.
+PreferredSizeWidget pageAppBar({List<Widget>? actions, Color color = Figma.page}) => AppBar(
+      backgroundColor: color,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      iconTheme: const IconThemeData(color: Figma.ink),
+      actions: actions,
+    );
+
+/// A page's title and the line under it, with an optional badge on the right.
+class PageHeader extends StatelessWidget {
+  const PageHeader(this.title, {super.key, this.subtitle, this.icon, this.trailing});
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(header: true, child: Text(title, style: Figma.heading(30, weight: FontWeight.w700))),
+            if (subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(subtitle!, style: Figma.body(15, color: Figma.muted)),
+            ],
+          ]),
+        ),
+        if (icon != null) ...[const SizedBox(width: 12), IconBadge(icon!, size: 46)],
+        if (trailing != null) trailing!,
+      ]),
+    );
+  }
+}
+
+/// A small uppercase label above a group of cards.
+class GroupLabel extends StatelessWidget {
+  const GroupLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 0, 10),
+        child: Semantics(
+          header: true,
+          child: Text(text.toUpperCase(), style: Figma.body(13, color: Figma.muted, weight: FontWeight.w700).copyWith(letterSpacing: 1.2)),
+        ),
+      );
+}
+
+/// A grey filled text field with an optional icon, as on `main`.
+InputDecoration softInput(String hint, {IconData? icon, Widget? suffix}) => InputDecoration(
+      hintText: hint,
+      hintStyle: Figma.body(15, color: Figma.muted),
+      prefixIcon: icon == null ? null : Icon(icon, color: Figma.inkSoft, size: 20),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: const Color(0xFFF1EEF4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Figma.lavenderDark, width: 2)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFB3261E), width: 1.5)),
+    );
+
+/// The main solid purple button.
+ButtonStyle primaryButton({Color color = Figma.lavenderDark}) => FilledButton.styleFrom(
+      backgroundColor: color,
+      foregroundColor: Colors.white,
+      minimumSize: const Size(48, 52),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    );

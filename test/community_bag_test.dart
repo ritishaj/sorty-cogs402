@@ -34,7 +34,9 @@ void main() {
     ];
 
     Future<void> open(WidgetTester tester) async {
-      await tester.pumpWidget(MaterialApp(home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records(listings))));
+      await tester.pumpWidget(MaterialApp(home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records(listings), posts: FakePosts())));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Items'));
       await tester.pumpAndSettle();
     }
 
@@ -118,11 +120,53 @@ void main() {
       return posts;
     }
 
-    flowTest('Items is the default, so the three item tabs work as before', (tester) async {
-      await tester.pumpWidget(MaterialApp(home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records(const []), posts: FakePosts())));
+    flowTest('Hub is the default, laid out like main: events, tips, initiatives, join banner', (tester) async {
+      final soon = DateTime.now().add(const Duration(days: 3));
+      await tester.pumpWidget(MaterialApp(
+        home: CommunityScreen(
+          user: AppUser(uid: 'me', email: 'me@example.com'),
+          listings: records(const []),
+          posts: FakePosts(
+            tips: [tip('a', likedBy: ['x', 'y']), tip('b', text: 'Fold heavy knits.'), tip('c', text: 'Mend small holes early.'), tip('d', text: 'Air-dry wool flat.')],
+            events: [CommunityEvent(id: 'e1', userId: 'someone', title: 'Repair café', description: 'Mend.', place: 'Library', startsAt: soon, status: 'approved')],
+          ),
+        ),
+      ));
       await tester.pumpAndSettle();
-      expect(find.text('Wanted'), findsOneWidget);
-      expect(find.text('Share a tip'), findsNothing);
+      expect(find.text('Wanted'), findsNothing);
+      for (final heading in ['Upcoming events', 'Community tips', 'Local initiatives', 'Join the movement']) {
+        expect(find.text(heading), findsOneWidget, reason: heading);
+      }
+      expect(find.text('DreamStill Clothing Swap'), findsOneWidget);
+      expect(find.text('Repair café'), findsOneWidget);
+      expect(find.text('In 3 days'), findsOneWidget);
+      // Three tips, then a link to the rest.
+      expect(find.text('Air-dry wool flat.'), findsNothing);
+      expect(find.text('See all 4 tips'), findsOneWidget);
+      // Real counts, not made-up ones: 2 events, 4 tips, the sample items.
+      expect(find.text('Events coming up'), findsOneWidget);
+      expect(find.text('Tips shared'), findsOneWidget);
+      for (final i in ['Textile recycling', 'Repair & mending', 'Donation drop-offs', 'Resale & consignment']) {
+        expect(find.text(i), findsOneWidget, reason: i);
+      }
+      await tester.tap(find.text('See all 4 tips'));
+      await tester.pumpAndSettle();
+      expect(find.text('Air-dry wool flat.'), findsOneWidget);
+    });
+
+    flowTest('Liking a tip shows straight away and saves your like', (tester) async {
+      final posts = await open(tester, FakePosts(tips: [tip('a', likedBy: ['x'])]), 'Tips');
+      expect(find.bySemanticsLabel('Like this tip, 1 likes'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Like this tip, 1 likes'));
+      await tester.pump();
+      expect(find.bySemanticsLabel('Unlike this tip, 2 likes'), findsOneWidget);
+      expect(posts.likes, ['+a']);
+    });
+
+    flowTest('pending tips can’t be liked', (tester) async {
+      await open(tester, FakePosts(tips: [tip('b', userId: 'me', status: 'pending')]), 'Tips');
+      expect(find.textContaining('Like this tip'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Like this tip')), findsNothing);
     });
 
     flowTest('Tips shows approved tips, and your own pending tip with a label and delete', (tester) async {
