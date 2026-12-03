@@ -1,15 +1,17 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sorty/data/clear_out.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/screens/chat.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/rewards_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
+import 'package:sorty/services/chat_service.dart';
+import 'package:sorty/services/claim_service.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/services/sort_service.dart';
@@ -22,8 +24,10 @@ import 'package:sorty/widgets/soft_ui.dart';
 /// Home (Figma: "Home"): sort or open the map, plus the clear-out nudge,
 /// drop-off reminder, impact so far and the next DreamStill event.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.userData});
+  const HomeScreen({super.key, this.userData, this.chats = const ChatService()});
   final AppUser? userData;
+  /// Messages, for the header button. Tests pass a fake.
+  final ChatService chats;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -36,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Set once the participant answers the nudge, before the user doc reloads.
   ClearOutGoal? _localGoal;
   int _target = 5;
+  String _period = ClearOutGoal.week;
   bool _editingGoal = false;
   /// "Set a goal" was tapped after saying Not now, so show the picker again.
   bool _reopenNudge = false;
@@ -44,15 +49,15 @@ class _HomeScreenState extends State<HomeScreen> {
   ClearOutGoal? get _goal => _localGoal ?? widget.userData?.clearOutGoal;
 
   Future<void> _answerNudge(SeasonalNudge nudge, bool yes) async {
-    final goal = ClearOutGoal(target: _target, startedAt: DateTime.now(), status: yes ? 'accepted' : 'dismissed');
+    final goal = ClearOutGoal(target: _target, startedAt: DateTime.now(), status: yes ? 'accepted' : 'dismissed', period: _period);
     setState(() {
       _localGoal = goal;
       _reopenNudge = false;
     });
-    if (_uid != null) await UserService.saveClearOutGoal(_uid, target: _target, status: goal.status, season: nudge.season);
+    if (_uid != null) await UserService.saveClearOutGoal(_uid, target: _target, status: goal.status, season: nudge.season, period: _period);
   }
 
-  /// Change this week's target (same week), or stop the goal altogether.
+  /// Change the goal's target (same start and length), or stop it altogether.
   Future<void> _changeGoal(ClearOutGoal goal, {int? target, bool cancel = false}) async {
     setState(() {
       _localGoal = cancel ? goal.copyWith(status: 'cancelled') : goal.copyWith(target: target);
@@ -86,6 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (_stream != null && !snapshot.hasData && !snapshot.hasError) return _loading();
             final records = snapshot.data ?? const <SortRecord>[];
             final bag = records.where((r) => r.inBag).toList();
+            final claimed = ClaimService.needsDropOff(records);
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,6 +104,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         _header(),
                         const SizedBox(height: 20),
                         ..._reminder(bag),
+                        // Someone is waiting on them, so this goes first.
+                        for (final r in claimed) ...[
+                          _ActionCard(
+                            color: Figma.sky,
+                            title: 'Someone claimed your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}',
+                            body: 'Leave it at ${r.claimHub ?? 'a partner hub'}'
+                                '${r.claimExpiresAt == null ? '' : ' by ${shortDate(r.claimExpiresAt!)}'}. Tap for the handover code.',
+                            icon: Icons.handshake_outlined,
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))),
+                          ),
+                          const SizedBox(height: 14),
+                        ],
                         const _SortHero(),
                         const SizedBox(height: 14),
                         // Near the top, so a bag with items in it is easy to find.
@@ -223,11 +241,18 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(children: [
             IconBadge(reached ? Icons.emoji_events : Icons.flag_outlined, color: Figma.orangeText, size: 36),
             const SizedBox(width: 10),
-            Expanded(child: Text(reached ? 'Goal reached! 🎉 +${RewardsService.pointsGoal} points' : 'This week’s clear-out', style: Figma.heading(20))),
+            Expanded(
+              child: Text(
+                reached ? 'Goal reached! 🎉 +${RewardsService.goalPoints(goal.target)} points' : goal.isSeason ? 'This season’s clear-out' : 'This week’s clear-out',
+                style: Figma.heading(20),
+              ),
+            ),
           ]),
-          const SizedBox(height: 6),
-          const SizedBox(height: 4),
-          Text('$done of ${goal.target} things checked in', style: Figma.body(15, color: Figma.ink)),
+          const SizedBox(height: 10),
+          Text(
+            '$done of ${goal.target} ${_things(goal.target)} checked in${goal.isSeason ? ' · until ${shortDate(goal.endsAt)}' : ''}',
+            style: Figma.body(15, color: Figma.ink),
+          ),
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
@@ -287,10 +312,37 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 4),
         Text(nudge.body, style: Figma.body(14, color: Figma.ink)),
         const SizedBox(height: 10),
-        Text('Want to clear $_target things this week?', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+        // One line that shrinks a little if it doesn't fit, so switching
+        // week/season or the number never changes the card's height.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            'Want to clear $_target ${_things(_target)} ${_period == ClearOutGoal.season ? 'this season' : 'this week'}?',
+            style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700),
+            maxLines: 1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final p in const [ClearOutGoal.week, ClearOutGoal.season])
+            ChoiceChip(
+              label: Text(p == ClearOutGoal.week ? 'This week' : 'This season'),
+              selected: _period == p,
+              showCheckmark: false,
+              onSelected: (_) => setState(() => _period = p),
+              labelStyle: Figma.body(15, color: _period == p ? Colors.white : Figma.ink, weight: FontWeight.w700),
+              selectedColor: Figma.lavenderDark,
+              backgroundColor: Colors.white,
+              side: BorderSide(color: _period == p ? Figma.lavenderDark : Figma.outline),
+            ),
+        ]),
+        // Shown whichever is picked, so the card keeps its height.
+        const SizedBox(height: 4),
+        Text('A week is 7 days. A season is 3 months.', style: Figma.body(13, color: Figma.inkSoft)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, children: [
-          for (final n in const [3, 5, 10])
+          for (final n in ClearOutGoal.targets)
             ChoiceChip(
               label: Text('$n'),
               selected: _target == n,
@@ -319,12 +371,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  static String _things(int n) => n == 1 ? 'thing' : 'things';
+
   List<Widget> _goalEditor(ClearOutGoal goal, int done) => [
         const SizedBox(height: 10),
-        Text('How many things this week?', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+        Text('How many things ${goal.periodLabel}?', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
         const SizedBox(height: 6),
         Wrap(spacing: 8, children: [
-          for (final n in const [3, 5, 10])
+          for (final n in ClearOutGoal.targets)
             ChoiceChip(
               label: Text('$n'),
               selected: goal.target == n,
@@ -368,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Text('Sorty', style: Figma.heading(30, color: Figma.lavenderDark, weight: FontWeight.w700)),
           ),
         ),
-        ProfileAvatar(user: widget.userData),
+        if (_uid != null) MessagesButton(me: _uid, chats: widget.chats),
       ]),
       const SizedBox(height: 14),
       Text(greeting, style: Figma.body(15, color: Figma.muted, weight: FontWeight.w600)),
@@ -394,6 +448,8 @@ class _HomeScreenState extends State<HomeScreen> {
             button: true,
             label: label,
             excludeSemantics: true,
+            // Same action, so screen readers can use it (excludeSemantics drops the child's).
+            onTap: onTap,
             child: Material(
               color: bg,
               borderRadius: BorderRadius.circular(18),
@@ -726,38 +782,6 @@ class _ActionCard extends StatelessWidget {
   }
 }
 
-/// Small round avatar in the top-right corner; opens the Profile tab.
-class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({super.key, this.user});
-  final AppUser? user;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = user?.profileImageUrl;
-    // The picture stays 36px, but the tap area is 48px so it's easy to hit.
-    return Semantics(
-      button: true,
-      label: 'Open your profile',
-      child: InkResponse(
-        onTap: () => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.profileTab),
-        radius: 26,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(
-            child: CircleAvatar(
-              radius: 18,
-              backgroundColor: Figma.pink,
-              backgroundImage: url != null && url.isNotEmpty ? CachedNetworkImageProvider(url) : null,
-              child: url == null || url.isEmpty ? const Icon(Icons.person, size: 20, color: Figma.ink) : null,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Practical care and repair tips, one at a time, like `develop`'s
 /// "Did you know?" banner. These are everyday advice, not statistics, so they
 /// don't need a source. Tap for another.
@@ -786,6 +810,8 @@ class _TipBannerState extends State<_TipBanner> {
       button: true,
       label: 'Quick tip: ${careTips[_i]} Tap for another tip.',
       excludeSemantics: true,
+      // Same action, so screen readers can use it (excludeSemantics drops the child's).
+      onTap: () => setState(() => _i = (_i + 1) % careTips.length),
       child: GestureDetector(
         onTap: () => setState(() => _i = (_i + 1) % careTips.length),
         // `main`'s dark "Did you know?" banner, with the button on the right.

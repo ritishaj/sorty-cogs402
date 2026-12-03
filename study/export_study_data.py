@@ -14,7 +14,7 @@ For a readable timeline of one person's session, see session_log.py.
 Makes, in study/private/export/:
   participants.csv  one row per participant: totals for every step
   items.csv         one row per item sorted: what Sorty said, what they did
-  goals.csv         every weekly goal: accepted, changed, stopped, reached
+  goals.csv         every clear-out goal (a week or a season): accepted, changed, stopped, reached
   coupons.csv       every coupon redeemed
 
 Only accounts listed in study/private/participants.csv are exported, and
@@ -35,6 +35,16 @@ OUT = os.path.join(PRIVATE, "export")
 
 POINTS_CHECK_IN = 50  # same values as lib/services/rewards_service.dart
 POINTS_GOAL = 100
+POINTS_GOAL_OF_ONE = 25  # a goal of 1 earns less
+SEASON_DAYS = 90  # same as ClearOutGoal in lib/models/app_user.dart
+
+
+def goal_points(target):
+    return POINTS_GOAL_OF_ONE if target <= 1 else POINTS_GOAL
+
+
+def goal_days(period):
+    return SEASON_DAYS if period == "season" else 7
 
 
 def load_env(path):
@@ -77,13 +87,22 @@ def chosen_option(d):
     return d.get("chosenDecision") or ""
 
 
+def first_answer(d):
+    """The item as first answered. Changing options later (My clothes →
+    Change) saves the first answer in firstChoice; otherwise it is the item."""
+    first = d.get("firstChoice")
+    return {**d, **first} if first else d
+
+
 def followed_advice(d):
     """'yes' or 'no', or blank when they haven't answered.
 
     Rejecting counts as not following. An accepted, kept or finished item
     counts only by the choice saved with it; Sorty's own recommendation is
-    never filled in as if the participant had picked it.
+    never filled in as if the participant had picked it. Judged on the first
+    answer, so changing options later doesn't rewrite it.
     """
+    d = first_answer(d)
     status = d.get("status")
     if d.get("rejected") or status == "rejected":
         return "no"
@@ -99,8 +118,10 @@ def load_participants():
 
 
 def goals_from_history(history):
-    """One goal per week with later changes applied (matches the app)."""
-    goals = [dict(target=h.get("target", 5), started=h.get("at"), status=h.get("status"), changes=0, original=h.get("target", 5))
+    """One goal per answer, with later changes applied (matches the app).
+    Goals saved before seasons existed have no period, so they're a week."""
+    goals = [dict(target=h.get("target", 5), started=h.get("at"), status=h.get("status"), changes=0, original=h.get("target", 5),
+                  period=h.get("period") or "week")
              for h in history if h.get("status") not in ("changed", "cancelled") and h.get("at")]
     edits = sorted((h for h in history if h.get("status") in ("changed", "cancelled")), key=lambda h: h.get("at"))
     for e in edits:
@@ -142,7 +163,10 @@ def main():
             "sorty_said": recommended,
             "why": d.get("recommendationReason", ""),
             "they_chose": chosen_option(d),
+            "first_chose": chosen_option(first_answer(d)) if d.get("firstChoice") else "",
             "followed_advice": followed_advice(d),
+            "times_changed": len(d.get("optionChanges", [])) or "",
+            "last_changed_at": when(d["optionChanges"][-1].get("at")) if d.get("optionChanges") else "",
             "times_scanned": len(d.get("recommendationHistory", [])) or "",
             "status": d.get("status", ""),
             "said_not_quite_right": "yes" if d.get("rejected") or d.get("status") == "rejected" else "",
@@ -174,15 +198,16 @@ def main():
         checkins = [s for s in sorts if s.get("status") == "completed" and s.get("completedVia") == "qr" and s.get("completedAt")]
 
         goals = goals_from_history(user.get("clearOutGoalHistory", []))
-        met = 0
+        met = goal_bonus = 0
         for g in goals:
-            done = sum(1 for s in checkins if g["started"] <= s["completedAt"] < g["started"] + timedelta(days=7))
+            done = sum(1 for s in checkins if g["started"] <= s["completedAt"] < g["started"] + timedelta(days=goal_days(g["period"])))
             reached = g["status"] == "accepted" and done >= g["target"]
             met += reached
+            goal_bonus += goal_points(g["target"]) if reached else 0
             goal_rows.append({
-                "participant": pid, "started": when(g["started"]), "answer": g["status"],
+                "participant": pid, "started": when(g["started"]), "period": g["period"], "answer": g["status"],
                 "first_target": g["original"], "final_target": g["target"], "times_changed": g["changes"],
-                "checked_in_that_week": done, "reached": "yes" if reached else "no",
+                "checked_in_in_period": done, "reached": "yes" if reached else "no",
             })
 
         coupons = user.get("redemptions", [])
@@ -192,7 +217,7 @@ def main():
         def count(f):
             return sum(1 for s in sorts if f(s))
 
-        earned = len(checkins) * POINTS_CHECK_IN + met * POINTS_GOAL
+        earned = len(checkins) * POINTS_CHECK_IN + goal_bonus
         spent = sum(c.get("points", 0) for c in coupons)
         summary.append({
             "participant": pid,
@@ -203,6 +228,7 @@ def main():
             "no_answer": count(lambda s: followed_advice(s) == ""),
             "picked_other_option": count(lambda s: s.get("chosenDecision") not in (None, s.get("recommendedDecision"))),
             "rejected": count(lambda s: s.get("rejected") or s.get("status") == "rejected"),
+            "changed_option_later": count(lambda s: s.get("optionChanges")),
             "decide_later": count(lambda s: s.get("status") == "later"),
             "kept": count(lambda s: s.get("status") == "kept"),
             "still_to_do": count(lambda s: s.get("status") == "accepted"),

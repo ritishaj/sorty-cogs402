@@ -7,7 +7,7 @@ import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/services/sort_service.dart';
 
-/// Points, badges, weekly goals and thrift-store coupons.
+/// Points, badges, clear-out goals and thrift-store coupons.
 ///
 /// Points and badges are worked out from what the participant actually did
 /// (finished items, check-ins, goals), never stored as a running total, so
@@ -18,13 +18,18 @@ class RewardsService {
   RewardsService._();
 
   static const String pointsHelp =
-      'For every item you drop off and check in, you get points. Weekly goals reached with check-ins '
+      'For every item you drop off and check in, you get points. Clear-out goals reached with check-ins '
       'earn a bonus. Points can be used to claim rewards.';
 
   /// Checked in with the QR code at the drop-off spot (verified).
   static const int pointsCheckIn = 50;
-  /// Reached a weekly clear-out goal (counting QR check-ins only).
+  /// Reached a clear-out goal (counting QR check-ins only).
   static const int pointsGoal = 100;
+  /// A goal of 1 earns less, so one check-in isn't worth three.
+  static const int pointsGoalOfOne = 25;
+
+  /// The bonus for reaching a goal of [target] things.
+  static int goalPoints(int target) => target <= 1 ? pointsGoalOfOne : pointsGoal;
 
   static int itemPoints(SortRecord r) {
     return isCheckedIn(r) ? pointsCheckIn : 0;
@@ -56,11 +61,10 @@ class RewardsService {
     return goals;
   }
 
-  /// Each weekly goal the participant said yes to, and how far they got.
   static bool isCheckedIn(SortRecord r) => r.isCompleted && r.completedVia == 'qr';
 
   /// QR check-ins since [since] (and before [until], if given). This is what
-  /// moves a weekly goal forward.
+  /// moves a goal forward.
   static int checkInsBetween(List<SortRecord> records, DateTime since, [DateTime? until]) => records.where((r) {
         final t = r.completedAt;
         return isCheckedIn(r) && t != null && !t.isBefore(since) && (until == null || t.isBefore(until));
@@ -71,7 +75,7 @@ class RewardsService {
       ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     return [
       for (final g in goals)
-        GoalResult(g, checkInsBetween(records, g.startedAt, g.startedAt.add(const Duration(days: 7)))),
+        GoalResult(g, checkInsBetween(records, g.startedAt, g.endsAt)),
     ];
   }
 
@@ -88,8 +92,8 @@ class RewardsService {
       AchievementBadge('first-drop', 'First drop-off', 'Finish your first item', Icons.flag_outlined, done.isNotEmpty),
       AchievementBadge('verified', 'Checked in', 'Check in with a QR code', Icons.qr_code_2, done.any((r) => r.completedVia == 'qr')),
       AchievementBadge('one-trip', 'One-trip wonder', 'Check in at 2 stops on the same day', Icons.route_outlined, checkInDays.values.any((s) => s.length >= 2)),
-      AchievementBadge('goal', 'Goal getter', 'Reach a weekly clear-out goal', Icons.emoji_events_outlined, goalsMet >= 1),
-      AchievementBadge('goal-3', 'On a roll', 'Reach 3 weekly goals', Icons.local_fire_department_outlined, goalsMet >= 3),
+      AchievementBadge('goal', 'Goal getter', 'Reach a clear-out goal', Icons.emoji_events_outlined, goalsMet >= 1),
+      AchievementBadge('goal-3', 'On a roll', 'Reach 3 clear-out goals', Icons.local_fire_department_outlined, goalsMet >= 3),
       AchievementBadge('clearer-10', 'Closet clearer', 'Finish 10 items', Icons.checkroom_outlined, done.length >= 10),
       AchievementBadge('reseller', 'Second life', 'Sell an item', Icons.sell_outlined, did('Resell')),
       AchievementBadge('repair', 'Fixer', 'Repair an item', Icons.build_outlined, did('Repair')),
@@ -188,7 +192,8 @@ class GoalResult {
   final ClearOutGoal goal;
   final int done;
   bool get met => done >= goal.target;
-  bool get running => DateTime.now().difference(goal.startedAt).inDays < 7;
+  bool get running => DateTime.now().isBefore(goal.endsAt);
+  int get points => met ? RewardsService.goalPoints(goal.target) : 0;
 }
 
 class RewardsState {
@@ -198,7 +203,7 @@ class RewardsState {
   final List<Redemption> redemptions;
 
   int get itemPointsTotal => records.fold(0, (n, r) => n + RewardsService.itemPoints(r));
-  int get goalPointsTotal => goals.where((g) => g.met).length * RewardsService.pointsGoal;
+  int get goalPointsTotal => goals.fold(0, (n, g) => n + g.points);
   int get earned => itemPointsTotal + goalPointsTotal;
   int get spent => redemptions.fold(0, (n, r) => n + r.points);
   /// Never below zero, even if the data ever disagrees with what was spent.

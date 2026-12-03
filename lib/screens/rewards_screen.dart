@@ -6,7 +6,7 @@ import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/soft_ui.dart';
 
-/// Points & rewards: balance, thrift-store coupons, badges and weekly goals.
+/// Points & rewards: balance, thrift-store coupons, badges and clear-out goals.
 class RewardsScreen extends StatefulWidget {
   const RewardsScreen({super.key});
   @override
@@ -52,7 +52,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       body: StreamBuilder<RewardsState>(
         stream: _stream,
         builder: (context, snapshot) {
-          const header = PageHeader('Points & rewards', subtitle: 'Coupons, badges and weekly goals', icon: Icons.local_offer_outlined);
+          const header = PageHeader('Points & rewards', subtitle: 'Coupons, badges and goals', icon: Icons.local_offer_outlined);
           if (snapshot.hasError) {
             return ListView(padding: const EdgeInsets.symmetric(horizontal: 20), children: [header, Text('Couldn’t load your rewards.', style: Figma.body(15))]);
           }
@@ -76,7 +76,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
               const SizedBox(height: 4),
               _badgeGrid(s.badges),
               const SizedBox(height: 22),
-              _section('Weekly goals', s.goals.isEmpty ? 'Say yes to a clear-out goal on Home to start.' : '${s.goalsCompleted} of ${s.goals.length} completed'),
+              _section('Clear-out goals', s.goals.isEmpty ? 'Say yes to a clear-out goal on Home to start.' : '${s.goalsCompleted} of ${s.goals.length} completed'),
               for (final g in s.goals) _goalTile(g),
             ],
           );
@@ -130,7 +130,8 @@ class _RewardsScreenState extends State<RewardsScreen> {
           Text('How to earn', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
           const SizedBox(height: 6),
           _earnRow(Icons.qr_code_scanner, 'Check in at a drop-off spot', '+${RewardsService.pointsCheckIn} per item'),
-          _earnRow(Icons.emoji_events_outlined, 'Reach your weekly goal in QR check-ins', '+${RewardsService.pointsGoal}'),
+          _earnRow(Icons.emoji_events_outlined, 'Reach your clear-out goal in QR check-ins', '+${RewardsService.pointsGoal}'),
+          _earnRow(Icons.flag_outlined, 'Reach a goal of 1', '+${RewardsService.pointsGoalOfOne}'),
           const SizedBox(height: 6),
           Text(
             'For every item you drop off and check in, you get points. Points can be used to claim the rewards below. '
@@ -246,7 +247,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
   }
 
   Widget _goalTile(GoalResult g) {
-    final status = g.met ? 'Completed ✓ +${RewardsService.pointsGoal} pts' : g.running ? 'In progress' : 'Missed';
+    final status = g.met ? 'Completed ✓ +${g.points} pts' : g.running ? 'In progress' : 'Missed';
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -256,7 +257,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Clear ${g.goal.target} things · week of ${shortDate(g.goal.startedAt)}', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+            Text('Clear ${g.goal.target} thing${g.goal.target == 1 ? '' : 's'} · ${g.goal.isSeason ? 'season' : 'week'} from ${shortDate(g.goal.startedAt)}', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
             Text('${g.done} checked in · $status', style: Figma.body(13)),
             const SizedBox(height: 6),
             ClipRRect(

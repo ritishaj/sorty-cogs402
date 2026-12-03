@@ -204,6 +204,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             button: true,
             label: _profileImage == null ? 'Add a profile photo' : 'Change your profile photo',
             excludeSemantics: true,
+            // Same action, so screen readers can use it (excludeSemantics drops the child's).
+            onTap: _isLoading ? null : _pickImage,
             child: GestureDetector(
               onTap: _isLoading ? null : _pickImage,
               child: Container(

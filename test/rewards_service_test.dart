@@ -34,6 +34,49 @@ void main() {
     expect(RewardsService.goalResults([goal], selfReported).single.met, isFalse);
   });
 
+  test('a season goal counts check-ins for 90 days', () {
+    final start = DateTime(2026, 10, 29);
+    final goal = ClearOutGoal(target: 2, startedAt: start, status: 'accepted', period: ClearOutGoal.season);
+    expect(goal.days, 90);
+    expect(goal.periodLabel, 'this season');
+    final records = [
+      done('a', via: 'qr', at: start.add(const Duration(days: 20))),
+      done('b', via: 'qr', at: start.add(const Duration(days: 80))),
+      done('c', via: 'qr', at: start.add(const Duration(days: 95))),
+    ];
+    final r = RewardsService.goalResults([goal], records).single;
+    expect(r.done, 2);
+    expect(r.met, isTrue);
+    expect(r.points, RewardsService.pointsGoal);
+    // The same check-ins don't meet a week-long goal.
+    final week = ClearOutGoal(target: 2, startedAt: start, status: 'accepted');
+    expect(RewardsService.goalResults([week], records).single.met, isFalse);
+  });
+
+  test('goals of 1 to 10, with a smaller bonus for a goal of 1', () {
+    expect(ClearOutGoal.targets, [1, 3, 5, 10]);
+    expect(RewardsService.goalPoints(1), RewardsService.pointsGoalOfOne);
+    expect(RewardsService.goalPoints(3), RewardsService.pointsGoal);
+    expect(RewardsService.pointsGoalOfOne, lessThan(RewardsService.pointsCheckIn));
+  });
+
+  test('the period is saved, and older goals are a week', () {
+    final at = Timestamp.fromDate(DateTime(2026, 12, 1));
+    expect(ClearOutGoal.fromMap({'target': 1, 'startedAt': at, 'period': 'season'})!.isSeason, isTrue);
+    expect(ClearOutGoal.fromMap({'target': 3, 'startedAt': at})!.period, ClearOutGoal.week);
+    final g = ClearOutGoal(target: 3, startedAt: DateTime(2026, 12, 1), status: 'accepted', period: ClearOutGoal.season);
+    expect(g.copyWith(target: 5).period, ClearOutGoal.season);
+  });
+
+  test('a dismissed nudge hides for a week, whatever period was picked', () {
+    final now = DateTime.now();
+    final dismissed = ClearOutGoal(target: 3, startedAt: now.subtract(const Duration(days: 8)), status: 'dismissed', period: ClearOutGoal.season);
+    expect(dismissed.hidesNudge, isFalse);
+    final season = ClearOutGoal(target: 3, startedAt: now.subtract(const Duration(days: 30)), status: 'accepted', period: ClearOutGoal.season);
+    expect(season.isActive, isTrue);
+    expect(season.hidesNudge, isTrue);
+  });
+
   test('dismissed nudges are not counted as goals', () {
     final dismissed = ClearOutGoal(target: 5, startedAt: DateTime(2026, 10, 29), status: 'dismissed');
     expect(RewardsService.goalResults([dismissed], const []), isEmpty);
@@ -47,7 +90,8 @@ void main() {
       goals: RewardsService.goalResults([goal], records),
       redemptions: const [Redemption(store: 'X', title: 'Y', points: 30, code: 'DEMO-AAAAAA')],
     );
-    expect(s.earned, RewardsService.pointsCheckIn + RewardsService.pointsGoal);
+    // A goal of 1 earns the smaller bonus.
+    expect(s.earned, RewardsService.pointsCheckIn + RewardsService.pointsGoalOfOne);
     expect(s.balance, s.earned - 30);
   });
 

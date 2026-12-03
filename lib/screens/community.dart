@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sorty/data/clear_out.dart' show shortDate;
 import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/my_sorts.dart';
+import 'package:sorty/screens/chat.dart';
+import 'package:sorty/services/chat_service.dart';
+import 'package:sorty/services/claim_service.dart';
 import 'package:sorty/services/decision_service.dart';
+import 'package:sorty/services/profile_service.dart';
+import 'package:sorty/screens/public_profile.dart';
 import 'package:sorty/services/location_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:sorty/services/sort_service.dart';
-import 'package:sorty/screens/home.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
@@ -22,7 +29,7 @@ import 'package:sorty/widgets/soft_ui.dart';
 const List<String> communityTabHelp = [
   'The types of item that sample organizations are looking for. Matches don’t check their other requirements.',
   'Free items people are giving away. Claiming isn’t a swap: you pick a hub for pick-up.',
-  'Items you’ve claimed and the pick-up hub you chose.',
+  'Items you’ve claimed, your handover code and what happens next.',
 ];
 
 /// Community, laid out like `main`'s Community page: a Hub with events, tips,
@@ -30,7 +37,7 @@ const List<String> communityTabHelp = [
 /// Wishlists and sample listings are mock data for the user-testing walkthrough. Only organizations post wishlists; an
 /// organization's own wishlist is saved to its profile.
 class CommunityScreen extends StatefulWidget {
-  const CommunityScreen({super.key, required this.user, this.listings, this.posts = const CommunityPosts()});
+  const CommunityScreen({super.key, required this.user, this.listings, this.posts = const CommunityPosts(), this.claims = const ClaimService(), this.profiles = const ProfileService(), this.chats = const ChatService()});
   final AppUser user;
 
   /// Tests pass their own listings; the app reads the live ones.
@@ -38,6 +45,15 @@ class CommunityScreen extends StatefulWidget {
 
   /// Tips and events. Tests pass a fake.
   final CommunityPosts posts;
+
+  /// Claims and handovers. Tests pass a fake.
+  final ClaimService claims;
+
+  /// Listers' public profiles. Tests pass a fake.
+  final ProfileService profiles;
+
+  /// Messages. Tests pass a fake.
+  final ChatService chats;
 
   @override
   State<CommunityScreen> createState() => _CommunityScreenState();
@@ -91,6 +107,88 @@ class _CommunityScreenState extends State<CommunityScreen> {
       if (mounted && p != null) setState(() => _here = p);
     });
   }
+
+  /// This person's chats: for the unread badge and who they blocked.
+  List<Chat> _chatList = const [];
+  StreamSubscription<List<Chat>>? _chatSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _chatSub = widget.chats.chats(widget.user.uid).listen((c) {
+      if (mounted) setState(() => _chatList = c);
+    }, onError: (_) {});
+  }
+
+  @override
+  void dispose() {
+    _chatSub?.cancel();
+    super.dispose();
+  }
+
+  Set<String> get _blocked => ChatService.blockedBy(widget.user.uid, _chatList);
+
+  void _message(String other, {String? itemId, String? itemTitle}) => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatScreen(me: widget.user.uid, other: other, itemId: itemId, itemTitle: itemTitle, chats: widget.chats, profiles: widget.profiles),
+        ),
+      );
+
+  /// Listers' public profiles, looked up once each.
+  final Map<String, Future<PublicProfile?>> _listers = {};
+  Future<PublicProfile?> _profileOf(String uid) => _listers[uid] ??= widget.profiles.get(uid);
+
+  void _openProfile(String uid) => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PublicProfileScreen(
+            uid: uid,
+            listings: _listings,
+            profiles: widget.profiles,
+            onMessage: uid == widget.user.uid || _blocked.contains(uid) ? null : () => _message(uid),
+          ),
+        ),
+      );
+
+  /// Who listed it: their public profile, or "A Sorty member".
+  Widget _lister(SortRecord r) {
+    if (r.userId == widget.user.uid) {
+      return Text('Listed by you', style: Figma.body(13, color: Figma.muted, weight: FontWeight.w600));
+    }
+    return FutureBuilder<PublicProfile?>(
+      future: _profileOf(r.userId),
+      builder: (context, snap) {
+        final p = snap.data;
+        final name = p?.name ?? PublicProfile.anonymous;
+        // Its own node: otherwise it merges into the card and loses its tap.
+        return Semantics(
+          container: true,
+          button: true,
+          label: 'Listed by $name. See their profile and items.',
+          onTap: () => _openProfile(r.userId),
+          excludeSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => _openProfile(r.userId),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                PersonAvatar(profile: p, size: 28),
+                const SizedBox(width: 8),
+                Expanded(child: Text(name, style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Text('Their items', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                const Icon(Icons.chevron_right_rounded, size: 18, color: Figma.lavenderDark),
+              ]),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Handover codes already looked up: item id → code.
+  final Map<String, String> _codes = {};
 
   /// Sample posts claimed this session: title → pick-up hub.
   final Map<String, String> _claimed = {};
@@ -171,7 +269,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Pick it up at a hub', style: Figma.heading(22)),
             const SizedBox(height: 4),
-            Text('The owner is meant to drop it off here, but this demo doesn’t notify them yet. You never share an address.', style: Figma.body(14)),
+            Text('The owner is told and leaves it here, labelled with your handover code. Collect it within ${ClaimService.claimDays} days. You never share an address.', style: Figma.body(14)),
             const SizedBox(height: 8),
             for (final h in demoHubs)
               ListTile(
@@ -196,10 +294,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Future<void> _claimReal(SortRecord r) async {
     final hub = await _pickHub();
     if (hub == null || !mounted) return;
-    final ok = await SortService.claimListing(r.id, hub);
+    final code = await widget.claims.claim(r.id, hub);
     if (!mounted) return;
+    if (code != null) _codes[r.id] = code;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(ok ? 'Claimed! Pick it up at $hub' : 'Someone else already claimed this one.'),
+      content: Text(code != null ? 'Claimed! Your handover code is $code. It’s in My claims.' : 'Someone else already claimed this one.'),
     ));
   }
 
@@ -232,7 +331,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   void _cancelReal(SortRecord r) => _cancelClaim(
         title: r.itemType ?? 'This item',
         hub: r.claimHub ?? 'the partner hub',
-        cancel: () => SortService.cancelClaim(r.id),
+        cancel: () => widget.claims.cancel(r.id),
       );
 
   void _cancelSample(CommunityListing l) => _cancelClaim(
@@ -244,7 +343,48 @@ class _CommunityScreenState extends State<CommunityScreen> {
         },
       );
 
-  /// "My claims": everything this person has claimed, with a cancel button.
+  Future<void> _pickedUp(SortRecord r) async {
+    final ok = await widget.claims.pickedUp(r.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'Enjoy it! The owner sees it’s been handed over.' : 'Couldn’t save. Check your connection.'),
+    ));
+  }
+
+  Widget _messageOwner(SortRecord r) => TextButton(
+        onPressed: () => _message(r.userId, itemId: r.id, itemTitle: r.itemType),
+        child: Text('Message owner', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w600)),
+      );
+
+  /// The code for one claim, looked up once.
+  Widget _code(String sortId) {
+    final known = _codes[sortId];
+    if (known != null) return _codeBox(known);
+    return FutureBuilder<String?>(
+      future: widget.claims.code(sortId),
+      builder: (context, snap) {
+        final code = snap.data;
+        if (code != null) _codes[sortId] = code;
+        return _codeBox(code ?? '······');
+      },
+    );
+  }
+
+  Widget _codeBox(String code) => Semantics(
+        label: 'Handover code ${code.split('').join(' ')}',
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: Figma.lilac, borderRadius: BorderRadius.circular(12)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text('Code', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w600)),
+            const SizedBox(width: 8),
+            Text(code, style: Figma.heading(20, color: Figma.ink, weight: FontWeight.w700).copyWith(letterSpacing: 2)),
+          ]),
+        ),
+      );
+
+  /// "My claims": each claim with its handover code and next step.
   Widget _myClaims(List<SortRecord> real, String uid) {
     final mine = real.where((r) => r.claimedBy == uid).toList();
     final samples = demoListings.where((l) => _claimed.containsKey(l.title)).toList();
@@ -254,32 +394,84 @@ class _CommunityScreenState extends State<CommunityScreen> {
         child: Text('Nothing claimed yet. Claim something in Up for grabs and it shows up here.', style: Figma.body(15), textAlign: TextAlign.center),
       );
     }
-    Widget row(Widget photo, String title, String hub, VoidCallback onCancel) => Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+    Widget card({required Widget photo, required String title, required String hub, required String status, Color statusColor = Figma.inkSoft, Widget? code, List<Widget> actions = const []}) =>
+        Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(12),
           decoration: softCardDecoration(radius: 16),
-          child: Row(children: [
-            SizedBox(width: 56, height: 56, child: photo),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
-                Text('Pick up at $hub', style: Figma.body(13)),
-              ]),
-            ),
-            TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              SizedBox(width: 56, height: 56, child: photo),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text('Pick up at $hub', style: Figma.body(13), maxLines: 2, overflow: TextOverflow.ellipsis),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 10),
+            Text(status, style: Figma.body(14, color: statusColor, weight: FontWeight.w600)),
+            if (code != null || actions.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [if (code != null) code, ...actions]),
+            ],
           ]),
         );
+    Widget cancel(VoidCallback onTap) =>
+        TextButton(onPressed: onTap, child: Text('Cancel claim', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (final r in mine) row(GarmentPhoto(url: r.frontUrl, radius: 12), r.itemType ?? 'Item', r.claimHub ?? 'a partner hub', () => _cancelReal(r)),
+      for (final r in mine)
+        switch (ClaimService.stage(r)) {
+          HandoverStage.readyAtHub => card(
+              photo: GarmentPhoto(url: r.frontUrl, radius: 12),
+              title: r.title,
+              hub: r.claimHub ?? 'a partner hub',
+              status: 'Ready at the hub. Give your code, then tell us you have it.',
+              statusColor: Figma.greenText,
+              code: _code(r.id),
+              actions: [
+                _messageOwner(r),
+                FilledButton(
+                  onPressed: () => _pickedUp(r),
+                  style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+                  child: Text('I picked it up', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
+                ),
+              ],
+            ),
+          HandoverStage.done => card(
+              photo: GarmentPhoto(url: r.frontUrl, radius: 12),
+              title: r.title,
+              hub: r.claimHub ?? 'a partner hub',
+              status: 'Picked up ✓',
+              statusColor: Figma.greenText,
+            ),
+          HandoverStage.expired => card(
+              photo: GarmentPhoto(url: r.frontUrl, radius: 12),
+              title: r.title,
+              hub: r.claimHub ?? 'a partner hub',
+              status: 'Expired: not picked up within ${ClaimService.claimDays} days. It’s back up for grabs.',
+            ),
+          _ => card(
+              photo: GarmentPhoto(url: r.frontUrl, radius: 12),
+              title: r.title,
+              hub: r.claimHub ?? 'a partner hub',
+              status: r.claimExpiresAt == null
+                  ? 'Waiting for the owner to drop it off.'
+                  : 'Waiting for the owner to drop it off. Collect by ${shortDate(r.claimExpiresAt!)}.',
+              code: _code(r.id),
+              actions: [_messageOwner(r), cancel(() => _cancelReal(r))],
+            ),
+        },
       for (final l in samples)
-        row(
-          l.image != null
+        card(
+          photo: l.image != null
               ? ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(l.image!, fit: BoxFit.cover))
               : const GarmentPhoto(radius: 12),
-          l.title,
-          _claimed[l.title]!,
-          () => _cancelSample(l),
+          title: l.title,
+          hub: _claimed[l.title]!,
+          status: 'Sample post: no one will drop this off.',
+          actions: [cancel(() => _cancelSample(l))],
         ),
     ]);
   }
@@ -322,8 +514,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ]),
               ),
               const SizedBox(width: 8),
-              const IconBadge(Icons.groups_outlined, size: 46),
-              ProfileAvatar(user: widget.user),
+              MessagesButton(me: widget.user.uid, chats: widget.chats, profiles: widget.profiles),
             ]),
             const SizedBox(height: 14),
             SectionTabs(labels: const ['Hub', 'Items', 'Tips', 'Events'], selected: _section, onSelected: (i) => setState(() => _section = i)),
@@ -513,7 +704,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
       stream: _listings,
       builder: (context, snapshot) {
         // Finished items leave the board; claims on them stay in My claims.
-        final board = (snapshot.data ?? const <SortRecord>[]).where((r) => r.onBoard).toList();
+        // Posts from people this person blocked are hidden.
+        final blocked = _blocked;
+        final board = (snapshot.data ?? const <SortRecord>[]).where((r) => r.onBoard && !blocked.contains(r.userId)).toList();
         final real = board.where((r) => _wanted([r.itemType, r.colour, r.size, r.brand], r.itemType, r.size, r.colour)).toList();
         final samples = demoListings.where((l) => _wanted([l.title, l.itemType, l.colour, l.size], l.itemType, l.size, l.colour)).toList();
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -553,8 +746,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
               claimed: r.isClaimed,
               mine: r.userId == uid,
               onClaim: () => _claimReal(r),
-              onCancel: r.claimedBy == uid ? () => _cancelReal(r) : null,
+              onCancel: r.claimedBy == uid && r.isClaimed ? () => _cancelReal(r) : null,
               onTap: r.userId == uid ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))) : null,
+              lister: _lister(r),
+              onMessage: r.userId == uid ? null : () => _message(r.userId, itemId: r.id, itemTitle: r.itemType),
             ),
           if (board.isEmpty && snapshot.connectionState != ConnectionState.waiting)
             Padding(
@@ -598,6 +793,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     required VoidCallback onClaim,
     VoidCallback? onCancel,
     VoidCallback? onTap,
+    Widget? lister,
+    VoidCallback? onMessage,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -611,6 +808,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (lister != null) ...[lister, const SizedBox(height: 4)],
                 Row(children: [
                   Expanded(child: Text(title, style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700))),
                   Text(posted, style: Figma.body(12, color: Figma.muted)),
@@ -630,6 +828,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   const SizedBox(height: 6),
                 ],
                 Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  if (onMessage != null)
+                    TextButton.icon(
+                      onPressed: onMessage,
+                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Figma.lavenderDark),
+                      label: Text('Message', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w600)),
+                    ),
                   if (claimed && onCancel != null) ...[
                     Text('Claimed by you ✓', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600)),
                     TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600))),

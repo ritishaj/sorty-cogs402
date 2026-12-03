@@ -12,7 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:sorty/models/app_user.dart';
+import 'package:sorty/screens/chat.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
+import 'package:sorty/screens/my_sorts.dart';
+import 'package:sorty/screens/public_profile.dart';
+import 'package:sorty/services/chat_service.dart';
+import 'package:sorty/services/profile_service.dart';
 import 'package:sorty/screens/community.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
@@ -169,4 +174,56 @@ void main() {
   testWidgets('clear-out bag', (t) => check(t, 'bag', ClearOutBagScreen(records: records([record('a'), record('b', itemType: 'Top / T-shirt')])), height: 1500));
 
   testWidgets('impact page', (t) => check(t, 'impact', const StatsScreen(), height: 1500));
+
+  // The large changes, with long names and text to push the layout.
+  final longName = {'sam': const PublicProfile(uid: 'sam', name: 'Samantha-Jo Featherstonehaugh', profileType: 'Community group / shelter', about: 'We collect warm clothes for winter drives across the city every weekend.')};
+  final talk = FakeChats(
+    chats: [Chat(id: 'me_sam', members: const ['me', 'sam'], itemTitle: 'Kids\' clothing', lastText: 'Is it still available? I could collect it on Saturday morning.', lastFrom: 'sam', lastAt: DateTime(2026, 12, 3))],
+    messages: {
+      'me_sam': [
+        ChatMessage(id: '1', from: 'sam', text: 'Is it still available? I could collect it on Saturday morning.', at: DateTime(2026, 12, 3)),
+        ChatMessage(id: '2', from: 'me', text: 'Yes! I’ll leave it at the hub.', at: DateTime(2026, 12, 3)),
+      ],
+    },
+  );
+  testWidgets('chat', (t) => check(t, 'chat', ChatScreen(me: 'me', other: 'sam', itemTitle: 'Kids\' clothing', chats: talk, profiles: FakeProfiles(longName))));
+  testWidgets('inbox', (t) => check(t, 'inbox', InboxScreen(me: 'me', chats: talk, profiles: FakeProfiles(longName))));
+  testWidgets('public profile', (t) => check(t, 'public-profile',
+      PublicProfileScreen(uid: 'sam', listings: records([record('s1', listed: true, userId: 'sam', itemType: 'Kids\' clothing')]), profiles: FakeProfiles(longName), onMessage: () {}),
+      height: 1200));
+  testWidgets('item with a claim to hand over', (t) => check(t, 'handover',
+      SortDetailScreen(record: record('c1', listed: true, claimedBy: 'sam', userId: 'me').copyWith(claimExpiresAt: DateTime(2026, 12, 10)), claims: FakeClaims()),
+      height: 1600));
+  testWidgets('My clothes: the bag card stays pinned at the bottom while items scroll', (t) async {
+    final items = [for (var i = 0; i < 12; i++) record('m$i', userId: 'me')];
+    await check(t, 'my-clothes', Scaffold(body: MySortsScreen(records: records(items))), then: () async {
+      final card = find.text('Your clear-out bag');
+      expect(card, findsOneWidget);
+      final screenBottom = t.view.physicalSize.height / t.view.devicePixelRatio;
+      final before = t.getRect(card);
+      // Near the bottom of the screen, below the item cards.
+      expect(screenBottom - before.bottom, lessThan(80));
+      await t.drag(find.byType(GridView), const Offset(0, -400));
+      await t.pump();
+      expect(t.getRect(card), before, reason: 'the card moved while the items scrolled');
+    });
+  });
+  testWidgets('change sheet', (t) => check(t, 'change-sheet', Scaffold(body: ChangeOptionSheet(record: record('i1', userId: 'me').copyWith(status: 'completed', completedVia: 'self-report'))), height: 1000));
+  for (final (name, claim) in [
+    ('waiting', record('c1', listed: true, claimedBy: 'me', itemType: 'Kids\' clothing').copyWith(claimExpiresAt: DateTime(2027, 1, 1))),
+    ('ready', record('c2', listed: true, claimedBy: 'me', itemType: 'Kids\' clothing').copyWith(claimExpiresAt: DateTime(2027, 1, 1), claimDroppedOffAt: DateTime(2026, 12, 3))),
+  ]) {
+    testWidgets('My claims: $name', (t) => check(t, 'claims-$name',
+        CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([claim]), posts: FakePosts(), claims: FakeClaims(), chats: FakeChats(), profiles: FakeProfiles(longName)),
+        height: 1400, then: () async {
+          await tap(t, find.bySemanticsLabel('Items'));
+          await tap(t, find.text('My claims').first);
+        }));
+  }
+  testWidgets('Up for grabs with a lister and Message', (t) => check(t, 'grabs-lister',
+      CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([record('s1', listed: true, userId: 'sam')]), posts: FakePosts(), chats: FakeChats(), profiles: FakeProfiles(longName)),
+      height: 1400, then: () async {
+        await tap(t, find.bySemanticsLabel('Items'));
+        await tap(t, find.text('Up for grabs').first);
+      }));
 }

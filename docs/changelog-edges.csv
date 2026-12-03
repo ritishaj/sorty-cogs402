@@ -1,0 +1,666 @@
+change,change_title,commit,date,code,code_kind,code_label,relation
+CH-001,Old result screen and template test removed,dfe6e68,2026-10-29,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-001,Old result screen and template test removed,dfe6e68,2026-10-29,RV-X5,Review problems,"Old, unused screens left in the code",supports
+CH-002,Advice comes from a tested decision tree; Resell can be recommended again,d309749,2026-10-29,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-002,Advice comes from a tested decision tree; Resell can be recommended again,d309749,2026-10-29,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-002,Advice comes from a tested decision tree; Resell can be recommended again,d309749,2026-10-29,T3a,Themes and facets,Decision support,supports
+CH-002,Advice comes from a tested decision tree; Resell can be recommended again,d309749,2026-10-29,T1d,Themes and facets,Unsure of the item's value or condition,supports
+CH-002,Advice comes from a tested decision tree; Resell can be recommended again,d309749,2026-10-29,RB1,Barriers,Not knowing what to do with an item,supports
+CH-002,Advice comes from a tested decision tree; Resell can be recommended again,d309749,2026-10-29,BCT-01,Behaviour change techniques,Recommendation with a reason,supports
+CH-002,Advice comes from a tested decision tree; Resell can be recommended again,d309749,2026-10-29,RP-RQ2,Research questions,How can behaviour change techniques in an app reduce those barriers?,supports
+CH-003,Rules-based resale range,d309749,2026-10-29,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-003,Rules-based resale range,d309749,2026-10-29,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-003,Rules-based resale range,d309749,2026-10-29,T1d,Themes and facets,Unsure of the item's value or condition,supports
+CH-003,Rules-based resale range,d309749,2026-10-29,RB1,Barriers,Not knowing what to do with an item,supports
+CH-003,Rules-based resale range,d309749,2026-10-29,BCT-02,Behaviour change techniques,Price information (resale range),supports
+CH-004,"Sort asks item type, brand, materials, damage and severity",d309749,2026-10-29,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-004,"Sort asks item type, brand, materials, damage and severity",d309749,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-004,"Sort asks item type, brand, materials, damage and severity",d309749,2026-10-29,T3a,Themes and facets,Decision support,supports
+CH-004,"Sort asks item type, brand, materials, damage and severity",d309749,2026-10-29,RB1,Barriers,Not knowing what to do with an item,supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,T3c,Themes and facets,Decisions they can change,supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,RB1,Barriers,Not knowing what to do with an item,supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,RB7,Barriers,Not knowing what gets in the way (for the research),supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,BCT-03,Behaviour change techniques,"A choice of options, including Keep",supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,BCT-15,Behaviour change techniques,"Reasons for rejecting advice, recorded",supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-005,Result shows every option; accept the recommendation or choose another; rejecting asks why,d309749,2026-10-29,TA-RQ2,Research questions,"How do they respond to the app's behaviour change features, and what would make them keep using it?",supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,T4c,Themes and facets,Confirmation that it's done,supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,RB3,Barriers,Intending but not doing it (the intention–behaviour gap),supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,BCT-06,Behaviour change techniques,Commitment: impact counts only when done,supports
+CH-006,Accepted items become to-dos in My clothes; impact counts only when an item is done,d309749,2026-10-29,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-007,Impact estimates from EU JRC and WRAP figures,d309749,2026-10-29,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-007,Impact estimates from EU JRC and WRAP figures,d309749,2026-10-29,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-007,Impact estimates from EU JRC and WRAP figures,d309749,2026-10-29,T4a,Themes and facets,Visible impact,supports
+CH-007,Impact estimates from EU JRC and WRAP figures,d309749,2026-10-29,T4b,Themes and facets,Believable calculations,supports
+CH-007,Impact estimates from EU JRC and WRAP figures,d309749,2026-10-29,RB5,Barriers,Low motivation,supports
+CH-007,Impact estimates from EU JRC and WRAP figures,d309749,2026-10-29,BCT-10,Behaviour change techniques,"Specific, sourced feedback on impact",supports
+CH-008,Five tabs; new Home,d309749,2026-10-29,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-008,Five tabs; new Home,d309749,2026-10-29,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,T2a,Themes and facets,Known recipients,supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,T2b,Themes and facets,"Verified local demand (""wanted by 2 nearby"")",supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,T5b,Themes and facets,Relevant listings and events,supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,T5d,Themes and facets,Safety and control,supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,RB6,Barriers,Trust and community,supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,BCT-13,Behaviour change techniques,"Social opportunity: wishlists, Up for grabs",supports
+CH-009,"Community: wishlists from organisations, Up for grabs, and a hub handover",d309749,2026-10-29,TA-RQ1,Research questions,"What motivates young adults (18–29, Metro Vancouver) to use circular apps to get rid of clothing, and what stops them?",supports
+CH-010,Map of drop-off spots,d309749,2026-10-29,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-010,Map of drop-off spots,d309749,2026-10-29,T2c,Themes and facets,Practical access and low effort,supports
+CH-010,Map of drop-off spots,d309749,2026-10-29,T2d,Themes and facets,Credible routes,supports
+CH-010,Map of drop-off spots,d309749,2026-10-29,RB4,Barriers,Hassle,supports
+CH-010,Map of drop-off spots,d309749,2026-10-29,BCT-09,Behaviour change techniques,"Make it easier: one trip, nearest spot",supports
+CH-011,Share screen,d309749,2026-10-29,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-011,Share screen,d309749,2026-10-29,T5a,Themes and facets,Company and accountability,supports
+CH-011,Share screen,d309749,2026-10-29,BCT-14,Behaviour change techniques,"Social support: swap events, sharing",supports
+CH-012,Profile with profile types,d309749,2026-10-29,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-012,Profile with profile types,d309749,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-013,Each sort and choice is saved,d309749,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-013,Each sort and choice is saved,d309749,2026-10-29,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-014,Runs in a web browser; iOS target 15,d309749,2026-10-29,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-014,Runs in a web browser; iOS target 15,d309749,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-015,"Figma colours, fonts and images; new start screen",d309749,2026-10-29,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-016,Research plan added to the repository,d309749,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-016,Research plan added to the repository,d309749,2026-10-29,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-016,Research plan added to the repository,d309749,2026-10-29,RP-RQ2,Research questions,How can behaviour change techniques in an app reduce those barriers?,supports
+CH-017,Research plan revised; full roadmap added,1251b6a,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-017,Research plan revised; full roadmap added,1251b6a,2026-10-29,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-017,Research plan revised; full roadmap added,1251b6a,2026-10-29,RP-RQ2,Research questions,How can behaviour change techniques in an app reduce those barriers?,supports
+CH-018,Reward-motivation citations removed from the plan,33cb33e,2026-10-29,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-019,"Seasonal nudge and a weekly goal of 3, 5 or 10 items on Home",baa69ae,2026-10-29,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-019,"Seasonal nudge and a weekly goal of 3, 5 or 10 items on Home",baa69ae,2026-10-29,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-019,"Seasonal nudge and a weekly goal of 3, 5 or 10 items on Home",baa69ae,2026-10-29,RB2,Barriers,Not thinking about it,supports
+CH-019,"Seasonal nudge and a weekly goal of 3, 5 or 10 items on Home",baa69ae,2026-10-29,BCT-04,Behaviour change techniques,Prompt (seasonal nudge),supports
+CH-019,"Seasonal nudge and a weekly goal of 3, 5 or 10 items on Home",baa69ae,2026-10-29,BCT-05,Behaviour change techniques,Goal setting (weekly goal),supports
+CH-019,"Seasonal nudge and a weekly goal of 3, 5 or 10 items on Home",baa69ae,2026-10-29,RV-R16,Review recommendations,Goals,supports
+CH-020,"Result shows a price and a plain reason, e.g. ""Resell: ~$25""",baa69ae,2026-10-29,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-020,"Result shows a price and a plain reason, e.g. ""Resell: ~$25""",baa69ae,2026-10-29,T3b,Themes and facets,Visible reasoning that fits their own judgement,supports
+CH-020,"Result shows a price and a plain reason, e.g. ""Resell: ~$25""",baa69ae,2026-10-29,T1d,Themes and facets,Unsure of the item's value or condition,supports
+CH-020,"Result shows a price and a plain reason, e.g. ""Resell: ~$25""",baa69ae,2026-10-29,RB1,Barriers,Not knowing what to do with an item,supports
+CH-020,"Result shows a price and a plain reason, e.g. ""Resell: ~$25""",baa69ae,2026-10-29,BCT-01,Behaviour change techniques,Recommendation with a reason,supports
+CH-020,"Result shows a price and a plain reason, e.g. ""Resell: ~$25""",baa69ae,2026-10-29,BCT-02,Behaviour change techniques,Price information (resale range),supports
+CH-021,"""Keep & wear it"" option, which adds no impact",baa69ae,2026-10-29,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-021,"""Keep & wear it"" option, which adds no impact",baa69ae,2026-10-29,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-021,"""Keep & wear it"" option, which adds no impact",baa69ae,2026-10-29,T1a,Themes and facets,Possible future repair or restyling,supports
+CH-021,"""Keep & wear it"" option, which adds no impact",baa69ae,2026-10-29,T1b,Themes and facets,Sentimental meaning,supports
+CH-021,"""Keep & wear it"" option, which adds no impact",baa69ae,2026-10-29,BCT-03,Behaviour change techniques,"A choice of options, including Keep",supports
+CH-022,Clear-out bag that plans one trip across stops,baa69ae,2026-10-29,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-022,Clear-out bag that plans one trip across stops,baa69ae,2026-10-29,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-022,Clear-out bag that plans one trip across stops,baa69ae,2026-10-29,T2c,Themes and facets,Practical access and low effort,supports
+CH-022,Clear-out bag that plans one trip across stops,baa69ae,2026-10-29,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-022,Clear-out bag that plans one trip across stops,baa69ae,2026-10-29,RB4,Barriers,Hassle,supports
+CH-022,Clear-out bag that plans one trip across stops,baa69ae,2026-10-29,BCT-09,Behaviour change techniques,"Make it easier: one trip, nearest spot",supports
+CH-023,Pick a day for the trip and add it to the calendar,baa69ae,2026-10-29,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-023,Pick a day for the trip and add it to the calendar,baa69ae,2026-10-29,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-023,Pick a day for the trip and add it to the calendar,baa69ae,2026-10-29,RB3,Barriers,Intending but not doing it (the intention–behaviour gap),supports
+CH-023,Pick a day for the trip and add it to the calendar,baa69ae,2026-10-29,BCT-07,Behaviour change techniques,"Action planning, with a reminder or calendar entry",supports
+CH-024,QR check-in at drop-off spots,baa69ae,2026-10-29,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-024,QR check-in at drop-off spots,baa69ae,2026-10-29,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-024,QR check-in at drop-off spots,baa69ae,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-024,QR check-in at drop-off spots,baa69ae,2026-10-29,T4c,Themes and facets,Confirmation that it's done,supports
+CH-024,QR check-in at drop-off spots,baa69ae,2026-10-29,RB3,Barriers,Intending but not doing it (the intention–behaviour gap),supports
+CH-024,QR check-in at drop-off spots,baa69ae,2026-10-29,BCT-08,Behaviour change techniques,Verification (QR check-in),supports
+CH-025,"Points (+50 per QR check-in, +20 per self-report, +100 per goal), coupons and 9 badges",baa69ae,2026-10-29,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-025,"Points (+50 per QR check-in, +20 per self-report, +100 per goal), coupons and 9 badges",baa69ae,2026-10-29,T4d,Themes and facets,Proportionate rewards,supports
+CH-025,"Points (+50 per QR check-in, +20 per self-report, +100 per goal), coupons and 9 badges",baa69ae,2026-10-29,RB5,Barriers,Low motivation,supports
+CH-025,"Points (+50 per QR check-in, +20 per self-report, +100 per goal), coupons and 9 badges",baa69ae,2026-10-29,BCT-11,Behaviour change techniques,Rewards tied to verified behaviour,supports
+CH-025,"Points (+50 per QR check-in, +20 per self-report, +100 per goal), coupons and 9 badges",baa69ae,2026-10-29,BCT-12,Behaviour change techniques,"Self-monitoring: badges, goals, history",supports
+CH-026,Impact and a swap event shown on Home,baa69ae,2026-10-29,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-026,Impact and a swap event shown on Home,baa69ae,2026-10-29,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-026,Impact and a swap event shown on Home,baa69ae,2026-10-29,T4a,Themes and facets,Visible impact,supports
+CH-026,Impact and a swap event shown on Home,baa69ae,2026-10-29,T5b,Themes and facets,Relevant listings and events,supports
+CH-026,Impact and a swap event shown on Home,baa69ae,2026-10-29,BCT-14,Behaviour change techniques,"Social support: swap events, sharing",supports
+CH-027,Hosting config and tests,baa69ae,2026-10-29,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-027,Hosting config and tests,baa69ae,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-028,Research plan updated for the journey,baa69ae,2026-10-29,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,T4d,Themes and facets,Proportionate rewards,supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,BCT-11,Behaviour change techniques,Rewards tied to verified behaviour,supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,RV-X2,Review problems,Points can be forged by tapping,supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,TD-D3,To-dos and decisions,Decision: points without a QR code,supports
+CH-029,Points only from QR check-ins; self-reports earn nothing; the balance never goes below zero,afbf1ec,2026-11-05,PC-28,Proposed Changes,Points only with a QR check-in,supports
+CH-030,"The goal can be changed or stopped, and each change is logged",afbf1ec,2026-11-05,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-030,"The goal can be changed or stopped, and each change is logged",afbf1ec,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-030,"The goal can be changed or stopped, and each change is logged",afbf1ec,2026-11-05,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-030,"The goal can be changed or stopped, and each change is logged",afbf1ec,2026-11-05,T3e,Themes and facets,Control and plain terms,supports
+CH-030,"The goal can be changed or stopped, and each change is logged",afbf1ec,2026-11-05,BCT-05,Behaviour change techniques,Goal setting (weekly goal),supports
+CH-031,Items can be deleted; finished ones keep a bare record,afbf1ec,2026-11-05,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-031,Items can be deleted; finished ones keep a bare record,afbf1ec,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-031,Items can be deleted; finished ones keep a bare record,afbf1ec,2026-11-05,T3e,Themes and facets,Control and plain terms,supports
+CH-032,"My claims tab, with cancel",afbf1ec,2026-11-05,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-032,"My claims tab, with cancel",afbf1ec,2026-11-05,T5c,Themes and facets,Clear language and handover,supports
+CH-032,"My claims tab, with cancel",afbf1ec,2026-11-05,T5d,Themes and facets,Safety and control,supports
+CH-032,"My claims tab, with cancel",afbf1ec,2026-11-05,RV-R13,Review recommendations,Claim handover (large),supports
+CH-033,"Offer an item directly to one organisation, with directions",afbf1ec,2026-11-05,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-033,"Offer an item directly to one organisation, with directions",afbf1ec,2026-11-05,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-033,"Offer an item directly to one organisation, with directions",afbf1ec,2026-11-05,T2a,Themes and facets,Known recipients,supports
+CH-033,"Offer an item directly to one organisation, with directions",afbf1ec,2026-11-05,T2d,Themes and facets,Credible routes,supports
+CH-034,One-word check-in codes,afbf1ec,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-034,One-word check-in codes,afbf1ec,2026-11-05,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-035,Admin console and QR codes page removed,afbf1ec,2026-11-05,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-035,Admin console and QR codes page removed,afbf1ec,2026-11-05,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-035,Admin console and QR codes page removed,afbf1ec,2026-11-05,RV-X5,Review problems,"Old, unused screens left in the code",supports
+CH-036,Settings and Your impact restyled,afbf1ec,2026-11-05,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-036,Settings and Your impact restyled,afbf1ec,2026-11-05,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-037,Photos fall back to a plain <img> on the web,afbf1ec,2026-11-05,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-038,Firestore and storage rules locked down,afbf1ec,2026-11-05,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-038,Firestore and storage rules locked down,afbf1ec,2026-11-05,RV-X1,Review problems,Records readable by other users,supports
+CH-039,Scripts to create participant logins and export study data,afbf1ec,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-039,Scripts to create participant logins and export study data,afbf1ec,2026-11-05,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-039,Scripts to create participant logins and export study data,afbf1ec,2026-11-05,RP-RQ2,Research questions,How can behaviour change techniques in an app reduce those barriers?,supports
+CH-040,"Research plan expanded, plus an HTML copy",afbf1ec,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-041,Front and back photos both required,f5c8bf0,2026-11-05,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-041,Front and back photos both required,f5c8bf0,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-041,Front and back photos both required,f5c8bf0,2026-11-05,T1d,Themes and facets,Unsure of the item's value or condition,supports
+CH-041,Front and back photos both required,f5c8bf0,2026-11-05,T3a,Themes and facets,Decision support,supports
+CH-042,Session log script,f5c8bf0,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-043,Keys read from .env,f5c8bf0,2026-11-05,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-044,Rules record who cancelled a claim; export updated,f5c8bf0,2026-11-05,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-044,Rules record who cancelled a claim; export updated,f5c8bf0,2026-11-05,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-044,Rules record who cancelled a claim; export updated,f5c8bf0,2026-11-05,T5d,Themes and facets,Safety and control,supports
+CH-045,"""Not now"" on the goal leaves a ""Set a goal"" card",eb1297d,2026-11-08,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-045,"""Not now"" on the goal leaves a ""Set a goal"" card",eb1297d,2026-11-08,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-045,"""Not now"" on the goal leaves a ""Set a goal"" card",eb1297d,2026-11-08,T3e,Themes and facets,Control and plain terms,supports
+CH-045,"""Not now"" on the goal leaves a ""Set a goal"" card",eb1297d,2026-11-08,RB2,Barriers,Not thinking about it,supports
+CH-045,"""Not now"" on the goal leaves a ""Set a goal"" card",eb1297d,2026-11-08,BCT-05,Behaviour change techniques,Goal setting (weekly goal),supports
+CH-045,"""Not now"" on the goal leaves a ""Set a goal"" card",eb1297d,2026-11-08,RV-R16,Review recommendations,Goals,supports
+CH-046,Web pages sent with no-cache headers,eb1297d,2026-11-08,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-046,Web pages sent with no-cache headers,eb1297d,2026-11-08,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-047,HTML copy of the research plan removed,2cc013b,2026-11-09,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-048,docs/ excluded from git,1a86006,2026-11-30,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-048,docs/ excluded from git,1a86006,2026-11-30,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-048,docs/ excluded from git,1a86006,2026-11-30,RV-X6,Review problems,Participant data in the repository,supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,T3a,Themes and facets,Decision support,supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,RV-A1,Review problems,"An unanswered damage question was treated as ""No damage"" and rated 4 out of 4",supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,RV-R1,Review recommendations,Honest condition rating,supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,RV-R2,Review recommendations,Damage rules,supports
+CH-049,"Damage answer required, with a new ""No damage"" option",35134eb,2026-11-30,UF-N5,UI-flow comparison rows,,supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,T3a,Themes and facets,Decision support,supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,RB1,Barriers,Not knowing what to do with an item,supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,TD-10,To-dos and decisions,Pick materials from a list,supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,RV-R7,Review recommendations,Materials,supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,PC-08,Proposed Changes,Material dropdown,supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,UF-N6,UI-flow comparison rows,,supports
+CH-050,"Material picker with ""Don't know"" and ""Other""; typing still works",35134eb,2026-11-30,P3,Participants,Participant,supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,T3a,Themes and facets,Decision support,supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,TD-07,To-dos and decisions,Clearer photo instructions; matching icons,supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,RV-R6,Review recommendations,Photo step,supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,UF-N7,UI-flow comparison rows,,supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,EC-E5,Evidence corrections,"""A little vague"" credited to P4 only (affects TD-07)",supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,P3,Participants,Participant,supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,P4,Participants,Participant,supports
+CH-051,"Photo instructions: ""Lay the item flat or hang it, show all of it, and use good light""; clear camera errors",35134eb,2026-11-30,P6,Participants,Participant,supports
+CH-052,Scanning again updates the same item,35134eb,2026-11-30,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-052,Scanning again updates the same item,35134eb,2026-11-30,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-052,Scanning again updates the same item,35134eb,2026-11-30,TD-09,To-dos and decisions,Keep what was typed when going back,partly
+CH-052,Scanning again updates the same item,35134eb,2026-11-30,RV-B4,Review problems,Rescanning creates duplicate records,supports
+CH-052,Scanning again updates the same item,35134eb,2026-11-30,UF-N8,UI-flow comparison rows,,supports
+CH-052,Scanning again updates the same item,35134eb,2026-11-30,P6,Participants,Participant,supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,T3b,Themes and facets,Visible reasoning that fits their own judgement,supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,TD-05,To-dos and decisions,"""Why"" under the recommendation, larger",supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,TD-06,To-dos and decisions,"""3 out of 4"" on the stars",supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,RV-R5,Review recommendations,Make the reason visible,supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,UF-O3,UI-flow comparison rows,,supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,UF-N9,UI-flow comparison rows,,supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,EC-E2,Evidence corrections,"""Initially missed the small why"" moved from P2 to P6",supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,P4,Participants,Participant,supports
+CH-053,"Result heading ""Your result""; ""3 out of 4 · Good"" by the stars; larger reason text",35134eb,2026-11-30,P6,Participants,Participant,supports
+CH-054,"""Sort another item"" and ""Back to Home"" after accepting",35134eb,2026-11-30,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-054,"""Sort another item"" and ""Back to Home"" after accepting",35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-054,"""Sort another item"" and ""Back to Home"" after accepting",35134eb,2026-11-30,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-054,"""Sort another item"" and ""Back to Home"" after accepting",35134eb,2026-11-30,TD-04,To-dos and decisions,Clear next step after choosing,supports
+CH-054,"""Sort another item"" and ""Back to Home"" after accepting",35134eb,2026-11-30,UF-N11,UI-flow comparison rows,,supports
+CH-054,"""Sort another item"" and ""Back to Home"" after accepting",35134eb,2026-11-30,P6,Participants,Participant,supports
+CH-055,Banner with Retry if a save fails; saves time out after 15 s and uploads after 60 s,35134eb,2026-11-30,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-055,Banner with Retry if a save fails; saves time out after 15 s and uploads after 60 s,35134eb,2026-11-30,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-055,Banner with Retry if a save fails; saves time out after 15 s and uploads after 60 s,35134eb,2026-11-30,UF-N10,UI-flow comparison rows,,supports
+CH-055,Banner with Retry if a save fails; saves time out after 15 s and uploads after 60 s,35134eb,2026-11-30,OC-5,Codes outside the themes,Reliable functioning,supports
+CH-055,Banner with Retry if a save fails; saves time out after 15 s and uploads after 60 s,35134eb,2026-11-30,P2,Participants,Participant,supports
+CH-056,Repair terms and estimates explained at more length,35134eb,2026-11-30,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-056,Repair terms and estimates explained at more length,35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-056,Repair terms and estimates explained at more length,35134eb,2026-11-30,T3e,Themes and facets,Control and plain terms,supports
+CH-056,Repair terms and estimates explained at more length,35134eb,2026-11-30,UF-N12,UI-flow comparison rows,,supports
+CH-057,Front and back uploads no longer overwrite each other,35134eb,2026-11-30,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-057,Front and back uploads no longer overwrite each other,35134eb,2026-11-30,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-057,Front and back uploads no longer overwrite each other,35134eb,2026-11-30,RV-X3,Review problems,Front and back uploads overwrite each other,supports
+CH-058,"Made-up wishlist distances and ""nearby"" removed",35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-058,"Made-up wishlist distances and ""nearby"" removed",35134eb,2026-11-30,T2b,Themes and facets,"Verified local demand (""wanted by 2 nearby"")",supports
+CH-058,"Made-up wishlist distances and ""nearby"" removed",35134eb,2026-11-30,RV-A4,Review problems,"Fixed, made-up distances shown as real",supports
+CH-058,"Made-up wishlist distances and ""nearby"" removed",35134eb,2026-11-30,PC-13,Proposed Changes,"Remove ""Wanted by X nearby""",partly
+CH-058,"Made-up wishlist distances and ""nearby"" removed",35134eb,2026-11-30,UF-O4,UI-flow comparison rows,,supports
+CH-058,"Made-up wishlist distances and ""nearby"" removed",35134eb,2026-11-30,UF-O5,UI-flow comparison rows,,supports
+CH-059,"""Matched by item type only. Material, condition and size aren't checked.""",35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-059,"""Matched by item type only. Material, condition and size aren't checked.""",35134eb,2026-11-30,T2b,Themes and facets,"Verified local demand (""wanted by 2 nearby"")",supports
+CH-059,"""Matched by item type only. Material, condition and size aren't checked.""",35134eb,2026-11-30,RV-A5,Review problems,Wishlist matching implies requirements were checked,supports
+CH-060,"Unsourced ""10% of global emissions"" removed",35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-060,"Unsourced ""10% of global emissions"" removed",35134eb,2026-11-30,T4b,Themes and facets,Believable calculations,supports
+CH-060,"Unsourced ""10% of global emissions"" removed",35134eb,2026-11-30,RV-A6,Review problems,"""Fashion causes about 10% of global emissions"", with no source",supports
+CH-060,"Unsourced ""10% of global emissions"" removed",35134eb,2026-11-30,UF-O14,UI-flow comparison rows,,supports
+CH-061,Wishlist sheet and hub text no longer promise notifications,35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-061,Wishlist sheet and hub text no longer promise notifications,35134eb,2026-11-30,T5e,Themes and facets,Only relevant notifications,supports
+CH-061,Wishlist sheet and hub text no longer promise notifications,35134eb,2026-11-30,RV-B6,Review problems,The owner isn't told about a claim,supports
+CH-061,Wishlist sheet and hub text no longer promise notifications,35134eb,2026-11-30,UF-O6,UI-flow comparison rows,,supports
+CH-061,Wishlist sheet and hub text no longer promise notifications,35134eb,2026-11-30,P4,Participants,Participant,supports
+CH-062,Finished items leave Up for grabs,35134eb,2026-11-30,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-062,Finished items leave Up for grabs,35134eb,2026-11-30,T5b,Themes and facets,Relevant listings and events,supports
+CH-062,Finished items leave Up for grabs,35134eb,2026-11-30,RV-B7,Review problems,Finished items stay on Up for grabs,supports
+CH-062,Finished items leave Up for grabs,35134eb,2026-11-30,RV-R13,Review recommendations,Claim handover (large),supports
+CH-062,Finished items leave Up for grabs,35134eb,2026-11-30,UF-N13,UI-flow comparison rows,,supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,T4b,Themes and facets,Believable calculations,supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,TD-14,To-dos and decisions,"""How we calculated this"", with source and comparison",partly
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,RV-R10,Review recommendations,Say what the numbers mean,supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,BCT-10,Behaviour change techniques,"Specific, sourced feedback on impact",supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,EC-E9,Evidence corrections,Context added to P5's question about the numbers (affects TD-14); closed by assumption,supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,P5,Participants,Participant,supports
+CH-063,"""How we calculate this"" on Your impact; each estimate says ""if the item is used again"" and names its source",35134eb,2026-11-30,P6,Participants,Participant,supports
+CH-064,Points explained on Home and in the clear-out bag,35134eb,2026-11-30,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-064,Points explained on Home and in the clear-out bag,35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-064,Points explained on Home and in the clear-out bag,35134eb,2026-11-30,T4d,Themes and facets,Proportionate rewards,supports
+CH-064,Points explained on Home and in the clear-out bag,35134eb,2026-11-30,TD-15,To-dos and decisions,Explain points,supports
+CH-064,Points explained on Home and in the clear-out bag,35134eb,2026-11-30,RV-R11,Review recommendations,Explain points,supports
+CH-064,Points explained on Home and in the clear-out bag,35134eb,2026-11-30,UF-N4,UI-flow comparison rows,,supports
+CH-064,Points explained on Home and in the clear-out bag,35134eb,2026-11-30,P2,Participants,Participant,supports
+CH-065,Labels under all five tab icons; highlight on the selected tab; person icon for Profile,35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-065,Labels under all five tab icons; highlight on the selected tab; person icon for Profile,35134eb,2026-11-30,TD-16,To-dos and decisions,Text labels under the tab icons,supports
+CH-065,Labels under all five tab icons; highlight on the selected tab; person icon for Profile,35134eb,2026-11-30,RV-R12,Review recommendations,Navigation,supports
+CH-065,Labels under all five tab icons; highlight on the selected tab; person icon for Profile,35134eb,2026-11-30,UF-O1,UI-flow comparison rows,,supports
+CH-065,Labels under all five tab icons; highlight on the selected tab; person icon for Profile,35134eb,2026-11-30,UF-O2,UI-flow comparison rows,,supports
+CH-065,Labels under all five tab icons; highlight on the selected tab; person icon for Profile,35134eb,2026-11-30,P6,Participants,Participant,supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,T5c,Themes and facets,Clear language and handover,supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,TD-19,To-dos and decisions,One-line explanations under the Community tabs,supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,RV-R14,Review recommendations,Plain labels,supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,UF-O4,UI-flow comparison rows,,supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,UF-O7,UI-flow comparison rows,,supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,EC-E8,Evidence corrections,"Interviewer prompts noted for P1, P3 and P7",supports
+CH-066,"One line under each Community tab; ""Wanted nearby"" became ""Wanted""; wishlists labelled as samples",35134eb,2026-11-30,P7,Participants,Participant,supports
+CH-067,"Show/hide password; plain sign-in errors such as ""Incorrect login credentials""",35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-067,"Show/hide password; plain sign-in errors such as ""Incorrect login credentials""",35134eb,2026-11-30,S10-1,Needs from plan section 10,Sign-in wording and show password,supports
+CH-067,"Show/hide password; plain sign-in errors such as ""Incorrect login credentials""",35134eb,2026-11-30,PC-05,Proposed Changes,Show/hide password,supports
+CH-067,"Show/hide password; plain sign-in errors such as ""Incorrect login credentials""",35134eb,2026-11-30,UF-N14,UI-flow comparison rows,,supports
+CH-067,"Show/hide password; plain sign-in errors such as ""Incorrect login credentials""",35134eb,2026-11-30,P4,Participants,Participant,supports
+CH-067,"Show/hide password; plain sign-in errors such as ""Incorrect login credentials""",35134eb,2026-11-30,P7,Participants,Participant,supports
+CH-068,"""Sorty by DreamStill"" on the first screen; ""Sorty"" title on Home",35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-068,"""Sorty by DreamStill"" on the first screen; ""Sorty"" title on Home",35134eb,2026-11-30,S10-2,Needs from plan section 10,DreamStill branding,supports
+CH-068,"""Sorty by DreamStill"" on the first screen; ""Sorty"" title on Home",35134eb,2026-11-30,OC-8,Codes outside the themes,Branding visibility,supports
+CH-068,"""Sorty by DreamStill"" on the first screen; ""Sorty"" title on Home",35134eb,2026-11-30,UF-N1,UI-flow comparison rows,,supports
+CH-068,"""Sorty by DreamStill"" on the first screen; ""Sorty"" title on Home",35134eb,2026-11-30,UF-O15,UI-flow comparison rows,,supports
+CH-068,"""Sorty by DreamStill"" on the first screen; ""Sorty"" title on Home",35134eb,2026-11-30,P6,Participants,Participant,supports
+CH-069,Clear-out bag card near the top of Home when it has items,35134eb,2026-11-30,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-069,Clear-out bag card near the top of Home when it has items,35134eb,2026-11-30,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-069,Clear-out bag card near the top of Home when it has items,35134eb,2026-11-30,UF-N2,UI-flow comparison rows,,supports
+CH-070,"Export: ""followed advice"" is yes, no or blank; no choice is recorded when none was made; new times_scanned column",35134eb,2026-11-30,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-070,"Export: ""followed advice"" is yes, no or blank; no choice is recorded when none was made; new times_scanned column",35134eb,2026-11-30,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-070,"Export: ""followed advice"" is yes, no or blank; no choice is recorded when none was made; new times_scanned column",35134eb,2026-11-30,TA-RQ2,Research questions,"How do they respond to the app's behaviour change features, and what would make them keep using it?",supports
+CH-071,App tests grew from 49 to 160,35134eb,2026-11-30,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-071,App tests grew from 49 to 160,35134eb,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-072,"Darker purple, grey, orange, green and decision colours",71f108a,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-072,"Darker purple, grey, orange, green and decision colours",71f108a,2026-11-30,UF-O16,UI-flow comparison rows,,supports
+CH-073,Tap targets of at least 48 px; screen-reader labels; filled secondary buttons,71f108a,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-073,Tap targets of at least 48 px; screen-reader labels; filled secondary buttons,71f108a,2026-11-30,UF-N15,UI-flow comparison rows,,supports
+CH-074,"Shared card, badge, tab and motion widgets; motion off when the phone asks for reduced motion",71f108a,2026-11-30,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-074,"Shared card, badge, tab and motion widgets; motion off when the phone asks for reduced motion",71f108a,2026-11-30,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-074,"Shared card, badge, tab and motion widgets; motion off when the phone asks for reduced motion",71f108a,2026-11-30,UF-V1,UI-flow comparison rows,,supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,T3b,Themes and facets,Visible reasoning that fits their own judgement,supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,RV-A2,Review problems,The app implies photos are assessed; they aren't,supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,UF-S1,UI-flow comparison rows,,supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,UF-S4,UI-flow comparison rows,,supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,UF-S5,UI-flow comparison rows,,supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,UF-O9,UI-flow comparison rows,,supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,EC-E1,Evidence corrections,"The app didn't detect P3's damage; P3 entered it, and photos weren't assessed",supports
+CH-075,"Sort: three square photo slots (Front and Back required, Brand tag optional); each details card says whether it changes the advice",71f108a,2026-11-30,TD-D1,To-dos and decisions,"Decision: ""It's always donate""",partly
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,T3b,Themes and facets,Visible reasoning that fits their own judgement,supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,TD-05,To-dos and decisions,"""Why"" under the recommendation, larger",supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,RV-R5,Review recommendations,Make the reason visible,supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,UF-R-1,UI-flow comparison rows,,supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,UF-R-3,UI-flow comparison rows,,supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,UF-R-5,UI-flow comparison rows,,supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,P1,Participants,Participant,supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,P3,Participants,Participant,supports
+CH-076,"Result: a large card in the decision's colour; ""Why this decision"" card with one point per reason and ""What you told us""",71f108a,2026-11-30,P6,Participants,Participant,supports
+CH-077,"Home: shortcuts, ""Quick tip"" banner, Recent items",71f108a,2026-11-30,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-077,"Home: shortcuts, ""Quick tip"" banner, Recent items",71f108a,2026-11-30,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-077,"Home: shortcuts, ""Quick tip"" banner, Recent items",71f108a,2026-11-30,S10-5,Needs from plan section 10,Care tips,supports
+CH-077,"Home: shortcuts, ""Quick tip"" banner, Recent items",71f108a,2026-11-30,UF-H6,UI-flow comparison rows,,supports
+CH-077,"Home: shortcuts, ""Quick tip"" banner, Recent items",71f108a,2026-11-30,P1,Participants,Participant,supports
+CH-077,"Home: shortcuts, ""Quick tip"" banner, Recent items",71f108a,2026-11-30,P8,Participants,Participant,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,T5a,Themes and facets,Company and accountability,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,T5b,Themes and facets,Relevant listings and events,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,S10-4,Needs from plan section 10,Events,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,S10-5,Needs from plan section 10,Care tips,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,BCT-14,Behaviour change techniques,"Social support: swap events, sharing",supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,UF-C2,UI-flow comparison rows,,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,UF-C3,UI-flow comparison rows,,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,UF-C5,UI-flow comparison rows,,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,UF-C6,UI-flow comparison rows,,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,P1,Participants,Participant,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,P4,Participants,Participant,supports
+CH-078,"Community Tips and Events tabs; new posts reviewed before others see them; ""Add to calendar"" on events",71f108a,2026-11-30,P5,Participants,Participant,supports
+CH-079,"Rules for tips and events: pending until approved, length limits, authors can delete their own",71f108a,2026-11-30,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-079,"Rules for tips and events: pending until approved, length limits, authors can delete their own",71f108a,2026-11-30,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-079,"Rules for tips and events: pending until approved, length limits, authors can delete their own",71f108a,2026-11-30,T5d,Themes and facets,Safety and control,supports
+CH-080,Two crashes fixed,71f108a,2026-11-30,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-080,Two crashes fixed,71f108a,2026-11-30,OC-5,Codes outside the themes,Reliable functioning,supports
+CH-081,"Left out on purpose: ""AI scanning"" animation, confetti, results on the form page, raised Sort button, chat tab, guest mode, dark mode, typed-in community figures",71f108a,2026-11-30,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-081,"Left out on purpose: ""AI scanning"" animation, confetti, results on the form page, raised Sort button, chat tab, guest mode, dark mode, typed-in community figures",71f108a,2026-11-30,RV-A2,Review problems,The app implies photos are assessed; they aren't,supports
+CH-081,"Left out on purpose: ""AI scanning"" animation, confetti, results on the form page, raised Sort button, chat tab, guest mode, dark mode, typed-in community figures",71f108a,2026-11-30,UF-S7,UI-flow comparison rows,,supports
+CH-081,"Left out on purpose: ""AI scanning"" animation, confetti, results on the form page, raised Sort button, chat tab, guest mode, dark mode, typed-in community figures",71f108a,2026-11-30,UF-R-2,UI-flow comparison rows,,supports
+CH-081,"Left out on purpose: ""AI scanning"" animation, confetti, results on the form page, raised Sort button, chat tab, guest mode, dark mode, typed-in community figures",71f108a,2026-11-30,UF-H8,UI-flow comparison rows,,supports
+CH-081,"Left out on purpose: ""AI scanning"" animation, confetti, results on the form page, raised Sort button, chat tab, guest mode, dark mode, typed-in community figures",71f108a,2026-11-30,UF-F3,UI-flow comparison rows,,supports
+CH-081,"Left out on purpose: ""AI scanning"" animation, confetti, results on the form page, raised Sort button, chat tab, guest mode, dark mode, typed-in community figures",71f108a,2026-11-30,UF-C11,UI-flow comparison rows,,supports
+CH-082,"Community Hub: header, upcoming events, tips, local initiatives and summary figures",e9b38f4,2026-12-01,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-082,"Community Hub: header, upcoming events, tips, local initiatives and summary figures",e9b38f4,2026-12-01,T5b,Themes and facets,Relevant listings and events,supports
+CH-082,"Community Hub: header, upcoming events, tips, local initiatives and summary figures",e9b38f4,2026-12-01,UF-C7,UI-flow comparison rows,,supports
+CH-082,"Community Hub: header, upcoming events, tips, local initiatives and summary figures",e9b38f4,2026-12-01,UF-C8,UI-flow comparison rows,,supports
+CH-082,"Community Hub: header, upcoming events, tips, local initiatives and summary figures",e9b38f4,2026-12-01,UF-C9,UI-flow comparison rows,,supports
+CH-082,"Community Hub: header, upcoming events, tips, local initiatives and summary figures",e9b38f4,2026-12-01,UF-C10,UI-flow comparison rows,,supports
+CH-083,Tips can be liked,e9b38f4,2026-12-01,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-083,Tips can be liked,e9b38f4,2026-12-01,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-083,Tips can be liked,e9b38f4,2026-12-01,T5a,Themes and facets,Company and accountability,supports
+CH-084,"Restyled Home, My clothes, Map, clear-out bag, Rewards, Profile, profile setup, QR, share, settings and sign-in; Map links to a Google Maps search",e9b38f4,2026-12-01,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-084,"Restyled Home, My clothes, Map, clear-out bag, Rewards, Profile, profile setup, QR, share, settings and sign-in; Map links to a Google Maps search",e9b38f4,2026-12-01,RV-C3,Review problems,Google Maps fails to load,partly
+CH-085,"Settings pages: Our Story (DreamStill founders), Get help, Terms & policies, Privacy Policy, Terms & Conditions",e9b38f4,2026-12-01,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-085,"Settings pages: Our Story (DreamStill founders), Get help, Terms & policies, Privacy Policy, Terms & Conditions",e9b38f4,2026-12-01,S10-2,Needs from plan section 10,DreamStill branding,supports
+CH-085,"Settings pages: Our Story (DreamStill founders), Get help, Terms & policies, Privacy Policy, Terms & Conditions",e9b38f4,2026-12-01,S10-7,Needs from plan section 10,Referrals and FAQ,partly
+CH-085,"Settings pages: Our Story (DreamStill founders), Get help, Terms & policies, Privacy Policy, Terms & Conditions",e9b38f4,2026-12-01,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,conflicts
+CH-086,"Welcome: ""Sorty by DreamStill"", ""Divert your clothes now""",e9b38f4,2026-12-01,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-086,"Welcome: ""Sorty by DreamStill"", ""Divert your clothes now""",e9b38f4,2026-12-01,S10-2,Needs from plan section 10,DreamStill branding,supports
+CH-086,"Welcome: ""Sorty by DreamStill"", ""Divert your clothes now""",e9b38f4,2026-12-01,OC-8,Codes outside the themes,Branding visibility,supports
+CH-086,"Welcome: ""Sorty by DreamStill"", ""Divert your clothes now""",e9b38f4,2026-12-01,P6,Participants,Participant,supports
+CH-087,"A 1.6-second ""Analysis"" step after Scan now",e9b38f4,2026-12-01,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",conflicts
+CH-087,"A 1.6-second ""Analysis"" step after Scan now",e9b38f4,2026-12-01,RV-A2,Review problems,The app implies photos are assessed; they aren't,conflicts
+CH-087,"A 1.6-second ""Analysis"" step after Scan now",e9b38f4,2026-12-01,UF-S7,UI-flow comparison rows,,conflicts
+CH-088,Raised Sort button in the tab bar; pill behind the selected tab,e9b38f4,2026-12-01,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-088,Raised Sort button in the tab bar; pill behind the selected tab,e9b38f4,2026-12-01,TD-16,To-dos and decisions,Text labels under the tab icons,supports
+CH-088,Raised Sort button in the tab bar; pill behind the selected tab,e9b38f4,2026-12-01,UF-F1,UI-flow comparison rows,,supports
+CH-088,Raised Sort button in the tab bar; pill behind the selected tab,e9b38f4,2026-12-01,UF-U4,UI-flow comparison rows,,supports
+CH-089,Tests updated for the new layouts,e9b38f4,2026-12-01,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-090,"Alegreya and Alegreya Sans bundled in the app, with their OFL licences",7f40761,2026-12-01,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-090,"Alegreya and Alegreya Sans bundled in the app, with their OFL licences",7f40761,2026-12-01,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-090,"Alegreya and Alegreya Sans bundled in the app, with their OFL licences",7f40761,2026-12-01,UF-V1,UI-flow comparison rows,,supports
+CH-091,Grey placeholders while content loads,7f40761,2026-12-01,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-091,Grey placeholders while content loads,7f40761,2026-12-01,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-091,Grey placeholders while content loads,7f40761,2026-12-01,UF-H7,UI-flow comparison rows,,supports
+CH-091,Grey placeholders while content loads,7f40761,2026-12-01,UF-V5,UI-flow comparison rows,,supports
+CH-092,Older screens restyled to match,7f40761,2026-12-01,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-092,Older screens restyled to match,7f40761,2026-12-01,RV-X5,Review problems,"Old, unused screens left in the code",supports
+CH-093,Test font setup,7f40761,2026-12-01,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-094,"19 research documents committed and docs/ no longer ignored: interview transcripts, initial and focused coding, four thematic analyses, to-do list, review plan, audit, comparisons, changelog, evidence log, screenshots",7b94586,2026-12-02,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-094,"19 research documents committed and docs/ no longer ignored: interview transcripts, initial and focused coding, four thematic analyses, to-do list, review plan, audit, comparisons, changelog, evidence log, screenshots",7b94586,2026-12-02,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,conflicts
+CH-094,"19 research documents committed and docs/ no longer ignored: interview transcripts, initial and focused coding, four thematic analyses, to-do list, review plan, audit, comparisons, changelog, evidence log, screenshots",7b94586,2026-12-02,RV-X6,Review problems,Participant data in the repository,conflicts
+CH-095,"""Leave it at a hub"" lists the item publicly only if ""Also show in Up for grabs"" is switched on (off by default)",ea09a34,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-095,"""Leave it at a hub"" lists the item publicly only if ""Also show in Up for grabs"" is switched on (off by default)",ea09a34,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-095,"""Leave it at a hub"" lists the item publicly only if ""Also show in Up for grabs"" is switched on (off by default)",ea09a34,2026-12-03,T5d,Themes and facets,Safety and control,supports
+CH-095,"""Leave it at a hub"" lists the item publicly only if ""Also show in Up for grabs"" is switched on (off by default)",ea09a34,2026-12-03,RV-B5,Review problems,Choosing a hub lists the item publicly,supports
+CH-095,"""Leave it at a hub"" lists the item publicly only if ""Also show in Up for grabs"" is switched on (off by default)",ea09a34,2026-12-03,RV-R4,Review recommendations,One action per button; consent before listing,supports
+CH-096,Severe damage mixed with another kind is no longer donated; severe shrinkage is recycled,ea09a34,2026-12-03,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-096,Severe damage mixed with another kind is no longer donated; severe shrinkage is recycled,ea09a34,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-096,Severe damage mixed with another kind is no longer donated; severe shrinkage is recycled,ea09a34,2026-12-03,T1c,Themes and facets,Not knowing what happens at the destination,supports
+CH-096,Severe damage mixed with another kind is no longer donated; severe shrinkage is recycled,ea09a34,2026-12-03,RV-A3,Review problems,Severe damage mixed with another kind could still be advised for donation,supports
+CH-096,Severe damage mixed with another kind is no longer donated; severe shrinkage is recycled,ea09a34,2026-12-03,RV-R2,Review recommendations,Damage rules,supports
+CH-097,Scraping-service key removed from the code,ea09a34,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-098,"Photo instructions at the top, including ""ask a friend to hold it""",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-098,"Photo instructions at the top, including ""ask a friend to hold it""",ea09a34,2026-12-03,T3a,Themes and facets,Decision support,supports
+CH-098,"Photo instructions at the top, including ""ask a friend to hold it""",ea09a34,2026-12-03,TD-07,To-dos and decisions,Clearer photo instructions; matching icons,supports
+CH-098,"Photo instructions at the top, including ""ask a friend to hold it""",ea09a34,2026-12-03,PC-07,Proposed Changes,Photo instructions at the top,supports
+CH-099,Same camera icon on every photo slot,ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-099,Same camera icon on every photo slot,ea09a34,2026-12-03,TD-07,To-dos and decisions,Clearer photo instructions; matching icons,supports
+CH-099,Same camera icon on every photo slot,ea09a34,2026-12-03,PC-06,Proposed Changes,"""Back"" icon: a photo, not a document scan",supports
+CH-099,Same camera icon on every photo slot,ea09a34,2026-12-03,UF-O10,UI-flow comparison rows,,supports
+CH-100,"Scan button after the questions, pinned above the tab bar; hidden while typing",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-100,"Scan button after the questions, pinned above the tab bar; hidden while typing",ea09a34,2026-12-03,PC-10,Proposed Changes,Scan now after the questions,supports
+CH-100,"Scan button after the questions, pinned above the tab bar; hidden while typing",ea09a34,2026-12-03,UF-S1,UI-flow comparison rows,,supports
+CH-101,"""Yes, … it"" and ""Not quite right"" in place of ""ACCEPT"" and ""REJECT""",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-101,"""Yes, … it"" and ""Not quite right"" in place of ""ACCEPT"" and ""REJECT""",ea09a34,2026-12-03,T3e,Themes and facets,Control and plain terms,supports
+CH-101,"""Yes, … it"" and ""Not quite right"" in place of ""ACCEPT"" and ""REJECT""",ea09a34,2026-12-03,TD-03,To-dos and decisions,"""Yes, donate it"" / ""Not quite right""",supports
+CH-101,"""Yes, … it"" and ""Not quite right"" in place of ""ACCEPT"" and ""REJECT""",ea09a34,2026-12-03,PC-12,Proposed Changes,"""Yes, … it"" / ""Not quite right""",supports
+CH-101,"""Yes, … it"" and ""Not quite right"" in place of ""ACCEPT"" and ""REJECT""",ea09a34,2026-12-03,RV-R14,Review recommendations,Plain labels,supports
+CH-101,"""Yes, … it"" and ""Not quite right"" in place of ""ACCEPT"" and ""REJECT""",ea09a34,2026-12-03,P5,Participants,Participant,supports
+CH-102,Map card removed from the result,ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-102,Map card removed from the result,ea09a34,2026-12-03,T3a,Themes and facets,Decision support,supports
+CH-102,Map card removed from the result,ea09a34,2026-12-03,PC-11,Proposed Changes,"Remove the ""show me the map"" button",supports
+CH-103,"Home, Sort another item and See all items always shown, as three small tiles",ea09a34,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-103,"Home, Sort another item and See all items always shown, as three small tiles",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-103,"Home, Sort another item and See all items always shown, as three small tiles",ea09a34,2026-12-03,TD-04,To-dos and decisions,Clear next step after choosing,supports
+CH-103,"Home, Sort another item and See all items always shown, as three small tiles",ea09a34,2026-12-03,PC-14,Proposed Changes,"Home, Sort another, See all items",supports
+CH-104,"Clear-out bag: items first, then the plan; embedded map removed; ""Add to your calendar""",ea09a34,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-104,"Clear-out bag: items first, then the plan; embedded map removed; ""Add to your calendar""",ea09a34,2026-12-03,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-104,"Clear-out bag: items first, then the plan; embedded map removed; ""Add to your calendar""",ea09a34,2026-12-03,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-104,"Clear-out bag: items first, then the plan; embedded map removed; ""Add to your calendar""",ea09a34,2026-12-03,BCT-07,Behaviour change techniques,"Action planning, with a reminder or calendar entry",supports
+CH-104,"Clear-out bag: items first, then the plan; embedded map removed; ""Add to your calendar""",ea09a34,2026-12-03,PC-18,Proposed Changes,"Bag: items first, then plan; no map",supports
+CH-104,"Clear-out bag: items first, then the plan; embedded map removed; ""Add to your calendar""",ea09a34,2026-12-03,PC-19,Proposed Changes,"""Add to your calendar""",supports
+CH-105,Clearer wording about rewards,ea09a34,2026-12-03,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-105,Clearer wording about rewards,ea09a34,2026-12-03,T4d,Themes and facets,Proportionate rewards,supports
+CH-105,Clearer wording about rewards,ea09a34,2026-12-03,TD-15,To-dos and decisions,Explain points,supports
+CH-105,Clearer wording about rewards,ea09a34,2026-12-03,RV-R11,Review recommendations,Explain points,supports
+CH-105,Clearer wording about rewards,ea09a34,2026-12-03,PC-30,Proposed Changes,Clearer rewards explanation,supports
+CH-106,"Address and ""Get directions"" on Wanted listings",ea09a34,2026-12-03,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-106,"Address and ""Get directions"" on Wanted listings",ea09a34,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-106,"Address and ""Get directions"" on Wanted listings",ea09a34,2026-12-03,T2b,Themes and facets,"Verified local demand (""wanted by 2 nearby"")",supports
+CH-106,"Address and ""Get directions"" on Wanted listings",ea09a34,2026-12-03,T2c,Themes and facets,Practical access and low effort,supports
+CH-106,"Address and ""Get directions"" on Wanted listings",ea09a34,2026-12-03,PC-24,Proposed Changes,Directions on Wanted listings,supports
+CH-107,Documents updated; 2 December audit added,ea09a34,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-107,Documents updated; 2 December audit added,ea09a34,2026-12-03,RV-X7,Review problems,AGENTS.md out of date,partly
+CH-108,"Damage in two steps: yes or no, then kind and severity; tears ask how many and how big separately",ea09a34,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-108,"Damage in two steps: yes or no, then kind and severity; tears ask how many and how big separately",ea09a34,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-108,"Damage in two steps: yes or no, then kind and severity; tears ask how many and how big separately",ea09a34,2026-12-03,T3a,Themes and facets,Decision support,supports
+CH-108,"Damage in two steps: yes or no, then kind and severity; tears ask how many and how big separately",ea09a34,2026-12-03,TD-08,To-dos and decisions,Split the tear question into how many and how big,supports
+CH-108,"Damage in two steps: yes or no, then kind and severity; tears ask how many and how big separately",ea09a34,2026-12-03,PC-09,Proposed Changes,Damage in two steps,supports
+CH-108,"Damage in two steps: yes or no, then kind and severity; tears ask how many and how big separately",ea09a34,2026-12-03,P4,Participants,Participant,supports
+CH-109,Optional size and colour on Sort,ea09a34,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-109,Optional size and colour on Sort,ea09a34,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-109,Optional size and colour on Sort,ea09a34,2026-12-03,TD-20,To-dos and decisions,Up for grabs filters; size on Sort,supports
+CH-109,Optional size and colour on Sort,ea09a34,2026-12-03,PC-26,Proposed Changes,All items from one profile; search; filters,supports
+CH-109,Optional size and colour on Sort,ea09a34,2026-12-03,P3,Participants,Participant,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,T2c,Themes and facets,Practical access and low effort,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,T2d,Themes and facets,Credible routes,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,RB4,Barriers,Hassle,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,BCT-07,Behaviour change techniques,"Action planning, with a reminder or calendar entry",supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,BCT-09,Behaviour change techniques,"Make it easier: one trip, nearest spot",supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,TD-11,To-dos and decisions,Nearest matching stop under the recommendation,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,TD-02,To-dos and decisions,One main button on the result; other hand-overs grouped,partly
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,TD-12,To-dos and decisions,Opening hours on each stop,partly
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,RV-R8,Review recommendations,Show destinations,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,PC-15,Proposed Changes,Pop-up with location; save to bag,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,PC-17,Proposed Changes,Distance and hours on drop-offs,partly
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,P1,Participants,Participant,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,P4,Participants,Participant,supports
+CH-110,"Pop-up after ""Yes"": a small map, the nearest matching spot, its address and distance, ""Check hours before you go""; ""Save to my bag for later"" as the main button and ""Get directions"" as a link",ea09a34,2026-12-03,RV-C2,Review problems,No opening hours,partly
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,T3c,Themes and facets,Decisions they can change,supports
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,RB7,Barriers,Not knowing what gets in the way (for the research),supports
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,BCT-15,Behaviour change techniques,"Reasons for rejecting advice, recorded",supports
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,RV-B1,Review problems,Reject was a dead end,supports
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,PC-16,Proposed Changes,"Follow-up after ""Not quite right""",supports
+CH-111,"""Not quite right"" asks the reason from a list, then ""What will you do instead?"", which becomes the item's label",ea09a34,2026-12-03,TA-RQ2,Research questions,"How do they respond to the app's behaviour change features, and what would make them keep using it?",supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,T1,Themes and facets,"Uncertainty about clothing's future makes people keep it (8/8, 44 codes)",supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,T1e,Themes and facets,Passive postponement,supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,TD-22,To-dos and decisions,"""Decide later"" and ""Keep: it means something to me""",supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,TD-D2,To-dos and decisions,Decision: reminders on or off by default,supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,RV-R17,Review recommendations,"Decide later, keepsake and keep wearing",supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,EC-E3,Evidence corrections,"""The strongest theme"" removed (affects TD-22)",supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,P8,Participants,Participant,supports
+CH-112,"""Decide later"" option, with a suggested date 30 days out and no reminder",ea09a34,2026-12-03,EC-E10,Evidence corrections,The project user is P8,supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,T1b,Themes and facets,Sentimental meaning,supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,TD-22,To-dos and decisions,"""Decide later"" and ""Keep: it means something to me""",supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,RV-R17,Review recommendations,"Decide later, keepsake and keep wearing",supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,EC-E3,Evidence corrections,"""The strongest theme"" removed (affects TD-22)",supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,P3,Participants,Participant,supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,P5,Participants,Participant,supports
+CH-113,"""Keep"" splits into ""Keep wearing it"" and ""Keep as a keepsake""",ea09a34,2026-12-03,P6,Participants,Participant,supports
+CH-114,"""Rejected"" filter removed from My clothes",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-114,"""Rejected"" filter removed from My clothes",ea09a34,2026-12-03,T3e,Themes and facets,Control and plain terms,supports
+CH-114,"""Rejected"" filter removed from My clothes",ea09a34,2026-12-03,PC-22,Proposed Changes,"Remove the ""Rejected"" category",supports
+CH-115,"Edit an item's name, type, size and colour",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-115,"Edit an item's name, type, size and colour",ea09a34,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-115,"Edit an item's name, type, size and colour",ea09a34,2026-12-03,T3c,Themes and facets,Decisions they can change,supports
+CH-115,"Edit an item's name, type, size and colour",ea09a34,2026-12-03,T3e,Themes and facets,Control and plain terms,supports
+CH-115,"Edit an item's name, type, size and colour",ea09a34,2026-12-03,PC-20,Proposed Changes,My clothes: edit entries and names,supports
+CH-115,"Edit an item's name, type, size and colour",ea09a34,2026-12-03,P6,Participants,Participant,supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,G3,App goals,Convenience: make the nearest suitable route easy to find and use,supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,T2c,Themes and facets,Practical access and low effort,supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,TD-13,To-dos and decisions,Map uses real location,supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,RV-C1,Review problems,"Map centred on a fixed point, not the user",supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,RV-R9,Review recommendations,Trip fits the person,supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,PC-04,Proposed Changes,Maps use current location,supports
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,PC-03,Proposed Changes,Fix Google Maps,partly
+CH-116,"Uses the phone's location for the map centre, nearest-first order, trip order and distances; works without permission too",ea09a34,2026-12-03,P4,Participants,Participant,supports
+CH-117,Tab bar stays on pages opened from a tab; tapping the current tab returns to its start,ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-117,Tab bar stays on pages opened from a tab; tapping the current tab returns to its start,ea09a34,2026-12-03,RV-R12,Review recommendations,Navigation,supports
+CH-117,Tab bar stays on pages opened from a tab; tapping the current tab returns to its start,ea09a34,2026-12-03,PC-01,Proposed Changes,Nav bar on every page,supports
+CH-118,"Up for grabs: search, and type, size and colour filters; colour on sample posts",ea09a34,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-118,"Up for grabs: search, and type, size and colour filters; colour on sample posts",ea09a34,2026-12-03,T5b,Themes and facets,Relevant listings and events,supports
+CH-118,"Up for grabs: search, and type, size and colour filters; colour on sample posts",ea09a34,2026-12-03,TD-20,To-dos and decisions,Up for grabs filters; size on Sort,supports
+CH-118,"Up for grabs: search, and type, size and colour filters; colour on sample posts",ea09a34,2026-12-03,RV-R15,Review recommendations,Up for grabs filters,supports
+CH-118,"Up for grabs: search, and type, size and colour filters; colour on sample posts",ea09a34,2026-12-03,PC-26,Proposed Changes,All items from one profile; search; filters,supports
+CH-118,"Up for grabs: search, and type, size and colour filters; colour on sample posts",ea09a34,2026-12-03,P3,Participants,Participant,supports
+CH-119,Deleting a finished item also removes its name,ea09a34,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-120,"Export: columns for name, size, colour, ""not quite right"", what's off, keepsake and decide-by; counts of ""decide later""",ea09a34,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-120,"Export: columns for name, size, colour, ""not quite right"", what's off, keepsake and decide-by; counts of ""decide later""",ea09a34,2026-12-03,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-120,"Export: columns for name, size, colour, ""not quite right"", what's off, keepsake and decide-by; counts of ""decide later""",ea09a34,2026-12-03,TA-RQ2,Research questions,"How do they respond to the app's behaviour change features, and what would make them keep using it?",supports
+CH-121,Tests for the medium changes,ea09a34,2026-12-03,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-122,"Brand list grew from about 30 to about 120 names, with common spellings (""levis"", ""tnf"")",ea09a34,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-122,"Brand list grew from about 30 to about 120 names, with common spellings (""levis"", ""tnf"")",ea09a34,2026-12-03,T1d,Themes and facets,Unsure of the item's value or condition,supports
+CH-122,"Brand list grew from about 30 to about 120 names, with common spellings (""levis"", ""tnf"")",ea09a34,2026-12-03,BCT-02,Behaviour change techniques,Price information (resale range),supports
+CH-122,"Brand list grew from about 30 to about 120 names, with common spellings (""levis"", ""tnf"")",ea09a34,2026-12-03,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",conflicts
+CH-122,"Brand list grew from about 30 to about 120 names, with common spellings (""levis"", ""tnf"")",ea09a34,2026-12-03,TD-D1,To-dos and decisions,"Decision: ""It's always donate""",partly
+CH-123,Brand field suggests matching brands as you type,ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-123,Brand field suggests matching brands as you type,ea09a34,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-123,Brand field suggests matching brands as you type,ea09a34,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-124,"""Why this decision"" no longer splits a point after ""Dr."" in ""Dr. Martens"" or ""RW&Co.""",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-124,"""Why this decision"" no longer splits a point after ""Dr."" in ""Dr. Martens"" or ""RW&Co.""",ea09a34,2026-12-03,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-124,"""Why this decision"" no longer splits a point after ""Dr."" in ""Dr. Martens"" or ""RW&Co.""",ea09a34,2026-12-03,T3b,Themes and facets,Visible reasoning that fits their own judgement,supports
+CH-125,Boxes in a row stay the same height: labels take a set number of lines,ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-126,"Wanted cards restacked: header row, a ""Looking for"" block, then address, distance and ""Get directions""; narrower layout below 300 px",ea09a34,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-126,"Wanted cards restacked: header row, a ""Looking for"" block, then address, distance and ""Get directions""; narrower layout below 300 px",ea09a34,2026-12-03,T2b,Themes and facets,"Verified local demand (""wanted by 2 nearby"")",supports
+CH-127,Google Maps on iOS moved from CocoaPods to Swift Package Manager,ea09a34,2026-12-03,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,G1,App goals,"Decide: help people choose a sensible destination for each item, with reasons they can follow",supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,T3c,Themes and facets,Decisions they can change,supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,T1e,Themes and facets,Passive postponement,supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,TD-01,To-dos and decisions,"Change the option later, without rescanning",supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,RV-B2,Review problems,The chosen option can't be changed,supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,RV-R3,Review recommendations,Editable decision (large),supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,PC-20,Proposed Changes,My clothes: edit entries and names,supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,PC-21,Proposed Changes,Done back to To do,supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,TA-RQ2,Research questions,"How do they respond to the app's behaviour change features, and what would make them keep using it?",supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,P3,Participants,Participant,supports
+CH-128,"Change what you'll do with an item after accepting, including a finished one, without rescanning",uncommitted,2026-12-03,P6,Participants,Participant,supports
+CH-129,"The first answer is kept, and every change is logged",uncommitted,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-129,"The first answer is kept, and every change is logged",uncommitted,2026-12-03,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-129,"The first answer is kept, and every change is logged",uncommitted,2026-12-03,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-130,"Export: ""followed advice"" uses the first answer; new first_chose, times_changed, last_changed_at and changed_option_later",uncommitted,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-130,"Export: ""followed advice"" uses the first answer; new first_chose, times_changed, last_changed_at and changed_option_later",uncommitted,2026-12-03,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-130,"Export: ""followed advice"" uses the first answer; new first_chose, times_changed, last_changed_at and changed_option_later",uncommitted,2026-12-03,RB3,Barriers,Intending but not doing it (the intention–behaviour gap),supports
+CH-130,"Export: ""followed advice"" uses the first answer; new first_chose, times_changed, last_changed_at and changed_option_later",uncommitted,2026-12-03,TA-RQ2,Research questions,"How do they respond to the app's behaviour change features, and what would make them keep using it?",supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,T5c,Themes and facets,Clear language and handover,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,T5d,Themes and facets,Safety and control,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,TD-17,To-dos and decisions,Pick-up code in My claims,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,TD-18,To-dos and decisions,Claims expire after 7 days,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,RV-B6,Review problems,The owner isn't told about a claim,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,RV-R13,Review recommendations,Claim handover (large),supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,PC-27,Proposed Changes,Both people confirm a claim; 7-day expiry,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,EC-E7,Evidence corrections,P8's actual suggestion described; 7 days labelled a design choice (affects TD-18),supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,P2,Participants,Participant,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,P5,Participants,Participant,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,P8,Participants,Participant,supports
+CH-131,"Up for grabs handover: a 6-character pick-up code, a 7-day limit, ""I've dropped it off"", ""I picked it up"", and cancel or release by either side; owners see ""Someone claimed your …"" on Home",uncommitted,2026-12-03,EC-E10,Evidence corrections,The project user is P8,supports
+CH-132,"Public profiles you choose to turn on: a name, photo, profile type and a line about you; never your email or location",uncommitted,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-132,"Public profiles you choose to turn on: a name, photo, profile type and a line about you; never your email or location",uncommitted,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-132,"Public profiles you choose to turn on: a name, photo, profile type and a line about you; never your email or location",uncommitted,2026-12-03,T5d,Themes and facets,Safety and control,supports
+CH-132,"Public profiles you choose to turn on: a name, photo, profile type and a line about you; never your email or location",uncommitted,2026-12-03,PC-25,Proposed Changes,"Lister's photo, name, profile and chat",supports
+CH-132,"Public profiles you choose to turn on: a name, photo, profile type and a line about you; never your email or location",uncommitted,2026-12-03,PC-26,Proposed Changes,All items from one profile; search; filters,supports
+CH-132,"Public profiles you choose to turn on: a name, photo, profile type and a line about you; never your email or location",uncommitted,2026-12-03,UF-C4,UI-flow comparison rows,,supports
+CH-132,"Public profiles you choose to turn on: a name, photo, profile type and a line about you; never your email or location",uncommitted,2026-12-03,P3,Participants,Participant,supports
+CH-133,"Listings show who listed them, with ""Their items"" and Message",uncommitted,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-133,"Listings show who listed them, with ""Their items"" and Message",uncommitted,2026-12-03,T5c,Themes and facets,Clear language and handover,supports
+CH-133,"Listings show who listed them, with ""Their items"" and Message",uncommitted,2026-12-03,T5d,Themes and facets,Safety and control,supports
+CH-133,"Listings show who listed them, with ""Their items"" and Message",uncommitted,2026-12-03,PC-25,Proposed Changes,"Lister's photo, name, profile and chat",supports
+CH-133,"Listings show who listed them, with ""Their items"" and Message",uncommitted,2026-12-03,P3,Participants,Participant,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,G5,App goals,"Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel optional and safe",supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,T5a,Themes and facets,Company and accountability,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,T5c,Themes and facets,Clear language and handover,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,T5d,Themes and facets,Safety and control,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,PC-25,Proposed Changes,"Lister's photo, name, profile and chat",supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,TD-DF-chat,To-dos and decisions,Deferred: chat,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,P3,Participants,Participant,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,P8,Participants,Participant,supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,EC-E6,Evidence corrections,"""Not doing"" split into not doing and deferred",supports
+CH-134,"Messages between two people, with a safety banner, block and report; blocked people's posts hidden; Messages button with an unread badge on Home and Community",uncommitted,2026-12-03,EC-E10,Evidence corrections,The project user is P8,supports
+CH-135,"Rules for claims, handover codes, profiles, chats, messages and reports",uncommitted,2026-12-03,G9,App goals,Privacy and security: people see only what they should; no secrets or personal data exposed,supports
+CH-135,"Rules for claims, handover codes, profiles, chats, messages and reports",uncommitted,2026-12-03,RV-X1,Review problems,Records readable by other users,supports
+CH-136,Account button removed from the Home and Community headers,uncommitted,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-137,Screen readers can now activate 9 buttons that weren't announced as tappable; two tap areas raised from 40 and 44 px to 48 px,uncommitted,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-138,"Fix for an error drawing the ""Up for grabs"" switch on the item page",uncommitted,2026-12-03,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-139,Tests for the large changes,uncommitted,2026-12-03,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-139,Tests for the large changes,uncommitted,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,RB2,Barriers,Not thinking about it,supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,BCT-05,Behaviour change techniques,Goal setting (weekly goal),supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,TD-21,To-dos and decisions,"Goal of 1; ""this season""",supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,RV-R16,Review recommendations,Goals,supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,EC-E4,Evidence corrections,Seasonal clear-out evidence rewritten (affects TD-21),supports
+CH-140,"The Home goal offers 1, 3, 5 or 10 things, and ""This week"" or ""This season"" (90 days); the card shows when a season goal ends",uncommitted,2026-12-03,P2,Participants,Participant,supports
+CH-141,A goal of 1 earns a 25-point bonus instead of 100,uncommitted,2026-12-03,G4,App goals,"Motivation and return: visible, believable results and proportionate rewards",supports
+CH-141,A goal of 1 earns a 25-point bonus instead of 100,uncommitted,2026-12-03,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-141,A goal of 1 earns a 25-point bonus instead of 100,uncommitted,2026-12-03,T4d,Themes and facets,Proportionate rewards,supports
+CH-141,A goal of 1 earns a 25-point bonus instead of 100,uncommitted,2026-12-03,BCT-11,Behaviour change techniques,Rewards tied to verified behaviour,supports
+CH-141,A goal of 1 earns a 25-point bonus instead of 100,uncommitted,2026-12-03,RV-R11,Review recommendations,Explain points,supports
+CH-142,"The step after Scan now is ""Working out your result"": it says ""From the damage and brand you entered. Photos aren’t assessed."", has no percentage and lasts 0.9 s instead of 1.6 s",uncommitted,2026-12-03,G6,App goals,"Honesty: never claim the app does something it doesn't, and source every figure",supports
+CH-142,"The step after Scan now is ""Working out your result"": it says ""From the damage and brand you entered. Photos aren’t assessed."", has no percentage and lasts 0.9 s instead of 1.6 s",uncommitted,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-142,"The step after Scan now is ""Working out your result"": it says ""From the damage and brand you entered. Photos aren’t assessed."", has no percentage and lasts 0.9 s instead of 1.6 s",uncommitted,2026-12-03,T3b,Themes and facets,Visible reasoning that fits their own judgement,supports
+CH-142,"The step after Scan now is ""Working out your result"": it says ""From the damage and brand you entered. Photos aren’t assessed."", has no percentage and lasts 0.9 s instead of 1.6 s",uncommitted,2026-12-03,RV-A2,Review problems,The app implies photos are assessed; they aren't,supports
+CH-142,"The step after Scan now is ""Working out your result"": it says ""From the damage and brand you entered. Photos aren’t assessed."", has no percentage and lasts 0.9 s instead of 1.6 s",uncommitted,2026-12-03,UF-S7,UI-flow comparison rows,,supports
+CH-142,"The step after Scan now is ""Working out your result"": it says ""From the damage and brand you entered. Photos aren’t assessed."", has no percentage and lasts 0.9 s instead of 1.6 s",uncommitted,2026-12-03,EC-E1,Evidence corrections,"The app didn't detect P3's damage; P3 entered it, and photos weren't assessed",supports
+CH-143,Export and session log read the goal period and bonus; goals.csv gains period and checked_in_in_period,uncommitted,2026-12-03,G7,App goals,"Research data integrity: record what participants actually chose and did, completely and accurately",supports
+CH-143,Export and session log read the goal period and bonus; goals.csv gains period and checked_in_in_period,uncommitted,2026-12-03,RP-RQ1,Research questions,What stops people following through on getting rid of clothes responsibly?,supports
+CH-143,Export and session log read the goal period and bonus; goals.csv gains period and checked_in_in_period,uncommitted,2026-12-03,TA-RQ2,Research questions,"How do they respond to the app's behaviour change features, and what would make them keep using it?",supports
+CH-144,"Tests for season goals, goal targets and bonus, saved period, nudge hiding, the new step's wording and the export helpers",uncommitted,2026-12-03,G10,App goals,"Reliability, performance and maintainability: saves don't fail silently, the app starts fast and the code stays testable",supports
+CH-145,My clothes: the clear-out bag card sits just above the tab bar and stays pinned while the items scroll behind it,uncommitted,2026-12-03,G2,App goals,"Follow through: turn a decision into a finished drop-off, sale, gift or keep",supports
+CH-145,My clothes: the clear-out bag card sits just above the tab bar and stays pinned while the items scroll behind it,uncommitted,2026-12-03,G8,App goals,"Accessibility and usability: readable, reachable and understandable for everyone, on small phones too",supports
+CH-145,My clothes: the clear-out bag card sits just above the tab bar and stays pinned while the items scroll behind it,uncommitted,2026-12-03,T3d,Themes and facets,"Follow-through tools: calendar, reminders, goals",supports
+CH-145,My clothes: the clear-out bag card sits just above the tab bar and stays pinned while the items scroll behind it,uncommitted,2026-12-03,BCT-07,Behaviour change techniques,"Action planning, with a reminder or calendar entry",supports

@@ -92,11 +92,12 @@ def main():
     user = db.collection("users").document(uid).get().to_dict() or {}
     for h in user.get("clearOutGoalHistory", []):
         s = h.get("status")
+        span = "this season (3 months)" if h.get("period") == "season" else "this week"
         text = {
-            "accepted": f"Said **yes** to a weekly goal: clear {h.get('target')} things.",
-            "dismissed": "Said **not now** to the weekly goal.",
-            "changed": f"Changed the weekly goal from {h.get('from')} to {h.get('target')}.",
-            "cancelled": "Stopped the weekly goal.",
+            "accepted": f"Said **yes** to a goal: clear {h.get('target')} things {span}.",
+            "dismissed": "Said **not now** to the clear-out goal.",
+            "changed": f"Changed the goal from {h.get('from')} to {h.get('target')}.",
+            "cancelled": "Stopped the goal.",
         }.get(s, f"Goal: {s}")
         add(h.get("at"), text)
     for c in user.get("redemptions", []):

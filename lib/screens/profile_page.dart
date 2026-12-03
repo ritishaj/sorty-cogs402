@@ -6,6 +6,8 @@ import 'package:sorty/services/share_helper.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/my_sorts.dart' show decisionColor;
 import 'package:sorty/screens/profile_setup.dart';
+import 'package:sorty/screens/public_profile.dart';
+import 'package:sorty/services/profile_service.dart';
 import 'package:sorty/screens/settings/settings_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/theme/figma.dart';
@@ -20,7 +22,9 @@ import 'package:sorty/models/sort_record.dart';
 /// numbers, then impact, a breakdown by decision, and links.
 class ProfilePage extends StatefulWidget {
   final AppUser user;
-  const ProfilePage({super.key, required this.user});
+  /// Public profiles. Tests pass a fake.
+  final ProfileService profiles;
+  const ProfilePage({super.key, required this.user, this.profiles = const ProfileService()});
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
@@ -38,6 +42,86 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     _loadImpact();
+    widget.profiles.get(widget.user.uid).then((p) {
+      if (mounted) setState(() => _public = (loaded: true, profile: p));
+    });
+  }
+
+  /// The public profile, once looked up.
+  ({bool loaded, PublicProfile? profile}) _public = (loaded: false, profile: null);
+
+  Future<void> _editPublic() async {
+    final u = widget.user;
+    final current = _public.profile;
+    final edited = await showModalBottomSheet<PublicProfile>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => PublicProfileSheet(
+        initial: PublicProfile(
+          uid: u.uid,
+          name: current?.name ?? PublicProfile.firstName(u.name),
+          about: current?.about,
+          since: current?.since,
+          // Photo and type always come from the main profile.
+          photoUrl: u.profileImageUrl,
+          profileType: u.profileType,
+        ),
+      ),
+    );
+    if (edited == null || !mounted) return;
+    final ok = await widget.profiles.publish(edited);
+    if (!mounted) return;
+    if (ok) setState(() => _public = (loaded: true, profile: edited));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Your public profile is on.' : 'Couldn’t save. Check your connection.')));
+  }
+
+  Future<void> _hidePublic() async {
+    final ok = await widget.profiles.remove(widget.user.uid);
+    if (!mounted) return;
+    if (ok) setState(() => _public = (loaded: true, profile: null));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'Public profile off. Your items now show as “${PublicProfile.anonymous}”.' : 'Couldn’t save. Check your connection.'),
+    ));
+  }
+
+  /// Opt-in: what people see on items you list.
+  Widget _publicCard() {
+    final p = _public.profile;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 8, 12),
+      decoration: softCardDecoration(radius: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: p != null,
+            onChanged: !_public.loaded ? null : (on) => on ? _editPublic() : _hidePublic(),
+            activeThumbColor: Figma.lavenderDark,
+            title: Text('Public profile', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
+            subtitle: Text(
+              p == null
+                  ? 'Off. Items you list show as “${PublicProfile.anonymous}”.'
+                  : 'On. People see your name, photo and other items.',
+              style: Figma.body(13),
+            ),
+          ),
+        ),
+        if (p != null)
+          Row(children: [
+            PersonAvatar(profile: p, size: 32),
+            const SizedBox(width: 10),
+            Expanded(child: Text('Shown as ${p.name}', style: Figma.body(14, color: Figma.ink), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            TextButton(onPressed: _editPublic, child: Text('Edit', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700))),
+            TextButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PublicProfileScreen(uid: widget.user.uid, profiles: widget.profiles))),
+              child: Text('View', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700)),
+            ),
+          ]),
+      ]),
+    );
   }
 
   @override
@@ -102,6 +186,7 @@ class _ProfilePageState extends State<ProfilePage> {
               _breakdown(),
               const SectionHeading('About you'),
               _row(Icons.location_on_outlined, user.location?.isNotEmpty == true ? user.location! : 'Add your location', 'Tap to edit your profile', Figma.lavenderDark, _editProfile),
+              _publicCard(),
               const SectionHeading('Activities'),
               StreamBuilder<RewardsState>(
                 stream: _rewards,

@@ -8,7 +8,11 @@ import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/services/decision_service.dart';
+import 'package:sorty/screens/chat.dart';
+import 'package:sorty/services/chat_service.dart';
+import 'package:sorty/services/claim_service.dart';
 import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/services/item_change.dart';
 import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/theme/figma.dart';
@@ -29,6 +33,14 @@ Color decisionColor(String decision) {
     default:
       return Figma.inkSoft;
   }
+}
+
+/// What the owner plans to do, in a few words: "Donate · To do".
+String optionLabel(SortRecord r) {
+  if (r.isLater) return 'Decide later';
+  if (r.isKept) return r.keepsake ? 'Keep · keepsake' : 'Keep · wearing it';
+  if (r.isRejected || r.status == 'suggested') return 'Not decided yet';
+  return '${r.finalDecision} · ${r.isCompleted ? 'Done' : 'To do'}';
 }
 
 /// "+50 pts · checked in with QR", for the item's detail page.
@@ -84,7 +96,10 @@ class GarmentPhoto extends StatelessWidget {
 
 /// Everything the signed-in user has sorted, with photos.
 class MySortsScreen extends StatefulWidget {
-  const MySortsScreen({super.key});
+  const MySortsScreen({super.key, this.records});
+
+  /// The signed-in person's items. Tests pass their own.
+  final Stream<List<SortRecord>>? records;
   @override
   State<MySortsScreen> createState() => _MySortsScreenState();
 }
@@ -92,8 +107,8 @@ class MySortsScreen extends StatefulWidget {
 class _MySortsScreenState extends State<MySortsScreen> {
   static const _filters = ['All', 'To do', 'Done', 'Up for grabs'];
   String _filter = 'All';
-  final Stream<List<SortRecord>>? _stream =
-      FirebaseAuth.instance.currentUser == null ? null : SortService.userSortRecords(FirebaseAuth.instance.currentUser!.uid);
+  late final Stream<List<SortRecord>>? _stream = widget.records ??
+      (FirebaseAuth.instance.currentUser == null ? null : SortService.userSortRecords(FirebaseAuth.instance.currentUser!.uid));
 
   static bool _inFilter(String filter, SortRecord r) => switch (filter) {
         'To do' => r.isOpen,
@@ -130,36 +145,6 @@ class _MySortsScreenState extends State<MySortsScreen> {
             final bag = all.where((r) => r.inBag).length;
             return Column(children: [
               header,
-              if (bag > 0)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-                  child: Material(
-                    color: Figma.cream,
-                    borderRadius: BorderRadius.circular(18),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClearOutBagScreen())),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                            child: const Icon(Icons.shopping_bag_outlined, color: Figma.orangeText, size: 24),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('Your clear-out bag', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
-                              Text('$bag item${bag == 1 ? '' : 's'} to drop off · plan one trip', style: Figma.body(13, color: Figma.ink)),
-                            ]),
-                          ),
-                          const Icon(Icons.chevron_right_rounded, color: Figma.ink),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
               SizedBox(
                 height: 52,
                 child: ListView(
@@ -196,22 +181,70 @@ class _MySortsScreenState extends State<MySortsScreen> {
                   ),
                 ),
               Expanded(
-                child: shown.isEmpty
-                    ? Center(child: Text('Nothing here yet.', style: Figma.body(15)))
-                    : GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 14,
-                          crossAxisSpacing: 14,
-                          childAspectRatio: 0.62,
-                        ),
-                        itemCount: shown.length,
-                        itemBuilder: (_, i) => _card(shown[i]),
-                      ),
+                // The bag card stays pinned above the tab bar while the
+                // items scroll behind it.
+                child: Stack(children: [
+                  Positioned.fill(
+                    child: shown.isEmpty
+                        ? Center(child: Text('Nothing here yet.', style: Figma.body(15)))
+                        : GridView.builder(
+                            // Room under the last row so it can scroll clear of the bag card.
+                            padding: EdgeInsets.fromLTRB(20, 8, 20, bag > 0 ? _bagCardHeight + 24 : 24),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 14,
+                              crossAxisSpacing: 14,
+                              childAspectRatio: 0.62,
+                            ),
+                            itemCount: shown.length,
+                            itemBuilder: (_, i) => _card(shown[i]),
+                          ),
+                  ),
+                  if (bag > 0) Positioned(left: 0, right: 0, bottom: 0, child: _bagCard(bag)),
+                ]),
               ),
             ]);
           },
+        ),
+      ),
+    );
+  }
+
+  /// Roughly the pinned bag card's height with its padding, for the space
+  /// left under the grid.
+  static const double _bagCardHeight = 92;
+
+  /// The clear-out bag card, pinned above the tab bar.
+  Widget _bagCard(int bag) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
+      child: Material(
+        color: Figma.cream,
+        borderRadius: BorderRadius.circular(18),
+        // A shadow, so the items scrolling behind it read as behind.
+        elevation: 6,
+        shadowColor: Colors.black.withValues(alpha: 0.25),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClearOutBagScreen())),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                child: const Icon(Icons.shopping_bag_outlined, color: Figma.orangeText, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Your clear-out bag', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                  Text('$bag item${bag == 1 ? '' : 's'} to drop off · plan one trip', style: Figma.body(13, color: Figma.ink)),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Figma.ink),
+            ]),
+          ),
         ),
       ),
     );
@@ -280,8 +313,17 @@ class _MySortsScreenState extends State<MySortsScreen> {
 
 /// Full details of one sorted item.
 class SortDetailScreen extends StatefulWidget {
-  const SortDetailScreen({super.key, required this.record});
+  const SortDetailScreen({super.key, required this.record, this.update = SortService.updateSortData, this.claims = const ClaimService(), this.chats = const ChatService()});
   final SortRecord record;
+
+  /// Handover steps for a claimed item. Tests pass a fake.
+  final ClaimService claims;
+
+  /// Messages with the claimer. Tests pass a fake.
+  final ChatService chats;
+
+  /// Saves changed fields; tests pass their own.
+  final Future<bool> Function(String sortId, Map<String, dynamic> fields) update;
   @override
   State<SortDetailScreen> createState() => _SortDetailScreenState();
 }
@@ -334,16 +376,151 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   }
 
   Future<void> _complete() async {
-    setState(() => _completed = true);
+    final before = r;
+    setState(() {
+      _completed = true;
+      _r = ItemChange.markedDone(before);
+    });
     final ok = await SortService.recordOutcome(r.id, 'completed', {'completedVia': 'self-report'});
     if (!mounted) return;
     if (!ok) {
-      setState(() => _completed = false);
+      setState(() {
+        _completed = false;
+        _r = before;
+      });
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t update. Check your connection.')));
     }
   }
 
-  SortRecord get r => widget.record;
+  /// The item as last saved from this screen.
+  late SortRecord _r = widget.record;
+  SortRecord get r => _r;
+
+  Future<void> _droppedOff() async {
+    final ok = await widget.claims.droppedOff(r.id);
+    if (!mounted) return;
+    if (ok) setState(() => _r = r.copyWith(claimDroppedOffAt: DateTime.now()));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'Thanks! They’ll be told it’s ready to collect.' : 'Couldn’t save. Check your connection.'),
+    ));
+  }
+
+  Future<void> _releaseClaim() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('End this claim?', style: Figma.heading(22)),
+        content: Text('It goes back up for grabs. If you left it at the hub, you may want to collect it.', style: Figma.body(15, color: Figma.ink)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep the claim', style: Figma.body(15, color: Figma.ink))),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: Figma.ink),
+            child: Text('End claim', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final ok = await widget.claims.release(r.id);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _r = r.copyWith(claimedBy: null, claimHub: null, claimedAt: null, claimExpiresAt: null, claimDroppedOffAt: null));
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'Claim ended. It’s back up for grabs.' : 'Couldn’t save. Check your connection.'),
+    ));
+  }
+
+  /// The owner's side of an Up for grabs handover.
+  Widget _handoverCard() {
+    final stage = ClaimService.stage(r)!;
+    final hub = r.claimHub ?? 'a partner hub';
+    final by = r.claimExpiresAt == null ? '' : ' by ${shortDate(r.claimExpiresAt!)}';
+    final (title, body, tint) = switch (stage) {
+      HandoverStage.waitingDropOff => ('Someone claimed this!', 'Leave it at $hub$by, labelled with this code. They give the same code to collect it.', Figma.peach),
+      HandoverStage.readyAtHub => ('Waiting for pick-up', 'You left it at $hub. They have until${by.isEmpty ? ' the claim ends' : by.replaceFirst(' by', '')} to collect it.', Figma.sky),
+      HandoverStage.done => ('Handed over ✓', 'They collected it from $hub. It counts as done.', Figma.mint),
+      HandoverStage.expired => ('Claim lapsed', 'It wasn’t collected within ${ClaimService.claimDays} days, so it’s back up for grabs.', Figma.cream),
+    };
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: Figma.card(tint, radius: 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.handshake_outlined, color: Figma.ink, size: 22),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title, style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700))),
+        ]),
+        const SizedBox(height: 6),
+        Text(body, style: Figma.body(14, color: Figma.ink)),
+        if (stage == HandoverStage.waitingDropOff) ...[
+          const SizedBox(height: 10),
+          FutureBuilder<String?>(
+            future: _codeFuture ??= widget.claims.code(r.id),
+            builder: (context, snap) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              child: Text('Code  ${snap.data ?? '······'}', style: Figma.heading(20, weight: FontWeight.w700).copyWith(letterSpacing: 2)),
+            ),
+          ),
+        ],
+        if (stage == HandoverStage.waitingDropOff || stage == HandoverStage.readyAtHub) ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            if (stage == HandoverStage.waitingDropOff)
+              FilledButton(
+                onPressed: _droppedOff,
+                style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+                child: Text('I’ve dropped it off', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
+              ),
+            TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ChatScreen(me: r.userId, other: r.claimedBy!, itemId: r.id, itemTitle: r.itemType, chats: widget.chats),
+                ),
+              ),
+              child: Text('Message them', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w600)),
+            ),
+            TextButton(
+              onPressed: _releaseClaim,
+              child: Text('End claim', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)),
+            ),
+          ]),
+        ],
+      ]),
+    );
+  }
+
+  Future<String?>? _codeFuture;
+
+  Future<void> _changeOption() async {
+    final choice = await showModalBottomSheet<OptionChoice>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => ChangeOptionSheet(record: r),
+    );
+    if (choice == null || !mounted) return;
+    final before = r;
+    final ok = await widget.update(r.id, ItemChange.update(before, choice));
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save. Check your connection.')));
+      return;
+    }
+    final after = ItemChange.apply(before, choice);
+    setState(() {
+      _r = after;
+      _completed = after.isCompleted;
+      _listed = after.listed;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Changed to ${optionLabel(after)}')));
+  }
 
   /// Edits made on this screen, shown before the list reloads.
   late String? _name = widget.record.name;
@@ -477,6 +654,12 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
               ),
             ]),
           ),
+          if (ClaimService.stage(r) != null) ...[
+            const SizedBox(height: 12),
+            _handoverCard(),
+          ],
+          const SizedBox(height: 12),
+          _optionCard(),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -502,12 +685,17 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             const SizedBox(height: 12),
             Container(
               decoration: softCardDecoration(radius: 16),
-              child: SwitchListTile(
-                value: _listed,
-                onChanged: _saving ? null : _toggleListed,
-                activeThumbColor: Figma.lavenderDark,
-                title: Text('Up for grabs', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
-                subtitle: Text('Show this item in Community so others can claim it.', style: Figma.body(13)),
+              // Its own Material, so the tap ripple shows above the card colour.
+              child: Material(
+                type: MaterialType.transparency,
+                child: SwitchListTile(
+                  value: _listed,
+                  onChanged: _saving ? null : _toggleListed,
+                  activeThumbColor: Figma.lavenderDark,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  title: Text('Up for grabs', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
+                  subtitle: Text('Show this item in Community so others can claim it.', style: Figma.body(13)),
+                ),
               ),
             ),
           ],
@@ -523,6 +711,46 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// What the owner plans to do, with a way to change it.
+  Widget _optionCard() {
+    final shown = r;
+    final locked = ItemChange.lockedReason(shown);
+    final current = ItemChange.current(shown);
+    final color = current == null || current.option == ItemChange.later ? Figma.inkSoft : decisionColor(current.option);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      decoration: softCardDecoration(radius: 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          IconBadge(current == null ? Icons.help_outline_rounded : Icons.flag_outlined, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('What you’ll do', style: Figma.body(13, color: Figma.muted)),
+              Text(optionLabel(shown), style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700)),
+            ]),
+          ),
+          if (locked == null)
+            TextButton(
+              onPressed: _changeOption,
+              style: TextButton.styleFrom(
+                backgroundColor: Figma.lilac,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              ),
+              child: Text('Change', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700)),
+            )
+          else
+            const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.lock_outline_rounded, size: 20, color: Figma.muted)),
+        ]),
+        if (locked != null) ...[
+          const SizedBox(height: 8),
+          Text(locked, style: Figma.body(13)),
+        ],
+      ]),
     );
   }
 
@@ -623,6 +851,133 @@ class _EditSheetState extends State<_EditSheet> {
               child: Text('Save', style: Figma.body(16, color: Colors.white, weight: FontWeight.w700)),
             ),
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Change what you'll do": pick another option for an item after deciding.
+/// Returns the new choice, or nothing if closed.
+class ChangeOptionSheet extends StatefulWidget {
+  const ChangeOptionSheet({super.key, required this.record});
+  final SortRecord record;
+  @override
+  State<ChangeOptionSheet> createState() => _ChangeOptionSheetState();
+}
+
+class _ChangeOptionSheetState extends State<ChangeOptionSheet> {
+  late final OptionChoice? _current = ItemChange.current(widget.record);
+  // Nothing picked yet on a finished item, so Save can't move it by accident.
+  late String? _option = widget.record.isCompleted ? null : _current?.option;
+  late bool _keepsake = _current?.keepsake ?? false;
+
+  static const _icons = {
+    ItemChange.notDoneYet: Icons.undo_rounded,
+    'Resell': Icons.sell_outlined,
+    'Donate': Icons.volunteer_activism_outlined,
+    'Recycle': Icons.recycling,
+    'Repair': Icons.build_outlined,
+    'Keep': Icons.favorite_outline,
+    ItemChange.later: Icons.schedule_rounded,
+  };
+
+  String _sub(String option) {
+    final r = widget.record;
+    if (option == ItemChange.notDoneYet) return 'Back to To do as ${r.finalDecision}';
+    if (option == ItemChange.later) return 'Look again in 30 days';
+    if (option == 'Keep') return 'Stays with you, no drop-off';
+    if (option == r.recommendation) return 'What Sorty recommended';
+    return 'Goes in your bag to do';
+  }
+
+  OptionChoice? get _picked => _option == null ? null : OptionChoice(_option!, keepsake: _option == 'Keep' && _keepsake);
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.record;
+    final picked = _picked;
+    // Any pick on a finished item is a change: it goes back to To do.
+    final changed = picked != null && (r.isCompleted || picked != _current);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(
+            child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Figma.outline, borderRadius: BorderRadius.circular(2))),
+          ),
+          const SizedBox(height: 16),
+          Text('Change what you’ll do', style: Figma.heading(24)),
+          const SizedBox(height: 4),
+          Text(
+            r.isCompleted ? 'This is marked done. Picking an option moves it back to To do.' : 'Sorty recommended ${r.recommendation}. You can pick anything.',
+            style: Figma.body(14),
+          ),
+          const SizedBox(height: 12),
+          for (final option in ItemChange.choicesFor(r)) ...[
+            _tile(option),
+            if (option == 'Keep' && _option == 'Keep')
+              Padding(
+                padding: const EdgeInsets.fromLTRB(52, 0, 0, 8),
+                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final (label, value) in [('I’ll keep wearing it', false), ('It’s a keepsake', true)])
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _keepsake == value,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => _keepsake = value),
+                      labelStyle: Figma.body(14, color: _keepsake == value ? Colors.white : Figma.ink, weight: FontWeight.w600),
+                      selectedColor: Figma.lavenderDark,
+                      backgroundColor: Colors.white,
+                      side: BorderSide(color: _keepsake == value ? Figma.lavenderDark : Figma.outline),
+                    ),
+                ]),
+              ),
+          ],
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: changed ? () => Navigator.pop(context, picked) : null,
+            style: primaryButton(),
+            child: Text('Save change', style: Figma.body(16, color: Colors.white, weight: FontWeight.w700)),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _tile(String option) {
+    final selected = _option == option;
+    final color = option == ItemChange.later || option == ItemChange.notDoneYet ? Figma.inkSoft : decisionColor(option);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: Material(
+          color: selected ? Figma.lilac : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => setState(() => _option = option),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: selected ? Figma.lavenderDark : Figma.outline, width: selected ? 1.5 : 1),
+              ),
+              child: Row(children: [
+                IconBadge(_icons[option] ?? Icons.circle_outlined, color: color, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(option, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                    Text(_sub(option), style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ]),
+                ),
+                Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.lavenderDark : Figma.muted),
+              ]),
+            ),
+          ),
         ),
       ),
     );
