@@ -694,18 +694,17 @@ class _SortResultScreenState extends State<SortResultScreen> {
     final recommended = option == _sort.decision;
     final color = _colorFor(option);
     final i = ImpactService.forItem(_sort.itemType, option);
+    // Kept to about two lines each, so every tile is the same height. Tips
+    // for a specific problem (such as a fabric shaver for pilling) are in
+    // "Why this decision".
     final (icon, desc) = switch (option) {
       'Resell' => (Icons.sell_outlined, _sort.resaleHigh > 0
           ? 'Sell it online or at a consignment store for about \$${_sort.resaleEstimate}.'
           : 'Sell it online or at a consignment store.'),
-      'Keep' => (Icons.checkroom_outlined, 'Not ready to let go? Keep wearing it, or keep it as a keepsake.'),
-      'Donate' => (Icons.volunteer_activism_outlined, 'Give it to a thrift store or charity.'),
-      'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin.'),
-      _ => (
-          Icons.build_outlined,
-          'Fix it with a tailor or repair café and keep wearing it. A repair café is a community meet-up where '
-              'volunteers help you fix things. For pilling, a fabric shaver (a small tool that trims off the bobbles) can help.',
-        ),
+      'Keep' => (Icons.checkroom_outlined, 'Keep wearing it, or keep it as a keepsake.'),
+      'Donate' => (Icons.volunteer_activism_outlined, 'Give it to a thrift store or charity near you.'),
+      'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin or collection spot.'),
+      _ => (Icons.build_outlined, 'Mend it with a tailor, or at a repair café where volunteers help.'),
     };
     final impact = option == 'Keep'
         ? 'Stays in your closet, no drop-off needed'
@@ -723,7 +722,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
           onTap: _accepted || _deferred ? null : () => setState(() => _choice = option),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.all(14),
+            // 1 px less padding when selected makes up for the thicker border,
+            // so selecting a tile doesn't change its size.
+            padding: EdgeInsets.all(selected ? 13 : 14),
             decoration: BoxDecoration(
               color: selected ? Figma.lilac : Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -746,8 +747,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
                       ),
                     ],
                   ]),
-                  Text(desc, style: Figma.body(13)),
-                  Text(impact, style: Figma.body(12, color: Figma.muted)),
+                  const SizedBox(height: 2),
+                  // Fixed line counts keep all five tiles the same height.
+                  LinesText(desc, style: Figma.body(13)),
+                  LinesText(impact, style: Figma.body(12, color: Figma.muted), lines: 1),
                 ]),
               ),
               Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.lavenderDark : Figma.muted),

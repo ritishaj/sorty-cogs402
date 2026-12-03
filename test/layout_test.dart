@@ -194,6 +194,15 @@ void main() {
   testWidgets('item with a claim to hand over', (t) => check(t, 'handover',
       SortDetailScreen(record: record('c1', listed: true, claimedBy: 'sam', userId: 'me').copyWith(claimExpiresAt: DateTime(2026, 12, 10)), claims: FakeClaims()),
       height: 1600));
+  testWidgets('result: the five option tiles are the same height', (t) async {
+    await check(t, 'result-options', SortResultScreen(sortData: sampleSort(), gateway: FakeGateway()), height: 2400, then: () async {
+      final heights = {
+        for (final o in ['Resell', 'Donate', 'Recycle', 'Repair', 'Keep'])
+          o: t.getSize(find.ancestor(of: find.text(o).last, matching: find.byType(AnimatedContainer)).first).height,
+      };
+      expect(heights.values.toSet(), hasLength(1), reason: 'tile heights differ: $heights');
+    });
+  });
   testWidgets('My clothes: the bag card stays pinned at the bottom while items scroll', (t) async {
     final items = [for (var i = 0; i < 12; i++) record('m$i', userId: 'me')];
     await check(t, 'my-clothes', Scaffold(body: MySortsScreen(records: records(items))), then: () async {

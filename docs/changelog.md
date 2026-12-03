@@ -1,10 +1,10 @@
 # Sorty changelog: the whole `PICOGS402_NEW` branch, mapped to the research
 
-This is the full record of every change on the branch `PICOGS402_NEW`, from its first commit on 29 October 2026 to the uncommitted work of 3 December 2026. Each change is tied to the app's goals and to the research documents.
+This is the full record of every change on the branch `PICOGS402_NEW`, from its first commit on 29 October 2026 to the work of 3 December (`737efcf` and after) 2026. Each change is tied to the app's goals and to the research documents.
 
 It's written so that a relationship map can be built from it:
 
-- Every change has a fixed ID (`CH-001` to `CH-145`).
+- Every change has a fixed ID (`CH-001` to `CH-146`).
 - Every research item has a code, defined in section 2.
 - Each change's **Maps to** cell is a semicolon-separated list of codes.
 - Section 5 lists, for every code, the changes that map to it. It's generated from the catalogue, so the two always agree.
@@ -187,7 +187,7 @@ From the [research plan](research-feature-plan.md).
 
 ### 2.6 To-dos and open decisions (TD)
 
-From the [corrected to-do list](todo-list%20-%20corrected.md). The status is as of 3 December, including uncommitted work; section 6.1 gives the changes behind each one.
+From the [corrected to-do list](todo-list%20-%20corrected.md). The status is as of 3 December; section 6.1 gives the changes behind each one.
 
 | Code | To-do | Participants |
 |---|---|---|
@@ -371,7 +371,7 @@ P1–P8 are the eight interview participants. Per EC-E10, P8 is the project user
 
 ## 3. Commit timeline
 
-16 commits on the branch since `main` (`4241c4e`), plus uncommitted work.
+17 commits on the branch since `main` (`4241c4e`), plus uncommitted work.
 
 | # | Commit | Date | Author | Message | Files | What it actually contains |
 |---|---|---|---|---|---|---|
@@ -391,7 +391,8 @@ P1–P8 are the eight interview participants. Per EC-E10, P8 is the project user
 | 14 | `7f40761` | 1 Dec | Anuj Kulkarni | "added fonts to assets, improved FE performance" | 37 | Bundled fonts, placeholders, older screens restyled |
 | 15 | `7b94586` | 2 Dec | Anuj Kulkarni | "git push documentation" | 19 | Research documents committed, including participant data |
 | 16 | `ea09a34` | 3 Dec | Anuj Kulkarni | "Proposed-changes pass: sort, result, community, location and layout fixes" | 45 | Small and medium Proposed Changes, brands, map pop-up, equal boxes |
-| — | uncommitted | 3 Dec | — | — | 35 | Large changes: change an option, claim handover, public profiles, chat; accessibility fixes; goal of 1 and season goals; honest "working out" step |
+| 17 | `737efcf` | 3 Dec | Anuj Kulkarni | "Large changes: item changes, claim handover, profiles, chat; goals and fixes" | 34 | Large changes: change an option, claim handover, public profiles, chat; accessibility fixes; goal of 1 and season goals; honest "working out" step |
+| — | uncommitted | 3 Dec | — | — | 2 | Equal-height option tiles on the result |
 
 ---
 
@@ -611,7 +612,7 @@ The commit message says only that UI and layouts changed while keeping every flo
 | CH-126 | Wanted cards restacked: header row, a "Looking for" block, then address, distance and "Get directions"; narrower layout below 300 px | `community.dart` (`_wishlistTile`) | Your request; the icon sat centred in a tall left column | G8; T2b |
 | CH-127 | Google Maps on iOS moved from CocoaPods to Swift Package Manager | `ios/Podfile`, `Podfile.lock`, `project.pbxproj` | **Not recorded.** *Inferred:* Flutter tooling. Not built | G10 |
 
-### 4.16 Uncommitted (3 Dec): large changes
+### 4.16 `737efcf` (3 Dec): large changes
 
 | ID | Change | Technical detail | Why | Maps to |
 |---|---|---|---|---|
@@ -628,7 +629,7 @@ The commit message says only that UI and layouts changed while keeping every flo
 | CH-138 | Fix for an error drawing the "Up for grabs" switch on the item page | `my_sorts.dart`: switch wrapped in a transparent `Material` | Flutter assertion | G10 |
 | CH-139 | Tests for the large changes | New `test/l_changes_test.dart` (24 tests); `layout_test.dart` (+8 at 320 px); `accessibility_test.dart` (+7 screens); fakes in `test/helpers.dart` | Cover the new behaviour | G10; G8 |
 
-### 4.17 Uncommitted (3 Dec): goal of 1, season goals, honest "working out" step, pinned bag card
+### 4.17 `737efcf` (3 Dec): goal of 1, season goals, honest "working out" step, pinned bag card
 
 | ID | Change | Technical detail | Why | Maps to |
 |---|---|---|---|---|
@@ -639,6 +640,12 @@ The commit message says only that UI and layouts changed while keeping every flo
 | CH-144 | Tests for season goals, goal targets and bonus, saved period, nudge hiding, the new step's wording and the export helpers | `test/rewards_service_test.dart` (+5), `test/sort_flow_test.dart`, `study/test_export_study_data.py` (+1). The Home goal card isn't tested: Home needs a signed-in user | Cover the new behaviour | G10 |
 | CH-145 | My clothes: the clear-out bag card sits just above the tab bar and stays pinned while the items scroll behind it | `my_sorts.dart`: card moved into a `Stack` over the grid, with elevation; grid bottom padding grows by the card's height; `MySortsScreen(records:)` for tests; new pinned-card test in `test/layout_test.dart` | Your request; keep the bag in reach while scrolling | G2; G8; T3d; BCT-07 |
 
+### 4.18 Uncommitted (3 Dec): equal option tiles
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-146 | Result: the five option tiles are the same height. Descriptions shortened to about two lines each; Repair went from about five lines to two ("Mend it with a tailor, or at a repair café where volunteers help.") | `sort_result.dart`: descriptions in `LinesText` (2 lines), impact line 1 line; the selected tile's padding drops 1 px to offset its 2 px border; new equal-height test in `test/layout_test.dart` | Your request: the Repair tile was bloated. The fabric-shaver tip still shows under "Why this decision" when pilling is entered | G8; G1; T3a; UF-N12 |
+
 ## 5. Indexes: which changes map to each code
 
 Generated from the **Maps to** cells in section 4. **Supports** lists changes that serve the item; **Partly** lists changes that partly meet it; **Works against** lists changes that conflict with it. A theme’s row includes the changes mapped to its facets. A code with no changes is a gap: nothing on the branch addresses it yet.
@@ -647,14 +654,14 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 
 | Code | Item | Supports | Partly | Works against | Total |
 |---|---|---|---|---|---|
-| G1 | Decide: help people choose a sensible destination for each item, with reasons they can… | CH-002, CH-003, CH-004, CH-005, CH-020, CH-021, CH-041, CH-049, CH-050, CH-053, CH-056, CH-075, CH-076, CH-096, CH-108, CH-111, CH-112, CH-113, CH-122, CH-123, CH-128 | — | — | 21 |
+| G1 | Decide: help people choose a sensible destination for each item, with reasons they can… | CH-002, CH-003, CH-004, CH-005, CH-020, CH-021, CH-041, CH-049, CH-050, CH-053, CH-056, CH-075, CH-076, CH-096, CH-108, CH-111, CH-112, CH-113, CH-122, CH-123, CH-128, CH-146 | — | — | 22 |
 | G2 | Follow through: turn a decision into a finished drop-off, sale, gift or keep | CH-006, CH-019, CH-022, CH-023, CH-024, CH-030, CH-034, CH-045, CH-054, CH-069, CH-103, CH-104, CH-110, CH-112, CH-128, CH-131, CH-140, CH-145 | — | — | 18 |
 | G3 | Convenience: make the nearest suitable route easy to find and use | CH-008, CH-009, CH-010, CH-022, CH-033, CH-077, CH-104, CH-106, CH-110, CH-116 | — | — | 10 |
 | G4 | Motivation and return: visible, believable results and proportionate rewards | CH-003, CH-006, CH-007, CH-025, CH-026, CH-029, CH-036, CH-063, CH-064, CH-077, CH-105, CH-140, CH-141 | — | — | 13 |
 | G5 | Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel opt… | CH-009, CH-011, CH-012, CH-026, CH-032, CH-033, CH-044, CH-062, CH-066, CH-078, CH-079, CH-082, CH-083, CH-095, CH-106, CH-109, CH-118, CH-131, CH-132, CH-133, CH-134 | — | — | 21 |
 | G6 | Honesty: never claim the app does something it doesn't, and source every figure | CH-002, CH-006, CH-007, CH-018, CH-021, CH-024, CH-029, CH-049, CH-053, CH-058, CH-059, CH-060, CH-061, CH-063, CH-064, CH-066, CH-075, CH-076, CH-081, CH-096, CH-113, CH-116, CH-124, CH-141, CH-142 | — | CH-087, CH-122 | 27 |
 | G7 | Research data integrity: record what participants actually chose and did, completely an… | CH-004, CH-005, CH-006, CH-012, CH-013, CH-014, CH-016, CH-017, CH-024, CH-027, CH-028, CH-030, CH-031, CH-034, CH-039, CH-040, CH-041, CH-042, CH-044, CH-046, CH-048, CH-049, CH-052, CH-055, CH-057, CH-070, CH-094, CH-107, CH-108, CH-109, CH-111, CH-115, CH-120, CH-123, CH-128, CH-129, CH-130, CH-143 | — | — | 38 |
-| G8 | Accessibility and usability: readable, reachable and understandable for everyone, on sm… | CH-008, CH-015, CH-036, CH-050, CH-051, CH-053, CH-054, CH-056, CH-065, CH-066, CH-067, CH-068, CH-071, CH-072, CH-073, CH-074, CH-084, CH-085, CH-086, CH-088, CH-090, CH-091, CH-092, CH-098, CH-099, CH-100, CH-101, CH-102, CH-103, CH-114, CH-115, CH-117, CH-123, CH-124, CH-125, CH-126, CH-136, CH-137, CH-139, CH-142, CH-145 | — | — | 41 |
+| G8 | Accessibility and usability: readable, reachable and understandable for everyone, on sm… | CH-008, CH-015, CH-036, CH-050, CH-051, CH-053, CH-054, CH-056, CH-065, CH-066, CH-067, CH-068, CH-071, CH-072, CH-073, CH-074, CH-084, CH-085, CH-086, CH-088, CH-090, CH-091, CH-092, CH-098, CH-099, CH-100, CH-101, CH-102, CH-103, CH-114, CH-115, CH-117, CH-123, CH-124, CH-125, CH-126, CH-136, CH-137, CH-139, CH-142, CH-145, CH-146 | — | — | 42 |
 | G9 | Privacy and security: people see only what they should; no secrets or personal data exp… | CH-029, CH-031, CH-035, CH-038, CH-043, CH-048, CH-078, CH-079, CH-083, CH-095, CH-097, CH-116, CH-119, CH-131, CH-132, CH-134, CH-135 | — | CH-085, CH-094 | 19 |
 | G10 | Reliability, performance and maintainability: saves don't fail silently, the app starts… | CH-001, CH-014, CH-027, CH-035, CH-037, CH-046, CH-047, CH-052, CH-055, CH-057, CH-071, CH-074, CH-080, CH-089, CH-090, CH-091, CH-093, CH-121, CH-127, CH-129, CH-138, CH-139, CH-144 | — | — | 23 |
 
@@ -682,8 +689,8 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | T2b | Verified local demand ("wanted by 2 nearby") | CH-009, CH-058, CH-059, CH-106, CH-126 | — | — | 5 |
 | T2c | Practical access and low effort | CH-010, CH-022, CH-106, CH-110, CH-116 | — | — | 5 |
 | T2d | Credible routes | CH-010, CH-033, CH-110 | — | — | 3 |
-| T3 | Clear guidance helps people choose and finish (8/8, 95 codes) | CH-002, CH-004, CH-005, CH-006, CH-019, CH-020, CH-022, CH-023, CH-030, CH-031, CH-041, CH-045, CH-049, CH-050, CH-051, CH-053, CH-054, CH-056, CH-069, CH-075, CH-076, CH-098, CH-101, CH-102, CH-104, CH-108, CH-111, CH-114, CH-115, CH-124, CH-128, CH-140, CH-142, CH-145 | — | — | 34 |
-| T3a | Decision support | CH-002, CH-004, CH-041, CH-049, CH-050, CH-051, CH-098, CH-102, CH-108 | — | — | 9 |
+| T3 | Clear guidance helps people choose and finish (8/8, 95 codes) | CH-002, CH-004, CH-005, CH-006, CH-019, CH-020, CH-022, CH-023, CH-030, CH-031, CH-041, CH-045, CH-049, CH-050, CH-051, CH-053, CH-054, CH-056, CH-069, CH-075, CH-076, CH-098, CH-101, CH-102, CH-104, CH-108, CH-111, CH-114, CH-115, CH-124, CH-128, CH-140, CH-142, CH-145, CH-146 | — | — | 35 |
+| T3a | Decision support | CH-002, CH-004, CH-041, CH-049, CH-050, CH-051, CH-098, CH-102, CH-108, CH-146 | — | — | 10 |
 | T3b | Visible reasoning that fits their own judgement | CH-020, CH-053, CH-075, CH-076, CH-124, CH-142 | — | — | 6 |
 | T3c | Decisions they can change | CH-005, CH-111, CH-115, CH-128 | — | — | 4 |
 | T3d | Follow-through tools: calendar, reminders, goals | CH-006, CH-019, CH-022, CH-023, CH-030, CH-045, CH-054, CH-069, CH-104, CH-140, CH-145 | — | — | 11 |
@@ -914,7 +921,7 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | UF-N9 |  | CH-053 | — | — | 1 |
 | UF-N10 |  | CH-055 | — | — | 1 |
 | UF-N11 |  | CH-054 | — | — | 1 |
-| UF-N12 |  | CH-056 | — | — | 1 |
+| UF-N12 |  | CH-056, CH-146 | — | — | 2 |
 | UF-N13 |  | CH-062 | — | — | 1 |
 | UF-N14 |  | CH-067 | — | — | 1 |
 | UF-N15 |  | CH-073 | — | — | 1 |
@@ -996,7 +1003,8 @@ OC-1, OC-2, OC-3, OC-4, OC-6, OC-7, OC-9, OC-10, OC-11, TD-23, TD-DF-friends, TD
 | `7f40761` | 2026-12-01 | CH-090 to CH-093 | 4 |
 | `7b94586` | 2026-12-02 | CH-094 | 1 |
 | `ea09a34` | 2026-12-03 | CH-095 to CH-127 | 33 |
-| `uncommitted` | 2026-12-03 | CH-128 to CH-145 | 18 |
+| `737efcf` | 2026-12-03 | CH-128 to CH-145 | 18 |
+| `uncommitted` | 2026-12-03 | CH-146 | 1 |
 
 ---
 
@@ -1004,11 +1012,11 @@ OC-1, OC-2, OC-3, OC-4, OC-6, OC-7, OC-9, OC-10, OC-11, TD-23, TD-DF-friends, TD
 
 ### 6.1 To-dos
 
-As of 3 December, including uncommitted work.
+As of 3 December.
 
 | Code | To-do | Status | Changes |
 |---|---|---|---|
-| TD-01 | Change the option later | **Done** (uncommitted) | CH-128 |
+| TD-01 | Change the option later | **Done** (`737efcf`) | CH-128 |
 | TD-02 | One main button; other hand-overs grouped | Partly | CH-110: one "Save to my bag" button, directions as a link. Hub and direct offer haven't been regrouped |
 | TD-03 | "Yes, … it" / "Not quite right" | **Done** | CH-101 |
 | TD-04 | Clear next step | **Done** | CH-054, CH-103 |
@@ -1024,19 +1032,19 @@ As of 3 December, including uncommitted work.
 | TD-14 | "How we calculated this" | Partly | CH-063. No everyday comparison |
 | TD-15 | Explain points | **Done** | CH-064, CH-105 |
 | TD-16 | Tab labels | **Done** | CH-065, CH-088 |
-| TD-17 | Pick-up code | **Done** (uncommitted) | CH-131 |
-| TD-18 | 7-day claims | **Done** (uncommitted) | CH-131 |
+| TD-17 | Pick-up code | **Done** (`737efcf`) | CH-131 |
+| TD-18 | 7-day claims | **Done** (`737efcf`) | CH-131 |
 | TD-19 | Community tab explanations | **Done** | CH-066 |
 | TD-20 | Filters; size on Sort | **Done** | CH-109, CH-118 |
-| TD-21 | Goal of 1; "this season" | **Done** (uncommitted) | CH-140, CH-141 |
+| TD-21 | Goal of 1; "this season" | **Done** (`737efcf`) | CH-140, CH-141 |
 | TD-22 | "Decide later" and keepsake | **Done**, without the reminder | CH-112, CH-113. The 30-day reminder waits on TD-D2 |
 | TD-23 | "What happens after drop-off" | Not started | Needs sourced facts |
 | TD-D1 | "It's always donate" | Partly | CH-075 says photos aren't assessed; CH-122 gives more items a resale price |
 | TD-D2 | Reminders by default | Open | CH-112 adds no reminder |
 | TD-D3 | Points without QR | Decided as 0 | CH-029 |
-| TD-DF-chat | Chat (deferred) | **Built** (uncommitted) | CH-134, with block and report |
+| TD-DF-chat | Chat (deferred) | **Built** (`737efcf`) | CH-134, with block and report |
 
-**Totals:** 18 done (4 of them uncommitted), 5 partly done, 1 not started.
+**Totals:** 18 done, 5 partly done, 1 not started.
 
 ### 6.2 Proposed Changes
 
@@ -1062,13 +1070,13 @@ As of 3 December, including uncommitted work.
 | PC-18 | **Done** | CH-104 |
 | PC-19 | **Done** | CH-104 |
 | PC-20 | **Done** | CH-115, CH-128 |
-| PC-21 | **Done** (uncommitted) | CH-128, locked after a QR check-in |
+| PC-21 | **Done** (`737efcf`) | CH-128, locked after a QR check-in |
 | PC-22 | **Done** | CH-114 |
 | PC-23 | On hold | At your request |
 | PC-24 | **Done** | CH-106 |
-| PC-25 | **Done** (uncommitted) | CH-132, CH-133, CH-134 |
+| PC-25 | **Done** (`737efcf`) | CH-132, CH-133, CH-134 |
 | PC-26 | **Done** | CH-109, CH-118, CH-132 |
-| PC-27 | **Done** (uncommitted) | CH-131 |
+| PC-27 | **Done** (`737efcf`) | CH-131 |
 | PC-28 | **Done** | CH-029 |
 | PC-29 | Not started | Handovers earn no points |
 | PC-30 | **Done** | CH-105 |
@@ -1079,17 +1087,17 @@ As of 3 December, including uncommitted work.
 | Code | Status | Changes |
 |---|---|---|
 | RV-A1 | Fixed | CH-049 |
-| RV-A2 | Fixed, made worse, fixed again (uncommitted) | CH-075 and CH-081 fixed it; CH-087 added an "Analysis" step; CH-142 rewords it |
+| RV-A2 | Fixed, made worse, fixed again (`737efcf`) | CH-075 and CH-081 fixed it; CH-087 added an "Analysis" step; CH-142 rewords it |
 | RV-A3 | Fixed | CH-096 |
 | RV-A4 | Fixed | CH-058; real distances in CH-116 |
 | RV-A5 | Fixed | CH-059 |
 | RV-A6 | Fixed | CH-060 |
 | RV-B1 | Fixed | CH-111 |
-| RV-B2 | Fixed (uncommitted) | CH-128 |
+| RV-B2 | Fixed (`737efcf`) | CH-128 |
 | RV-B3 | Open | |
 | RV-B4 | Fixed | CH-052 |
 | RV-B5 | Fixed | CH-095 |
-| RV-B6 | Fixed (uncommitted) | CH-061 removed the false promise; CH-131 tells the owner on Home |
+| RV-B6 | Fixed (`737efcf`) | CH-061 removed the false promise; CH-131 tells the owner on Home |
 | RV-B7 | Fixed | CH-062 |
 | RV-B8 | Open | Claims on sample posts are still kept in memory |
 | RV-B9 | Not traced | |
@@ -1142,5 +1150,4 @@ As of 3 December, including uncommitted work.
 | Public profiles don't update automatically | CH-132 | A changed name or photo stays old until saved again | Sync on profile save |
 | Blocks apply per conversation | CH-134 | A blocked person can still claim the blocker's items | Decide whether blocks should cover claims |
 | Home's Messages button isn't tested on Home | CH-134 | Home needs a signed-in user in tests | Add a signed-in test |
-| Large changes are uncommitted | CH-128 to CH-145 | Not backed up | Commit when ready |
 | Older screens are unused | CH-092 | Extra code to maintain | Delete them or use them |
