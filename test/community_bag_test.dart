@@ -19,6 +19,7 @@ import 'helpers.dart';
 final _distance = RegExp(r'\d(\.\d)? ?km');
 
 void main() {
+  setUp(noLocation);
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     setupFirebaseCoreMocks();
@@ -90,12 +91,13 @@ void main() {
   });
 
   group('Clear-out bag', () {
-    flowTest('lists the stops and items above the map, with points help and the same actions', (tester) async {
+    flowTest('lists the items before the plan, without a map', (tester) async {
       await tester.pumpWidget(MaterialApp(home: ClearOutBagScreen(records: records([record('a')]))));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      final stops = tester.getTopLeft(find.text('Your stops')).dy;
-      expect(stops, lessThan(tester.getTopLeft(find.byType(GoogleMap)).dy));
+      final items = tester.getTopLeft(find.text('Your items')).dy;
+      expect(items, lessThan(tester.getTopLeft(find.text('Plan your drop-off')).dy));
+      expect(find.byType(GoogleMap), findsNothing);
       expect(find.text(RewardsService.pointsHelp), findsOneWidget);
       expect(find.text('Check in with QR'), findsOneWidget);
       expect(find.text('Done, no code (no points)'), findsOneWidget);
@@ -144,8 +146,11 @@ void main() {
       expect(find.text('Air-dry wool flat.'), findsNothing);
       expect(find.text('See all 4 tips'), findsOneWidget);
       // Real counts, not made-up ones: 2 events, 4 tips, the sample items.
-      expect(find.text('Events coming up'), findsOneWidget);
-      expect(find.text('Tips shared'), findsOneWidget);
+      // The banner's short labels, one line each so its three boxes match.
+      final banner = find.ancestor(of: find.text('Join the movement'), matching: find.byType(Column)).first;
+      for (final label in ['Events', 'Tips', 'Free items']) {
+        expect(find.descendant(of: banner, matching: find.text(label)), findsOneWidget, reason: label);
+      }
       for (final i in ['Textile recycling', 'Repair & mending', 'Donation drop-offs', 'Resale & consignment']) {
         expect(find.text(i), findsOneWidget, reason: i);
       }

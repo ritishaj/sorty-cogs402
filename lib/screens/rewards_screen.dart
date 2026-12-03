@@ -91,7 +91,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
     Widget stat(String value, String label) => Expanded(
           child: Column(children: [
             Text(value, style: Figma.heading(22, color: Colors.white, weight: FontWeight.w700)),
-            Text(label, style: Figma.body(13, color: Colors.white)),
+            Text(label, style: Figma.body(13, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
           ]),
         );
     return Column(children: [
@@ -132,7 +132,11 @@ class _RewardsScreenState extends State<RewardsScreen> {
           _earnRow(Icons.qr_code_scanner, 'Check in at a drop-off spot', '+${RewardsService.pointsCheckIn} per item'),
           _earnRow(Icons.emoji_events_outlined, 'Reach your weekly goal in QR check-ins', '+${RewardsService.pointsGoal}'),
           const SizedBox(height: 6),
-          Text('Points only come from QR check-ins. Accepting or marking done without a code earns nothing.', style: Figma.body(13)),
+          Text(
+            'For every item you drop off and check in, you get points. Points can be used to claim the rewards below. '
+            'Marking an item done without a check-in earns no points.',
+            style: Figma.body(13),
+          ),
         ]),
       ),
     ]);
@@ -232,8 +236,8 @@ class _RewardsScreenState extends State<RewardsScreen> {
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 b.earned ? IconBadge(b.icon, size: 42) : const Icon(Icons.lock_outline, size: 32, color: Figma.muted),
                 const SizedBox(height: 6),
-                Text(b.title, style: Figma.body(13, color: b.earned ? Figma.ink : Figma.muted, weight: FontWeight.w700), textAlign: TextAlign.center),
-                Text(b.how, style: Figma.body(10, color: Figma.muted), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text(b.title, style: Figma.body(13, color: b.earned ? Figma.ink : Figma.muted, weight: FontWeight.w700), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+                LinesText(b.how, style: Figma.body(10, color: Figma.muted), textAlign: TextAlign.center),
               ]),
             ),
           ),

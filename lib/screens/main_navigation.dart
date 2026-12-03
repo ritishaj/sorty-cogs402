@@ -22,14 +22,27 @@ class MainNavigationState extends State<MainNavigation> {
   static const int homeTab = 0, sortTab = 1, closetTab = 2, communityTab = 3, profileTab = 4;
 
   int _selectedIndex = homeTab;
-  late AppUser _currentUser;
+  late final ValueNotifier<AppUser> _user;
+  AppUser get _currentUser => _user.value;
+  set _currentUser(AppUser u) => _user.value = u;
+
+  /// Each tab has its own page stack, so the tab bar stays on every page.
+  final _navigators = List.generate(5, (_) => GlobalKey<NavigatorState>());
+  /// Tabs are built the first time they're opened.
+  final _opened = <int>{homeTab};
 
   @override
   void initState() {
     super.initState();
     // The sign-in step has just read the profile, so there's no need to read
     // it again (a second read re-drew every tab straight after launch).
-    _currentUser = widget.user;
+    _user = ValueNotifier(widget.user);
+  }
+
+  @override
+  void dispose() {
+    _user.dispose();
+    super.dispose();
   }
 
   AppUser get currentUser => _currentUser;
@@ -53,32 +66,64 @@ class MainNavigationState extends State<MainNavigation> {
       await UserService.clearUserCache(firebaseUser.uid);
       final userData = await UserService.getAppUser(firebaseUser.uid);
       // Only re-draw when something on screen actually changed.
-      if (userData != null && mounted && !_sameProfile(userData, _currentUser)) setState(() => _currentUser = userData);
+      if (userData != null && mounted && !_sameProfile(userData, _currentUser)) _currentUser = userData;
     } catch (_) {}
   }
 
-  void _onItemTapped(int index) {
+  void _show(int index) {
     if (index == profileTab || index == communityTab) _refreshUserData();
-    setState(() => _selectedIndex = index);
+    setState(() {
+      _selectedIndex = index;
+      _opened.add(index);
+    });
   }
 
-  void updateIndex(int index) => _onItemTapped(index);
+  void _toFirstPage(int index) => _navigators[index].currentState?.popUntil((r) => r.isFirst);
+
+  /// Tapping the tab you're already on goes back to its first page.
+  void _onItemTapped(int index) {
+    if (index == _selectedIndex) _toFirstPage(index);
+    _show(index);
+  }
+
+  /// Links elsewhere in the app ("Home", "See all items") land on the tab's
+  /// first page.
+  void updateIndex(int index) {
+    _toFirstPage(index);
+    _show(index);
+  }
   Future<void> refreshUserData() async => await _refreshUserData();
 
-  void forceRefreshHomeScreen(AppUser updatedUser) => setState(() => _currentUser = updatedUser);
-  void forceRebuildAllScreens(AppUser updatedUser) => setState(() => _currentUser = updatedUser);
+  void forceRefreshHomeScreen(AppUser updatedUser) => _currentUser = updatedUser;
+  void forceRebuildAllScreens(AppUser updatedUser) => _currentUser = updatedUser;
+
+  Widget _tabPage(int index, AppUser user) => switch (index) {
+        homeTab => HomeScreen(userData: user),
+        sortTab => const SortClothesScreen(),
+        closetTab => const MySortsScreen(),
+        communityTab => CommunityScreen(user: user),
+        _ => ProfilePage(user: user),
+      };
+
+  Widget _tab(int index) {
+    if (!_opened.contains(index)) return const SizedBox.shrink();
+    return NavigatorPopHandler(
+      enabled: index == _selectedIndex,
+      onPopWithResult: (_) => _navigators[index].currentState?.maybePop(),
+      child: Navigator(
+        key: _navigators[index],
+        onGenerateRoute: (settings) => MaterialPageRoute(
+          settings: settings,
+          builder: (_) => ValueListenableBuilder<AppUser>(valueListenable: _user, builder: (_, user, __) => _tabPage(index, user)),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final screens = [
-      HomeScreen(userData: _currentUser),
-      const SortClothesScreen(),
-      const MySortsScreen(),
-      CommunityScreen(user: _currentUser),
-      ProfilePage(user: _currentUser),
-    ];
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: screens),
+      body: IndexedStack(index: _selectedIndex, children: [for (var i = 0; i < 5; i++) _tab(i)]),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,

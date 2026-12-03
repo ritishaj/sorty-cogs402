@@ -1,5 +1,7 @@
 # Sorty audit
 
+> **Out of date:** describes `main` at `4241c4e`. See [audit-2026-12-02.md](audit-2026-12-02.md).
+
 Audit date: 2026-11-30. Code at commit `4241c4e` (branch `main`).
 
 ## Context for a new conversation

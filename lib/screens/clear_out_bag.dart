@@ -1,9 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sorty/data/clear_out.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
+import 'package:sorty/data/demo_locations.dart' show vancouverCentre;
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/services/location_service.dart';
 import 'package:sorty/screens/my_sorts.dart';
 import 'package:sorty/screens/qr_check_in.dart';
 import 'package:sorty/services/rewards_service.dart';
@@ -28,12 +30,15 @@ class ClearOutBagScreen extends StatefulWidget {
 class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
   late final Stream<List<SortRecord>>? _stream = widget.records ??
       (FirebaseAuth.instance.currentUser == null ? null : SortService.userSortRecords(FirebaseAuth.instance.currentUser!.uid));
-  GoogleMapController? _map;
+  /// Where the user is; stops are ordered from here when known.
+  LatLng? _here;
 
   @override
-  void dispose() {
-    _map?.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    LocationService.current().then((p) {
+      if (mounted && p != null) setState(() => _here = p);
+    });
   }
 
   void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -60,10 +65,10 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
         for (final r in s.items) r.id: s.location.name,
     }, when);
     if (!mounted) return;
-    _snack(ok ? 'Planned for ${shortDate(when)}. Add a reminder so you don’t forget.' : 'Couldn’t save. Check your connection.');
+    _snack(ok ? 'Planned for ${shortDate(when)}. Add it to your calendar so you don’t forget.' : 'Couldn’t save. Check your connection.');
   }
 
-  Future<void> _addReminder(List<TripStop> stops, DateTime when) async {
+  Future<void> _addToCalendar(List<TripStop> stops, DateTime when) async {
     final details = [
       'Your Sorty clear-out trip:',
       for (var i = 0; i < stops.length; i++)
@@ -102,23 +107,6 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
         : 'Couldn’t save. Check your connection.');
   }
 
-  void _fit(List<TripStop> stops) {
-    if (_map == null || stops.isEmpty) return;
-    final lats = stops.map((s) => s.location.position.latitude);
-    final lngs = stops.map((s) => s.location.position.longitude);
-    if (stops.length == 1) {
-      _map!.animateCamera(CameraUpdate.newLatLngZoom(stops.first.location.position, 14));
-      return;
-    }
-    _map!.animateCamera(CameraUpdate.newLatLngBounds(
-      LatLngBounds(
-        southwest: LatLng(lats.reduce((a, b) => a < b ? a : b), lngs.reduce((a, b) => a < b ? a : b)),
-        northeast: LatLng(lats.reduce((a, b) => a > b ? a : b), lngs.reduce((a, b) => a > b ? a : b)),
-      ),
-      48,
-    ));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -145,77 +133,20 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
           if (bag.isEmpty) {
             return message('Your bag is empty. When you accept a recommendation, the item goes in here until you drop it off.');
           }
-          final stops = TripService.plan(bag);
+          final stops = TripService.plan(bag, start: _here ?? vancouverCentre);
           final planned = bag.map((r) => r.plannedDropoffAt).whereType<DateTime>().fold<DateTime?>(
               null, (a, b) => a == null || b.isBefore(a) ? b : a);
-          WidgetsBinding.instance.addPostFrameCallback((_) => _fit(stops));
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
               header,
-              // `main`'s purple summary card.
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: Figma.heroGradient,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                        '${bag.length} item${bag.length == 1 ? '' : 's'} · ${stops.length} stop${stops.length == 1 ? '' : 's'} · one trip',
-                        style: Figma.heading(22, color: Colors.white, weight: FontWeight.w700),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
-                      child: const Icon(Icons.route_outlined, color: Colors.white, size: 26),
-                    ),
-                  ]),
-                  const SizedBox(height: 8),
-                  Text(RewardsService.pointsHelp, style: Figma.body(14, color: Colors.white, weight: FontWeight.w500)),
-                ]),
-              ),
-              const SizedBox(height: 22),
-              Semantics(header: true, child: Text('Your stops', style: Figma.heading(22, weight: FontWeight.w700))),
+              Semantics(header: true, child: Text('Your items', style: Figma.heading(22, weight: FontWeight.w700))),
+              const SizedBox(height: 4),
+              Text('${bag.length} item${bag.length == 1 ? '' : 's'} · ${stops.length} stop${stops.length == 1 ? '' : 's'} · one trip', style: Figma.body(14)),
               const SizedBox(height: 12),
               for (var i = 0; i < stops.length; i++) _stopCard(i + 1, stops[i]),
               const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: SizedBox(
-                  height: 240,
-                  child: GoogleMap(
-                    initialCameraPosition: CameraPosition(target: stops.first.location.position, zoom: 12),
-                    onMapCreated: (c) {
-                      _map = c;
-                      _fit(stops);
-                    },
-                    myLocationButtonEnabled: false,
-                    mapToolbarEnabled: false,
-                    markers: {
-                      for (var i = 0; i < stops.length; i++)
-                        Marker(
-                          markerId: MarkerId(stops[i].location.name),
-                          position: stops[i].location.position,
-                          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueViolet),
-                          infoWindow: InfoWindow(title: '${i + 1}. ${stops[i].location.name}', snippet: '${stops[i].items.length} item(s)'),
-                        ),
-                    },
-                    polylines: {
-                      Polyline(
-                        polylineId: const PolylineId('trip'),
-                        points: stops.map((s) => s.location.position).toList(),
-                        color: Figma.lavenderDark,
-                        width: 4,
-                      ),
-                    },
-                  ),
-                ),
-              ),
+              _planCard(stops, planned),
               const SizedBox(height: 10),
               FilledButton.icon(
                 onPressed: () => launchUrl(TripService.directionsUrl(stops), mode: LaunchMode.externalApplication),
@@ -229,8 +160,8 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
               ),
-              const SizedBox(height: 18),
-              _planCard(stops, planned),
+              const SizedBox(height: 14),
+              Text(RewardsService.pointsHelp, style: Figma.body(13)),
             ],
           );
         },
@@ -275,9 +206,9 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
           ),
           if (planned != null && !overdue)
             FilledButton.icon(
-              onPressed: () => _addReminder(stops, planned),
-              icon: const Icon(Icons.notifications_active_outlined, size: 18),
-              label: Text('Add a reminder', style: Figma.body(15, color: Figma.ink)),
+              onPressed: () => _addToCalendar(stops, planned),
+              icon: const Icon(Icons.event_available_outlined, size: 18),
+              label: Text('Add to your calendar', style: Figma.body(15, color: Figma.ink)),
               style: Figma.secondaryButton,
             ),
         ]),
@@ -306,6 +237,8 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.name, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
               Text('$what · ${l.address}', style: Figma.body(13)),
+                if (LocationService.away(_here, l.position) case final away?)
+                  Text('$away (straight line)', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
             ]),
           ),
         ]),
@@ -323,7 +256,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
                 child: Column(children: [
                   SizedBox(width: 56, height: 56, child: GarmentPhoto(url: r.frontUrl, radius: 10)),
                   const SizedBox(height: 2),
-                  Semantics(container: true, child: Text(r.itemType ?? 'Item', style: Figma.body(11), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Semantics(container: true, child: Text(r.title, style: Figma.body(11), maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ]),
               );
             },

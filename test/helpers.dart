@@ -7,6 +7,7 @@ import 'package:sorty/models/manual_input_data.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/models/survey_data.dart';
+import 'package:sorty/services/location_service.dart';
 import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/services/sort_gateway.dart';
 
@@ -76,6 +77,9 @@ class FakeImagePicker extends ImagePickerPlatform {
   Future<XFile?> getImageFromSource({required ImageSource source, ImagePickerOptions options = const ImagePickerOptions()}) async =>
       XFile('assets/img/person.png');
 }
+
+/// No device location in tests unless one is given.
+void noLocation() => LocationService.current = () async => null;
 
 SortData sampleSort({String decision = 'Donate', int score = 3, String itemType = 'Top / T-shirt'}) => SortData(
       sid: 'test-sort',

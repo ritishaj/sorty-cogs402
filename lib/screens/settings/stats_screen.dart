@@ -94,9 +94,9 @@ class _StatsScreenState extends State<StatsScreen> {
                 _section('Estimated impact'),
                 _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', const Color(0xFF4C8059)),
                 _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet', Figma.lavenderDark),
-                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L', 'of water saved (estimate, if reused)',
+                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L', 'of water saved, if reused',
                     const Color(0xFF4376BA)),
-                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided (estimate, if reused)', Figma.orangeText),
+                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided, if reused', Figma.orangeText),
                 const SizedBox(height: 4),
                 Text(
                   'Counts items you’ve marked as dropped off, sold, repaired or handed over. ${ImpactService.sourcesText}',
@@ -179,8 +179,8 @@ class _StatsScreenState extends State<StatsScreen> {
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
-          Text(description, style: Figma.body(13)),
+          Text(value, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(description, style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
         ]),
       ),
     ]));

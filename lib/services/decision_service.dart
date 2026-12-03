@@ -43,25 +43,78 @@ class DecisionService {
 
   static const Set<String> typeADamage = {'Stain', 'Damaged Text', 'Shrinkage', 'Faded Colour'};
 
-  static const Map<String, int> _brandPrices = {
-    // premium / outdoor
-    'patagonia': 90, 'arcteryx': 150, "arc'teryx": 150, 'lululemon': 80, 'aritzia': 70,
-    'the north face': 90, 'north face': 90, 'canada goose': 300, 'coach': 120,
-    'madewell': 70, 'everlane': 60, 'reformation': 90, 'roots': 60, 'mec': 60,
-    // mid-range
-    "levi's": 50, 'levis': 50, 'nike': 45, 'adidas': 45, 'zara': 35, 'gap': 30,
-    'uniqlo': 25, 'banana republic': 45, 'j.crew': 50, 'jcrew': 50, 'columbia': 50,
-    // fast fashion
-    'h&m': 15, 'hm': 15, 'shein': 10, 'forever 21': 12, 'old navy': 15, 'primark': 10,
-    'joe fresh': 15, 'walmart': 10, 'george': 10,
+  /// Brand names as shown in the Sort suggestions, with a rough typical
+  /// original price in CAD. These are estimates, not checked prices: anything
+  /// above [resellThreshold] counts as selling well secondhand.
+  static const Map<String, int> brandPrices = {
+    // Luxury and designer
+    'Canada Goose': 300, 'Moncler': 400, 'Burberry': 300, 'Gucci': 500, 'Prada': 500, 'Louis Vuitton': 600,
+    'Coach': 120, 'Michael Kors': 100, 'Kate Spade': 100, 'Ralph Lauren': 90, 'Tommy Hilfiger': 60,
+    'Calvin Klein': 50, 'Hugo Boss': 120, 'Theory': 150, 'Club Monaco': 90, 'Ted Baker': 110, 'Acne Studios': 250,
+    // Premium and outdoor
+    'Patagonia': 90, 'Arc’teryx': 150, 'The North Face': 90, 'Lululemon': 80, 'Aritzia': 70, 'Madewell': 70,
+    'Everlane': 60, 'Reformation': 90, 'Roots': 60, 'MEC': 60, 'Columbia': 50, 'Free People': 80,
+    'Anthropologie': 80, 'Alo Yoga': 90, 'Vuori': 80, 'Athleta': 70, 'Barbour': 200, 'Filson': 150,
+    'Dr. Martens': 150, 'Birkenstock': 120, 'Blundstone': 200, 'Carhartt': 60, 'Dickies': 40, 'Stussy': 60,
+    'Supreme': 80, 'Kith': 90, 'Fear of God Essentials': 80, 'Champion': 35, 'Converse': 60, 'Vans': 60,
+    'New Balance': 90, 'Nike': 45, 'Adidas': 45, 'Puma': 40, 'Reebok': 40, 'Under Armour': 40, 'Asics': 70,
+    'Salomon': 120, 'Hoka': 150,
+    // Mid-range
+    'Levi’s': 50, 'Wrangler': 40, 'Lee': 40, 'Zara': 35, 'Mango': 40, 'COS': 60, 'Massimo Dutti': 60,
+    '& Other Stories': 60, 'Banana Republic': 45, 'J.Crew': 50, 'Gap': 30, 'Abercrombie & Fitch': 50,
+    'Hollister': 30, 'American Eagle': 30, 'Urban Outfitters': 45, 'Garage': 25, 'Dynamite': 35, 'Simons': 50,
+    'RW&Co.': 45, 'Guess': 50, 'Diesel': 90, 'Uniqlo': 25, 'Muji': 30,
+    // Fast fashion and budget
+    'H&M': 15, 'Shein': 10, 'Forever 21': 12, 'Old Navy': 15, 'Primark': 10, 'Joe Fresh': 15,
+    'Walmart': 10, 'George': 10, 'Bershka': 18, 'Pull&Bear': 18, 'Stradivarius': 18, 'Topshop': 20,
+    'Boohoo': 12, 'PrettyLittleThing': 12, 'Fashion Nova': 15, 'Temu': 8, 'Ardene': 12, 'Winners': 15,
   };
+
+  /// Other spellings people type, mapped to the names above.
+  static const Map<String, String> _aliases = {
+    'arcteryx': 'Arc’teryx', "arc'teryx": 'Arc’teryx', 'north face': 'The North Face', 'tnf': 'The North Face',
+    'levis': 'Levi’s', "levi's": 'Levi’s', 'levi': 'Levi’s', 'jcrew': 'J.Crew', 'j crew': 'J.Crew',
+    'hm': 'H&M', 'h and m': 'H&M', 'lulu': 'Lululemon', 'docs': 'Dr. Martens', 'doc martens': 'Dr. Martens',
+    'dr martens': 'Dr. Martens', 'essentials': 'Fear of God Essentials', 'af': 'Abercrombie & Fitch',
+    'abercrombie': 'Abercrombie & Fitch', 'lv': 'Louis Vuitton', 'ck': 'Calvin Klein', 'other stories': '& Other Stories',
+    'rw&co': 'RW&Co.', 'rw & co': 'RW&Co.', 'plt': 'PrettyLittleThing', 'pull and bear': 'Pull&Bear',
+  };
+
+  static String _plain(String s) => s.trim().toLowerCase().replaceAll('’', "'");
+
+  /// The known brand a typed name refers to, or null.
+  static String? knownBrand(String? typed) {
+    final key = _plain(typed ?? '');
+    if (key.isEmpty) return null;
+    for (final name in brandPrices.keys) {
+      if (_plain(name) == key) return name;
+    }
+    return _aliases[key];
+  }
+
+  /// Brands for the suggestions under the brand field: names starting with
+  /// what's typed first, then names containing it.
+  static List<String> brandSuggestions(String typed, {int limit = 6}) {
+    final q = _plain(typed);
+    if (q.isEmpty) return const [];
+    final starts = <String>[], contains = <String>[];
+    for (final name in brandPrices.keys) {
+      final n = _plain(name);
+      if (n.startsWith(q) || n.split(RegExp(r'[\s&.-]+')).any((w) => w.startsWith(q))) {
+        starts.add(name);
+      } else if (n.contains(q)) {
+        contains.add(name);
+      }
+    }
+    final alias = _aliases[q];
+    return {if (alias != null) alias, ...starts, ...contains}.take(limit).toList();
+  }
 
   /// Rough original retail price in CAD. Unknown brands default to the
   /// resell threshold, so an undamaged no-name item is donated.
   static int estimateOriginalPrice(String? brand) {
-    final key = (brand ?? '').trim().toLowerCase();
-    if (key.isEmpty) return resellThreshold;
-    return _brandPrices[key] ?? resellThreshold;
+    final known = knownBrand(brand);
+    return known == null ? resellThreshold : brandPrices[known]!;
   }
 
   static SortDecision decide(ManualInputData input, {String? brand}) {
@@ -82,7 +135,10 @@ class DecisionService {
     var score = 6;
     var decision = '';
     var reason = '';
+    // Set once any damage on its own is bad enough to rule out wearing it.
+    var severe = false;
     void consider(int level, String d, String why) {
+      if (d == 'Recycle') severe = true;
       if (level < score) {
         score = level;
         decision = d;
@@ -90,9 +146,14 @@ class DecisionService {
       }
     }
 
-    // Shrinkage at any level: donate.
+    // Shrinkage: donate, unless it's severe.
     if (types.contains('Shrinkage')) {
-      consider(input.shrinkageDamageLevel ?? 2, 'Donate', 'It has shrunk, but it can still fit someone smaller.');
+      final level = input.shrinkageDamageLevel ?? 2;
+      if (level <= 1) {
+        consider(level, 'Recycle', 'It has shrunk badly, so recycling the fabric is the best use.');
+      } else {
+        consider(level, 'Donate', 'It has shrunk, but it can still fit someone smaller.');
+      }
     }
 
     // Stain, damaged text and faded colour share the same rule.
@@ -156,7 +217,7 @@ class DecisionService {
         decision = 'Recycle';
         reason = 'It has several kinds of damage, so recycling the fabric is the best use.';
       }
-      if (types.length == 2) {
+      if (types.length == 2 && !severe) {
         decision = 'Donate';
         reason = 'It has some damage, but it\u2019s still wearable for someone else.';
       }

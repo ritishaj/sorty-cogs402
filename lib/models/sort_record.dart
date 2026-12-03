@@ -10,6 +10,12 @@ class SortRecord {
     required this.conditionScore,
     this.chosenDecision,
     this.itemType,
+    this.name,
+    this.size,
+    this.colour,
+    this.rejected = false,
+    this.keepsake = false,
+    this.decideBy,
     this.frontUrl,
     this.backUrl,
     this.createdAt,
@@ -36,13 +42,23 @@ class SortRecord {
   final String id;
   final String userId;
   final String recommendation;
-  /// 'suggested', 'accepted' (planned, not done yet), 'completed', 'kept'
-  /// (Keep & wear it) or 'rejected'.
+  /// 'suggested', 'accepted' (planned, not done yet), 'completed', 'kept',
+  /// 'later' (Decide later) or 'rejected' (said no, without a new label).
   final String status;
   /// The option the participant picked, if different from [recommendation].
   final String? chosenDecision;
   final int conditionScore;
   final String? itemType;
+  /// The owner's own name for the item.
+  final String? name;
+  final String? size;
+  final String? colour;
+  /// They answered "Not quite right", whatever label the item has now.
+  final bool rejected;
+  /// Kept for what it means to them, with no prompt to wear it.
+  final bool keepsake;
+  /// For "Decide later": when to look at it again.
+  final DateTime? decideBy;
   final String? frontUrl;
   final String? backUrl;
   final DateTime? createdAt;
@@ -75,6 +91,10 @@ class SortRecord {
   /// Accepted but not yet dropped off / sold / repaired.
   bool get isToDo => status == 'accepted';
   bool get isKept => status == 'kept';
+  bool get isLater => status == 'later';
+  /// Still waiting on the owner: to drop off, or to decide.
+  bool get isOpen => isToDo || isRejected || isLater;
+  String get title => name ?? itemType ?? 'Item';
   /// Items waiting in the clear-out bag.
   bool get inBag => isToDo && finalDecision != 'Keep';
   String get finalDecision => chosenDecision ?? recommendation;
@@ -102,6 +122,12 @@ class SortRecord {
       conditionScore: (d['conditionScore'] as num?)?.toInt() ?? 0,
       chosenDecision: chosen,
       itemType: d['itemType'] as String?,
+      name: d['name'] as String?,
+      size: d['size'] as String?,
+      colour: d['colour'] as String?,
+      rejected: d['rejected'] == true || status == 'rejected',
+      keepsake: d['keepsake'] == true,
+      decideBy: (d['decideBy'] as Timestamp?)?.toDate(),
       frontUrl: (d['imageUrls'] as Map?)?['front'] as String?,
       backUrl: (d['imageUrls'] as Map?)?['back'] as String?,
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),

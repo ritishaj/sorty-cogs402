@@ -43,6 +43,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  setUp(noLocation);
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     setupFirebaseCoreMocks();
@@ -84,6 +85,7 @@ void main() {
   testWidgets('sign-in', (t) => check(t, 'sign-in', const Scaffold(body: SingleChildScrollView(padding: EdgeInsets.all(24), child: SignInForm()))));
 
   testWidgets('Sort with damage questions open', (t) => check(t, 'sort', const Scaffold(body: SortClothesScreen()), height: 1500, then: () async {
+        await tap(t, find.text('Yes, there is'));
         await tap(t, find.text('Tear'));
         await tap(t, find.text('Seam Breakage'));
       }));
@@ -95,7 +97,10 @@ void main() {
         'result-accepted',
         SortResultScreen(sortData: sampleSort(), gateway: FakeGateway(saves: [SaveResult.photosMissing])),
         height: 2600,
-        then: () => tap(t, find.text('ACCEPT: DONATE')),
+        then: () async {
+          await tap(t, find.text('Yes, donate it'));
+          await tap(t, find.text('Save to my bag for later'));
+        },
       ));
 
   for (final (i, name) in ['home', 'sort-tab', 'closet', 'community-tab', 'profile'].indexed) {

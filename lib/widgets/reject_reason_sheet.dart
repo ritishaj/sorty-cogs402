@@ -2,32 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:sorty/theme/figma.dart';
 
 class RejectFeedback {
-  const RejectFeedback({required this.reasons, this.instead, this.note});
-  final List<String> reasons;
+  const RejectFeedback({this.whatsOff, this.instead, this.note});
+  final String? whatsOff;
   final String? instead;
   final String? note;
 
+  /// The item's new label: where it goes after "Not quite right". With no
+  /// answer it stays unlabelled, as 'rejected'.
+  String get status => switch (instead) {
+        null => 'rejected',
+        'Keep' => 'kept',
+        'Decide later' => 'later',
+        _ => 'accepted',
+      };
+
   Map<String, dynamic> toMap() => {
-        'rejectReasons': reasons,
+        // Stays true whatever the new label is, for the study record.
+        'rejected': true,
+        'rejectedAt': DateTime.now(),
+        'rejectReasons': [if (whatsOff != null) whatsOff],
+        'rejectWhatsOff': whatsOff,
         'rejectInstead': instead,
+        if (status == 'accepted' || status == 'kept') ...{'chosenDecision': instead, 'followedRecommendation': false},
+        if (status == 'later') 'decideBy': DateTime.now().add(const Duration(days: 30)),
         if (note != null && note!.isNotEmpty) 'rejectionFeedback': note,
       };
 }
 
+/// Answers chosen to tell apart a wrong option, a wrong assessment and a
+/// barrier to following through.
 const List<String> rejectReasons = [
-  'It’s worth more / I’d sell it',
-  'It’s too damaged',
-  'It’s in better shape than that',
-  'Sentimental, I want to keep it',
-  'Nowhere convenient to take it',
+  'I’d choose a different option',
+  'It’s more damaged than that',
+  'It’s less damaged than that',
+  'The item details are wrong',
+  'Right, but it’s too hard to do',
   'I don’t trust where it would go',
-  'Other',
+  'I want to keep it',
 ];
 
-const List<String> _insteadOptions = ['Resell', 'Donate', 'Recycle', 'Repair', 'Keep it', 'Throw it out'];
+const List<String> insteadOptions = ['Resell', 'Donate', 'Recycle', 'Repair', 'Keep', 'Decide later'];
 
-/// Asks why a participant rejected the recommendation. Returns null if the
-/// sheet is dismissed, or feedback with no reasons if they tap Skip.
+/// Asks why the recommendation isn't quite right. Returns null if the sheet is
+/// dismissed, or empty feedback if they tap Skip.
 Future<RejectFeedback?> showRejectReasonSheet(BuildContext context) {
   return showModalBottomSheet<RejectFeedback>(
     context: context,
@@ -45,7 +62,7 @@ class _RejectReasonSheet extends StatefulWidget {
 }
 
 class _RejectReasonSheetState extends State<_RejectReasonSheet> {
-  final Set<String> _reasons = {};
+  String? _whatsOff;
   String? _instead;
   final _note = TextEditingController();
 
@@ -63,7 +80,7 @@ class _RejectReasonSheetState extends State<_RejectReasonSheet> {
         labelStyle: Figma.body(14, color: Figma.ink),
         selectedColor: Figma.pink,
         backgroundColor: Colors.white,
-        side: BorderSide(color: selected ? Figma.lavenderDark : const Color(0xFFE2DDE6)),
+        side: BorderSide(color: selected ? Figma.lavenderDark : Figma.outline),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       );
 
@@ -77,24 +94,25 @@ class _RejectReasonSheetState extends State<_RejectReasonSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Why doesn’t this fit?', style: Figma.heading(24)),
+              Text('What’s not quite right?', style: Figma.heading(24)),
               const SizedBox(height: 4),
-              Text('Pick any that apply. This helps us improve Sorty.', style: Figma.body(14)),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: rejectReasons
-                    .map((r) => _chip(r, _reasons.contains(r), () => setState(() => _reasons.contains(r) ? _reasons.remove(r) : _reasons.add(r))))
-                    .toList(),
+              Text('Your answers help us improve Sorty.', style: Figma.body(14)),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                initialValue: _whatsOff,
+                isExpanded: true,
+                hint: Text('Choose a reason', style: Figma.body(15, color: Figma.muted)),
+                decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                items: [for (final r in rejectReasons) DropdownMenuItem(value: r, child: Text(r, style: Figma.body(15, color: Figma.ink)))],
+                onChanged: (v) => setState(() => _whatsOff = v),
               ),
               const SizedBox(height: 20),
-              Text('What would you do instead?', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+              Text('What will you do instead?', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _insteadOptions.map((o) => _chip(o, _instead == o, () => setState(() => _instead = _instead == o ? null : o))).toList(),
+                children: insteadOptions.map((o) => _chip(o, _instead == o, () => setState(() => _instead = _instead == o ? null : o))).toList(),
               ),
               const SizedBox(height: 20),
               TextField(
@@ -110,15 +128,12 @@ class _RejectReasonSheetState extends State<_RejectReasonSheet> {
               const SizedBox(height: 20),
               Row(children: [
                 TextButton(
-                  onPressed: () => Navigator.pop(context, const RejectFeedback(reasons: [])),
+                  onPressed: () => Navigator.pop(context, const RejectFeedback()),
                   child: Text('Skip', style: Figma.body(16, color: Figma.inkSoft)),
                 ),
                 const Spacer(),
                 ElevatedButton(
-                  onPressed: () => Navigator.pop(
-                    context,
-                    RejectFeedback(reasons: _reasons.toList(), instead: _instead, note: _note.text.trim()),
-                  ),
+                  onPressed: () => Navigator.pop(context, RejectFeedback(whatsOff: _whatsOff, instead: _instead, note: _note.text.trim())),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Figma.orange,
                     foregroundColor: Figma.ink,

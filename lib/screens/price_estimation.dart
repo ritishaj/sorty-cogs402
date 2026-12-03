@@ -12,7 +12,8 @@ class PriceEstimationScreen extends StatefulWidget {
 }
 
 class PriceEstimationScreenState extends State<PriceEstimationScreen> {
-  final String apiKey = "67a4016b87a1b2cb4ff1649d";
+  // Never commit a key. Pass it with --dart-define=SCRAPINGDOG_KEY=...
+  final String apiKey = const String.fromEnvironment('SCRAPINGDOG_KEY');
   XFile? _image;
   String? _estimatedPrice;
   final ImagePicker _picker = ImagePicker();

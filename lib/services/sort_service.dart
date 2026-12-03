@@ -84,6 +84,8 @@ class SortService {
         'resaleHigh': sortData.resaleHigh,
         'recommendationReason': sortData.reason,
         'itemType': sortData.itemType,
+        'size': sortData.size,
+        'colour': sortData.colour,
         'materials': sortData.materials.map((m) => m.toMap()).toList(),
         if (firstSave) 'createdAt': FieldValue.serverTimestamp(),
         // A rescan clears the earlier handover choice.
@@ -254,7 +256,7 @@ class SortService {
         'deleted': true,
         'deletedAt': FieldValue.serverTimestamp(),
         'listed': false,
-        for (final field in const ['imageUrls', 'markedImageUrls', 'surveyData', 'manualInputData', 'materials', 'brand', 'rejectionFeedback'])
+        for (final field in const ['imageUrls', 'markedImageUrls', 'surveyData', 'manualInputData', 'materials', 'brand', 'rejectionFeedback', 'name'])
           field: FieldValue.delete(),
       });
       return true;

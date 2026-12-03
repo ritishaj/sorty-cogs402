@@ -36,10 +36,10 @@ class CommunityHub extends StatelessWidget {
   /// Kinds of drop-off spot on the map, introduced as `main`'s "Local
   /// initiatives". Each opens the map filtered to that kind.
   static const initiatives = [
-    ('Recycle', 'Textile recycling', 'Too worn to wear? Find spots that recycle fabric instead of binning it.', Icons.recycling),
-    ('Repair', 'Repair & mending', 'Fix zips, buttons and hems instead of replacing them.', Icons.handyman_outlined),
-    ('Donate', 'Donation drop-offs', 'Charities and thrift stores that take wearable clothes.', Icons.volunteer_activism_outlined),
-    ('Resell', 'Resale & consignment', 'Shops that buy or sell good-condition pieces for you.', Icons.storefront_outlined),
+    ('Recycle', 'Textile recycling', 'Too worn to wear? Recycle the fabric instead.', Icons.recycling),
+    ('Repair', 'Repair & mending', 'Fix zips, buttons and hems instead of replacing.', Icons.handyman_outlined),
+    ('Donate', 'Donation drop-offs', 'Charities and thrift stores for wearable clothes.', Icons.volunteer_activism_outlined),
+    ('Resell', 'Resale & consignment', 'Shops that buy or sell good pieces for you.', Icons.storefront_outlined),
   ];
 
   @override
@@ -233,9 +233,9 @@ class CommunityHub extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 2),
-                  Text(body, style: Figma.body(14).copyWith(height: 1.3)),
+                  LinesText(body, style: Figma.body(14).copyWith(height: 1.3)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -259,7 +259,7 @@ class CommunityHub extends StatelessWidget {
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
             child: Column(children: [
               Text(value, style: Figma.heading(22, color: Colors.white, weight: FontWeight.w700)),
-              Text(label, style: Figma.body(13, color: Colors.white), textAlign: TextAlign.center),
+              Text(label, style: Figma.body(13, color: Colors.white), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
           ),
         );
@@ -302,11 +302,11 @@ class CommunityHub extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Row(children: [
-          stat('$events', events == 1 ? 'Event coming up' : 'Events coming up'),
+          stat('$events', events == 1 ? 'Event' : 'Events'),
           const SizedBox(width: 10),
-          stat('$tips', tips == 1 ? 'Tip shared' : 'Tips shared'),
+          stat('$tips', tips == 1 ? 'Tip' : 'Tips'),
           const SizedBox(width: 10),
-          stat('$free', free == 1 ? 'Item up for grabs' : 'Items up for grabs'),
+          stat('$free', free == 1 ? 'Free item' : 'Free items'),
         ]),
         const SizedBox(height: 18),
         Text('Get involved', style: Figma.body(15, color: Colors.white, weight: FontWeight.w700)),

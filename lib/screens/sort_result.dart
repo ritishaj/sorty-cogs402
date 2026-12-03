@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/data/demo_wishlists.dart';
@@ -8,6 +9,7 @@ import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/share_screen.dart';
 import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/services/location_service.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/services/sort_gateway.dart';
 import 'package:sorty/theme/figma.dart';
@@ -45,6 +47,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
   bool _choiceUnsaved = false;
   bool _retrying = false;
   bool _rejecting = false;
+  /// For "Keep": kept as a keepsake rather than to wear.
+  bool _keepsake = false;
+  /// "Decide later" was tapped.
+  bool _deferred = false;
   late ScaffoldMessengerState _messenger;
   /// The option the participant picks; starts on Sorty's recommendation.
   late String _choice = widget.sortData.decision;
@@ -123,7 +129,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
     }
     if (!mounted) return;
     setState(() => _retrying = false);
-    if (choiceSaved && last!.status == 'rejected') _finishReject();
+    if (choiceSaved && last!.extra['rejected'] == true) _finishReject();
   }
 
   Color get _decisionColor => _colorFor(_sort.decision);
@@ -141,8 +147,152 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   Future<void> _accept() async {
     setState(() => _accepted = true);
-    // Keep & wear it: nothing to drop off, so it skips the bag and earns no impact.
-    _saveChoice(_keeping ? 'kept' : 'accepted', _choiceFields);
+    // Keeping: nothing to drop off, so it skips the bag and earns no impact.
+    _saveChoice(_keeping ? 'kept' : 'accepted', {..._choiceFields, if (_keeping) 'keepsake': _keepsake});
+    if (!_keeping) await _showDropOff();
+  }
+
+  /// Where to take it, shown right after "Yes".
+  Future<void> _showDropOff() async {
+    final choice = _choice;
+    final position = LocationService.current();
+    final color = _colorFor(choice);
+    // Swiping it away counts as saving for later: it's already in the bag.
+    final go = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => SafeArea(
+        child: FutureBuilder(
+          future: position,
+          builder: (_, snapshot) {
+            final spot = LocationService.nearest(choice, snapshot.data);
+            final waiting = snapshot.connectionState != ConnectionState.done;
+            final away = spot == null ? null : LocationService.away(snapshot.data, spot.position);
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  IconBadge(Icons.place_rounded, color: color, size: 44),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Where to take it', style: Figma.heading(24, weight: FontWeight.w700)),
+                      Text('Nearest spot to ${choice.toLowerCase()} it', style: Figma.body(14, color: Figma.muted)),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 16),
+                if (spot == null)
+                  Text('There’s no listed spot for this yet.', style: Figma.body(15, color: Figma.ink))
+                else ...[
+                  _spotMap(spot.position, snapshot.data),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: Figma.page, borderRadius: BorderRadius.circular(18), border: Border.all(color: Figma.outline)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(spot.name, style: Figma.body(18, color: Figma.ink, weight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(spot.address, style: Figma.body(15, color: Figma.inkSoft)),
+                      const SizedBox(height: 10),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        _infoPill(
+                          Icons.near_me_rounded,
+                          away != null ? '$away (straight line)' : waiting ? 'Finding your location…' : 'Turn on location for distance',
+                          color,
+                        ),
+                        _infoPill(Icons.schedule_rounded, 'Check hours before you go', Figma.muted),
+                      ]),
+                    ]),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  icon: const Icon(Icons.shopping_bag_rounded, size: 22),
+                  label: Text('Save to my bag for later', style: Figma.body(17, color: Colors.white, weight: FontWeight.w700)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Figma.lavenderDark,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(56),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                ),
+                if (spot != null) ...[
+                  const SizedBox(height: 4),
+                  TextButton.icon(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    icon: const Icon(Icons.directions_rounded, size: 20, color: Figma.lavenderDark),
+                    label: Text('Get directions', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                    style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  ),
+                ],
+                Text('It stays in your clear-out bag until you drop it off.', style: Figma.body(13, color: Figma.muted), textAlign: TextAlign.center),
+              ]),
+            );
+          },
+        ),
+      ),
+    );
+    if (go != true) return;
+    final spot = LocationService.nearest(choice, await position);
+    if (spot == null) return;
+    await launchUrl(
+      Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '${spot.position.latitude},${spot.position.longitude}'}),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
+  /// A small map of the spot, and of the user when their position is known.
+  Widget _spotMap(LatLng spot, LatLng? here) {
+    final bounds = here == null
+        ? null
+        : LatLngBounds(
+            southwest: LatLng(spot.latitude < here.latitude ? spot.latitude : here.latitude, spot.longitude < here.longitude ? spot.longitude : here.longitude),
+            northeast: LatLng(spot.latitude > here.latitude ? spot.latitude : here.latitude, spot.longitude > here.longitude ? spot.longitude : here.longitude),
+          );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: 200,
+        width: double.maxFinite,
+        child: GoogleMap(
+          // A new key once the position arrives, so the map re-centres.
+          key: ValueKey(here),
+          initialCameraPosition: CameraPosition(target: spot, zoom: 14),
+          onMapCreated: (c) {
+            if (bounds != null) {
+              Future.delayed(const Duration(milliseconds: 300), () => c.animateCamera(CameraUpdate.newLatLngBounds(bounds, 40)));
+            }
+          },
+          markers: {
+            Marker(markerId: const MarkerId('spot'), position: spot, icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueViolet)),
+          },
+          myLocationEnabled: here != null,
+          myLocationButtonEnabled: false,
+          mapToolbarEnabled: false,
+          zoomControlsEnabled: false,
+        ),
+      ),
+    );
+  }
+
+  Widget _infoPill(IconData icon, String text, Color color) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Figma.outline)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Flexible(child: Text(text, style: Figma.body(13, color: Figma.ink, weight: FontWeight.w600))),
+        ]),
+      );
+
+  void _decideLater() {
+    setState(() => _deferred = true);
+    _saveChoice('later', {'decideBy': DateTime.now().add(const Duration(days: 30))});
   }
 
   /// Impact only counts once the participant confirms the item left the house.
@@ -156,7 +306,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
     if (feedback == null || !mounted) return;
     // Only say it saved, and leave, once it really has.
     setState(() => _rejecting = true);
-    final ok = await _saveChoice('rejected', feedback.toMap());
+    final ok = await _saveChoice(feedback.status, feedback.toMap());
     if (!mounted) return;
     setState(() => _rejecting = false);
     if (ok) _finishReject();
@@ -167,10 +317,12 @@ class _SortResultScreenState extends State<SortResultScreen> {
     Navigator.pop(context, true);
   }
 
-  void _backHome() {
+  void _leaveTo(int tab) {
     Navigator.pop(context, true);
-    MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.homeTab);
+    MainNavigation.navigationKey.currentState?.updateIndex(tab);
   }
+
+  String get _acceptLabel => 'Yes, ${_choice.toLowerCase()} it';
 
   Widget _saveBanner() {
     final message = _itemSave == SaveResult.failed
@@ -196,18 +348,31 @@ class _SortResultScreenState extends State<SortResultScreen> {
   }
 
   Future<void> _offerToWishlist(List<WishlistEntry> matches) async {
+    // Listing shows the item and photo to other people, so it's off unless chosen.
+    var listPublicly = false;
     final hub = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Where do you want to drop it?', style: Figma.heading(22)),
             const SizedBox(height: 4),
             Text('Leave it at a partner hub. No need to meet anyone.', style: Figma.body(14)),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            StatefulBuilder(
+              builder: (_, setSheet) => SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: listPublicly,
+                onChanged: (v) => setSheet(() => listPublicly = v),
+                activeThumbColor: Figma.lavenderDark,
+                title: Text('Also show in Up for grabs', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+                subtitle: Text('Other signed-in users will see this item and its photo, and can claim it.', style: Figma.body(13)),
+              ),
+            ),
             for (final h in demoHubs)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -230,8 +395,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
       'wishlistChoice': 'offer',
       'offeredTo': matches.map((m) => m.who).toList(),
       'handoverHub': hub,
-      'listed': true,
-      'listedAt': DateTime.now(),
+      'listed': listPublicly,
+      if (listPublicly) 'listedAt': DateTime.now(),
     });
   }
 
@@ -306,28 +471,50 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 _wishlistCard(matches),
               ],
               const SizedBox(height: 20),
+              if (_keeping && !_accepted) ...[
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final (keepsake, label) in [(false, 'I’ll keep wearing it'), (true, 'It’s a keepsake')])
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _keepsake == keepsake,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => _keepsake = keepsake),
+                      labelStyle: Figma.body(14, color: Figma.ink),
+                      selectedColor: Figma.pink,
+                      backgroundColor: Colors.white,
+                    ),
+                ]),
+                const SizedBox(height: 12),
+              ],
               _bigButton(
-                _accepted ? (_keeping ? 'KEEPING IT ✓' : 'ACCEPTED ✓') : _keeping ? 'KEEP & WEAR IT' : 'ACCEPT: ${_choice.toUpperCase()}',
-                _accepted ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
-                _accepted || _rejecting ? null : _accept,
+                _accepted ? (_keeping ? 'Keeping it ✓' : 'Accepted ✓') : _deferred ? 'Saved to decide later ✓' : _acceptLabel,
+                _accepted || _deferred ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
+                _accepted || _deferred || _rejecting ? null : _accept,
               ),
               if (_accepted) ...[
                 const SizedBox(height: 12),
                 _keeping ? _keepNote() : _impactNote(),
               ],
-              if (!_keeping) ...[
-                const SizedBox(height: 16),
-                _mapCard(),
+              if (!_accepted && !_deferred) ...[
+                const SizedBox(height: 10),
+                _plainButton(_rejecting ? 'Saving…' : 'Not quite right', Icons.close_rounded, _rejecting ? null : _reject),
+                const SizedBox(height: 4),
+                Center(
+                  child: TextButton(
+                    onPressed: _rejecting ? null : _decideLater,
+                    child: Text('Decide later', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+              if (_deferred) ...[
+                const SizedBox(height: 8),
+                Text('It’s under To do in My clothes. We suggest looking again in 30 days; Sorty won’t send a reminder.', style: Figma.body(14), textAlign: TextAlign.center),
               ],
               const SizedBox(height: 16),
               _shareRow(),
-              const SizedBox(height: 16),
-              if (_accepted) ...[
-                _bigButton('SORT ANOTHER ITEM', Icons.photo_camera_outlined, () => Navigator.pop(context, true)),
-                const SizedBox(height: 10),
-                _plainButton('Back to Home', Icons.home_outlined, _backHome),
-              ] else
-                _plainButton(_rejecting ? 'SAVING…' : 'REJECT', Icons.close_rounded, _rejecting ? null : _reject),
+              // The way out, whatever was chosen.
+              const SizedBox(height: 24),
+              _exitBar(),
             ],
           ),
         ),
@@ -440,8 +627,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
       padding: const EdgeInsets.all(16),
       decoration: Figma.card(Figma.lilac, radius: 16),
       child: Text(
-        'It’s back in your closet. Wearing clothes for longer is one of the simplest ways to cut fashion waste. '
-        'We don’t count it as impact, since nothing left the house.',
+        _keepsake
+            ? 'Kept as a keepsake. We won’t prompt you to wear it or give it away.'
+            : 'It’s back in your closet. Wearing clothes for longer is one of the simplest ways to cut fashion waste. '
+                'We don’t count it as impact, since nothing left the house.',
         style: Figma.body(15, color: Figma.ink),
       ),
     );
@@ -509,7 +698,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
       'Resell' => (Icons.sell_outlined, _sort.resaleHigh > 0
           ? 'Sell it online or at a consignment store for about \$${_sort.resaleEstimate}.'
           : 'Sell it online or at a consignment store.'),
-      'Keep' => (Icons.checkroom_outlined, 'Not ready to let go? Keep wearing it.'),
+      'Keep' => (Icons.checkroom_outlined, 'Not ready to let go? Keep wearing it, or keep it as a keepsake.'),
       'Donate' => (Icons.volunteer_activism_outlined, 'Give it to a thrift store or charity.'),
       'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin.'),
       _ => (
@@ -531,7 +720,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         label: '$option${recommended ? ', recommended' : ''}',
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: _accepted ? null : () => setState(() => _choice = option),
+          onTap: _accepted || _deferred ? null : () => setState(() => _choice = option),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.all(14),
@@ -668,12 +857,53 @@ class _SortResultScreenState extends State<SortResultScreen> {
     );
   }
 
-  Widget _mapCard() {
-    return LinkCard(
-      icon: Icons.map_outlined,
-      title: 'See where you can take your clothes',
-      subtitle: '$_choice spots on the map',
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: _choice))),
+  /// Three equal tiles; the middle one, the likely next step, is filled.
+  Widget _exitBar() {
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _exitTile('Home', Icons.home_rounded, () => _leaveTo(MainNavigationState.homeTab)),
+        const SizedBox(width: 8),
+        _exitTile('Sort another item', Icons.photo_camera_rounded, () => Navigator.pop(context, true), primary: true),
+        const SizedBox(width: 8),
+        _exitTile('See all items', Icons.checkroom_rounded, () => _leaveTo(MainNavigationState.closetTab)),
+      ]),
+    );
+  }
+
+  Widget _exitTile(String label, IconData icon, VoidCallback onTap, {bool primary = false}) {
+    final radius = BorderRadius.circular(14);
+    return Expanded(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: primary
+                ? BoxDecoration(
+                    gradient: Figma.heroGradient,
+                    borderRadius: radius,
+                    boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6))],
+                  )
+                : softCardDecoration(radius: 14),
+            child: InkWell(
+              borderRadius: radius,
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(color: primary ? Colors.white.withValues(alpha: 0.2) : Figma.lilac, shape: BoxShape.circle),
+                    child: Icon(icon, size: 18, color: primary ? Colors.white : Figma.lavenderDark),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(label, textAlign: TextAlign.center, style: Figma.body(12, color: primary ? Colors.white : Figma.ink, weight: FontWeight.w700)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -691,9 +921,30 @@ class _SortResultScreenState extends State<SortResultScreen> {
   }
 }
 
+/// Words ending in a full stop that don't end a sentence, such as brand names
+/// ("Dr. Martens", "RW&Co.") and common abbreviations.
+final List<String> _notSentenceEnds = [
+  for (final brand in DecisionService.brandPrices.keys)
+    for (final word in brand.split(' '))
+      if (word.endsWith('.')) word,
+  'Mr.', 'Mrs.', 'Ms.', 'St.', 'Co.', 'e.g.', 'i.e.',
+];
+
 /// Splits Sorty's reason into one point per sentence.
-List<String> reasonPoints(String reason) =>
-    reason.split(RegExp(r'(?<=[.!?])\s+')).map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+List<String> reasonPoints(String reason) {
+  final points = <String>[];
+  for (final piece in reason.split(RegExp(r'(?<=[.!?])\s+'))) {
+    final p = piece.trim();
+    if (p.isEmpty) continue;
+    // Join back pieces that were cut after an abbreviation.
+    if (points.isNotEmpty && _notSentenceEnds.any(points.last.endsWith)) {
+      points.last = '${points.last} $p';
+    } else {
+      points.add(p);
+    }
+  }
+  return points;
+}
 
 /// Four stars that pop in one after another (shown at once with reduced motion).
 class _Stars extends StatefulWidget {

@@ -85,7 +85,7 @@ def followed_advice(d):
     never filled in as if the participant had picked it.
     """
     status = d.get("status")
-    if status == "rejected":
+    if d.get("rejected") or status == "rejected":
         return "no"
     chosen = chosen_option(d)
     if status not in ("accepted", "completed", "kept") or not chosen:
@@ -133,6 +133,9 @@ def main():
             "item_id": doc.id,
             "sorted_at": when(d.get("createdAt")),
             "item_type": d.get("itemType", ""),
+            "item_name": d.get("name", ""),
+            "size": d.get("size", ""),
+            "colour": d.get("colour", ""),
             "condition_score": d.get("conditionScore", ""),
             "resale_low": d.get("resaleLow", ""),
             "resale_high": d.get("resaleHigh", ""),
@@ -142,6 +145,10 @@ def main():
             "followed_advice": followed_advice(d),
             "times_scanned": len(d.get("recommendationHistory", [])) or "",
             "status": d.get("status", ""),
+            "said_not_quite_right": "yes" if d.get("rejected") or d.get("status") == "rejected" else "",
+            "whats_off": d.get("rejectWhatsOff", ""),
+            "keepsake": "yes" if d.get("keepsake") else "",
+            "decide_by": when(d.get("decideBy")),
             "reject_reasons": "; ".join(d.get("rejectReasons", [])),
             "would_rather": d.get("rejectInstead", ""),
             "reject_note": d.get("rejectionFeedback", ""),
@@ -195,7 +202,8 @@ def main():
             "did_not_follow": count(lambda s: followed_advice(s) == "no"),
             "no_answer": count(lambda s: followed_advice(s) == ""),
             "picked_other_option": count(lambda s: s.get("chosenDecision") not in (None, s.get("recommendedDecision"))),
-            "rejected": count(lambda s: s.get("status") == "rejected"),
+            "rejected": count(lambda s: s.get("rejected") or s.get("status") == "rejected"),
+            "decide_later": count(lambda s: s.get("status") == "later"),
             "kept": count(lambda s: s.get("status") == "kept"),
             "still_to_do": count(lambda s: s.get("status") == "accepted"),
             "planned_a_day": count(lambda s: s.get("plannedDropoffAt")),
