@@ -6,7 +6,7 @@ Covers all changes since the branch left `main` (`4241c4e`), up to 3 December 20
 
 **Codes:** T1–T5 are themes in the five-theme analysis; # is the to-do list; R/A are the review plan; PC is Proposed Changes.
 
-**Full mapped record:** [changelog.md](changelog.md) catalogues every change on the branch as `CH-001` to `CH-145`. Each is tied to the app's goals, themes and facets, research questions, barriers and techniques, to-dos, review items, Proposed Changes and participants, with indexes per code. [changelog-edges.csv](changelog-edges.csv) has the same links as rows, for building a relationship map.
+**Full mapped record:** [changelog.md](changelog.md) catalogues every change on the branch as `CH-001` to `CH-146`. Each is tied to the app's goals, themes and facets, research questions, barriers and techniques, to-dos, review items, Proposed Changes and participants, with indexes per code. [changelog-edges.csv](changelog-edges.csv) has the same links as rows, for building a relationship map.
 
 ## Contents
 
@@ -15,7 +15,7 @@ Covers all changes since the branch left `main` (`4241c4e`), up to 3 December 20
 3. [2 December: small changes (`ea09a34`)](#3-2-december-small-changes-ea09a34)
 4. [2 December: medium changes (`ea09a34`)](#4-2-december-medium-changes-ea09a34)
 5. [iOS project files (`ea09a34`)](#5-ios-project-files-ea09a34)
-6. [3 December, uncommitted: large changes](#6-3-december-uncommitted-large-changes)
+6. [3 December: large changes (`737efcf`)](#6-3-december-large-changes-737efcf)
 7. [Effects on the study record](#7-effects-on-the-study-record)
 8. [Limits and what is not done](#8-limits-and-what-is-not-done)
 
@@ -175,7 +175,7 @@ Text cut off with "…" stays in full for screen readers. At very large text siz
 
 Five files under `ios/` move Google Maps from CocoaPods to Swift Package Manager. They were already modified before this work; **reason not recorded** (likely Flutter tooling, *inferred*). Not built or tested.
 
-## 6. 3 December, uncommitted: large changes
+## 6. 3 December: large changes (`737efcf`)
 
 The four L items from the audit, built in the order you asked. AI descriptions and the Marketplace button (the fifth) are on hold at your request. New tests are in `test/l_changes_test.dart`.
 
@@ -242,6 +242,14 @@ The four L items from the audit, built in the order you asked. AI descriptions a
 | My clothes: the clear-out bag card moved from the top to just above the tab bar, and stays there while the items scroll behind it, with a shadow. The grid leaves room under its last row | Your request; the bag stays in reach however far you scroll (T3d follow-through) | `my_sorts.dart`; `MySortsScreen` now takes a `records` stream so tests can show it |
 | Export: goals are read with their period; the bonus follows the app; `goals.csv` gains `period` and renames `checked_in_that_week` to `checked_in_in_period`. Session log says "this season (3 months)" | Keep study data matching the app | `study/export_study_data.py`, `study/session_log.py` |
 | Tests: season windows, goal targets and bonus, saved period, nudge hiding, the new step's wording, export goal helpers | Cover the new behaviour. The Home goal card itself isn't tested, because Home needs a signed-in user | `test/rewards_service_test.dart`, `test/sort_flow_test.dart`, `study/test_export_study_data.py` |
+
+### 6.7 3 December, uncommitted: equal option tiles on the result
+
+| Change | Why | Main files |
+|---|---|---|
+| The five option tiles on Your result are the same height. Each description is about two lines and always takes two; the impact line takes one. Repair's text went from about five lines to "Mend it with a tailor, or at a repair café where volunteers help." | Your request: the Repair tile was bloated, with uneven sizes and empty space. The fabric-shaver tip still shows under "Why this decision" when pilling is entered | `sort_result.dart` |
+| The selected tile's padding is 1 px smaller to offset its thicker border | Selecting a tile no longer makes it 2 px taller | `sort_result.dart` |
+| Test: all five tiles have the same height at 320 px | Stop it drifting | `test/layout_test.dart` |
 
 ## 7. Effects on the study record
 
