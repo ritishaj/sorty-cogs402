@@ -63,5 +63,3 @@ study/private/
 # Firebase deploy cache
 .firebase/
 
-# Research documents (participant data) stay local
-docs/
