@@ -131,11 +131,13 @@ class CommunityHub extends StatelessWidget {
         button: true,
         label: 'Share a tip',
         excludeSemantics: true,
+        // Same action, so screen readers can use it (excludeSemantics drops the child's).
+        onTap: onShareTip,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onShareTip,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 40),
+            constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(color: Figma.lavenderDark.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -162,6 +164,8 @@ class CommunityHub extends StatelessWidget {
       button: true,
       label: '${e.title}, ${shortDate(e.startsAt)}, ${e.place}. Opens Events.',
       excludeSemantics: true,
+      // Same action, so screen readers can use it (excludeSemantics drops the child's).
+      onTap: () => onOpenSection(3),
       child: Material(
         color: tint.$1,
         borderRadius: BorderRadius.circular(18),
@@ -212,6 +216,8 @@ class CommunityHub extends StatelessWidget {
       button: true,
       label: '$title. $body Opens the map.',
       excludeSemantics: true,
+      // Same action, so screen readers can use it (excludeSemantics drops the child's).
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: decision))),
       child: Material(
         color: tint.$1,
         borderRadius: BorderRadius.circular(16),

@@ -85,9 +85,10 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
   String? _colour;
   /// Lasts until the form is reset, so a rescan updates the same record.
   SortSession _session = SortSession(const Uuid().v4());
-  /// The short "Analysis" step after Scan now (from `main`). It walks through
-  /// what the advice is based on, then opens the result.
-  late final AnimationController _analysis = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+  /// The short "Working out your result" step after Scan now (adapted from
+  /// `main`'s "Analysis"). It shows what the advice is based on, says photos
+  /// aren't assessed, then opens the result. Kept short: nothing is analysed.
+  late final AnimationController _analysis = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
   bool _analyzing = false;
 
   @override
@@ -468,6 +469,8 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
       button: true,
       label: photo == null ? 'Add a photo of the $name' : 'Change the $name photo',
       excludeSemantics: true,
+      // Same action, so screen readers can use it (excludeSemantics drops the child's).
+      onTap: () => _choosePhoto(side),
       child: GestureDetector(
         onTap: () => _choosePhoto(side),
         child: AnimatedContainer(
@@ -527,8 +530,9 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
     );
   }
 
-  /// `main`'s Analysis card: a progress bar that steps through what the
-  /// advice is based on (the damage and brand entered, not the photos).
+  /// A progress bar that steps through what the advice is based on: the
+  /// damage and brand entered, never the photos. No percentage or
+  /// "analysis" wording, so it doesn't suggest the photos are examined.
   Widget _analysisCard() {
     final brand = _brandController.text.trim();
     final told = [
@@ -552,12 +556,13 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(gradient: Figma.heroGradient, borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.insights_rounded, color: Colors.white, size: 18),
+                  child: const Icon(Icons.checklist_rounded, color: Colors.white, size: 18),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: Text('Analysis', style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700))),
-                Text('${(t * 100).round()}%', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600)),
+                Expanded(child: Text('Working out your result', style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700))),
               ]),
+              const SizedBox(height: 4),
+              Text('From the damage and brand you entered. Photos aren’t assessed.', style: Figma.body(13, color: Figma.inkSoft)),
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),

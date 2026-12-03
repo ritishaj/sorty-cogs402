@@ -1,20 +1,23 @@
 # Changelog: everything on `PICOGS402_NEW`, and why
 
-Covers all changes since the branch left `main` (`4241c4e`), up to 2 December 2026.
+Covers all changes since the branch left `main` (`4241c4e`), up to 3 December 2026.
 
 **Where reasons come from:** commit messages, [research-feature-plan.md](research-feature-plan.md), [sorty-review-and-change-plan.md](sorty-review-and-change-plan.md) and the 2 December "Proposed Changes" document. Where none records a reason, it says **not recorded** or gives the likely purpose, marked *(inferred)*.
 
 **Codes:** T1–T5 are themes in the five-theme analysis; # is the to-do list; R/A are the review plan; PC is Proposed Changes.
 
+**Full mapped record:** [changelog.md](changelog.md) catalogues every change on the branch as `CH-001` to `CH-145`. Each is tied to the app's goals, themes and facets, research questions, barriers and techniques, to-dos, review items, Proposed Changes and participants, with indexes per code. [changelog-edges.csv](changelog-edges.csv) has the same links as rows, for building a relationship map.
+
 ## Contents
 
 1. [Study build, 29 October to 9 November](#1-study-build-29-october-to-9-november)
 2. [30 November to 2 December, committed](#2-30-november-to-2-december-committed)
-3. [2 December, uncommitted: small changes](#3-2-december-uncommitted-small-changes)
-4. [2 December, uncommitted: medium changes](#4-2-december-uncommitted-medium-changes)
-5. [Other uncommitted changes](#5-other-uncommitted-changes)
-6. [Effects on the study record](#6-effects-on-the-study-record)
-7. [Limits and what is not done](#7-limits-and-what-is-not-done)
+3. [2 December: small changes (`ea09a34`)](#3-2-december-small-changes-ea09a34)
+4. [2 December: medium changes (`ea09a34`)](#4-2-december-medium-changes-ea09a34)
+5. [iOS project files (`ea09a34`)](#5-ios-project-files-ea09a34)
+6. [3 December, uncommitted: large changes](#6-3-december-uncommitted-large-changes)
+7. [Effects on the study record](#7-effects-on-the-study-record)
+8. [Limits and what is not done](#8-limits-and-what-is-not-done)
 
 ## 1. Study build, 29 October to 9 November
 
@@ -81,7 +84,7 @@ Research plan updated and roadmap added, to record what was built; reward-motiva
 
 ## 2. 30 November to 2 December, committed
 
-Item-level detail for 30 November is in [changelog.md](changelog.md).
+Item-level detail, mapped to the research, is in [changelog.md](changelog.md) (CH-048 to CH-094).
 
 | Commit | Change | Why |
 |---|---|---|
@@ -99,7 +102,7 @@ Item-level detail for 30 November is in [changelog.md](changelog.md).
 | `7f40761` | Fonts bundled, loading placeholders, fewer redraws | Faster start without layout jumps |
 | `7b94586` | `docs/` committed and no longer ignored | **Reason not recorded.** See the warning in section 7 |
 
-## 3. 2 December, uncommitted: small changes
+## 3. 2 December: small changes (`ea09a34`)
 
 | Change | Why |
 |---|---|
@@ -117,7 +120,7 @@ Item-level detail for 30 November is in [changelog.md](changelog.md).
 | Address and Get directions on Wanted listings | PC |
 | Updated `AGENTS.md`, `changelog.md`, `main-comparison.md`, `sorty-audit.md`; added `audit-2026-12-02.md` | Out-of-date docs; record the audit |
 
-## 4. 2 December, uncommitted: medium changes
+## 4. 2 December: medium changes (`ea09a34`)
 
 | Change | Why | Main files |
 |---|---|---|
@@ -136,7 +139,7 @@ Item-level detail for 30 November is in [changelog.md](changelog.md).
 | Export: new columns for name, size, colour, "not quite right", what's off, keepsake, decide-by; counts decide later | Keep research data complete | `export_study_data.py` |
 | Tests updated and `test/m_changes_test.dart` added | Cover the new behaviour | `test/` |
 
-### 3 December, uncommitted: brand suggestions
+### 3 December: brand suggestions (`ea09a34`)
 
 | Change | Why | Main files |
 |---|---|---|
@@ -147,7 +150,7 @@ Item-level detail for 30 November is in [changelog.md](changelog.md).
 
 Prices for the new brands are rough estimates I chose, not checked figures. A brand priced above $20 is recommended for resale when undamaged, so these values change advice. An unknown brand is still treated like no brand.
 
-### 3 December, uncommitted: equal box sizes
+### 3 December: equal box sizes (`ea09a34`)
 
 Your request: boxes in the same row or list grew to different sizes when one's text wrapped onto more lines. Paddings, fonts and layout proportions are unchanged.
 
@@ -168,21 +171,94 @@ Your request: boxes in the same row or list grew to different sizes when one's t
 
 Text cut off with "…" stays in full for screen readers. At very large text sizes, labels may be cut short instead of growing the box.
 
-## 5. Other uncommitted changes
+## 5. iOS project files (`ea09a34`)
 
 Five files under `ios/` move Google Maps from CocoaPods to Swift Package Manager. They were already modified before this work; **reason not recorded** (likely Flutter tooling, *inferred*). Not built or tested.
 
-## 6. Effects on the study record
+## 6. 3 December, uncommitted: large changes
+
+The four L items from the audit, built in the order you asked. AI descriptions and the Marketplace button (the fifth) are on hold at your request. New tests are in `test/l_changes_test.dart`.
+
+### 6.1 Change what you'll do with an item
+
+| Change | Why | Main files |
+|---|---|---|
+| "What you'll do" card on each item, with **Change**: another option, Keep (wearing it or keepsake) or Decide later. An item marked done without a check-in can go back to To do | PC, #1, #9: people change their minds after deciding | `my_sorts.dart`, new `item_change.dart` |
+| **Locked** when checked in with a QR code, claimed by someone, or deleted, with the reason shown | Points only come from QR check-ins, so those items can't change and points already spent stay valid. A claimed item has someone waiting for it | `item_change.dart` |
+| Sorty's recommendation never changes. The first answer is saved once in `firstChoice`; each change is added to `optionChanges` | Keep the study record of whether advice was followed | `item_change.dart`, `sort_record.dart` |
+| Changing the destination clears the planned stop; Keep and Decide later take it off Up for grabs | The plan was for the old destination; kept items aren't on offer | `item_change.dart` |
+| Export: `first_chose`, `times_changed`, `last_changed_at`, and `changed_option_later` per person. `followed_advice` uses the first answer | Changing later doesn't rewrite the original answer | `export_study_data.py` |
+
+### 6.2 Up for grabs handover
+
+| Change | Why | Main files |
+|---|---|---|
+| Claiming gives a 6-character **handover code** (no look-alike letters). The claim **lapses after 7 days** if not collected, and the item can be claimed again | PC, #17–#19: both confirm, a code, a 7-day expiry | new `claim_service.dart`, `community.dart` |
+| **Owner notice**: a card at the top of Home and on the item: "Someone claimed your X. Leave it at {hub} by {date}", with the code. **"I've dropped it off"** and **"End claim"** | The owner wasn't told about claims before | `home.dart`, `my_sorts.dart` |
+| **My claims** shows each claim's stage, code and next step: waiting for drop-off (Cancel claim), ready at the hub (**"I picked it up"**), picked up, or expired | Both people confirm; the claimer always knows what happens next | `community.dart` |
+| "I picked it up" finishes the item for the owner (`completedVia: handover`), so it counts in their impact | Hand-overs were never finished before. They earn no points: that is a separate M change | `claim_service.dart` |
+| The code is kept in `sorts/{id}/handover/code`, readable only by the owner and the claimer | Listed items can be read by everyone signed in | `claim_service.dart`, `firestore.rules` |
+| Rules: someone else can only claim (when free or lapsed, expiry at most 7 days), cancel their own claim, or confirm pick-up after the drop-off | Each step can only be done by the right person | `firestore.rules` |
+| Old claim methods removed from `sort_service.dart`; deleting an item also deletes its code | Replaced; no stray codes | `sort_service.dart` |
+
+### 6.3 Public profiles
+
+| Change | Why | Main files |
+|---|---|---|
+| **Opt-in** public profile on the Profile page, off by default: a display name (first name suggested), photo, profile type and an optional line "about". Never email or location | PC, #20: lister's photo, name and profile. Opt-in for privacy (T5) | new `profile_service.dart`, `public_profile.dart`, `profile_page.dart` |
+| Up for grabs posts show the lister, or "A Sorty member" without a profile. Tapping opens their profile: about, "On Sorty since", counts of items up for grabs and handed over, and their items | PC: see everything one person lists | `community.dart`, `public_profile.dart` |
+| Stored in `profiles/{uid}`: any signed-in user can read it; only the owner can write or delete it, with set fields and lengths | Separate from the private user document | `firestore.rules` |
+
+### 6.4 Messages, with block and report
+
+| Change | Why | Main files |
+|---|---|---|
+| **Message** on others' Up for grabs posts and on public profiles; **Message owner** in My claims; **Message them** on a claimed item | PC: chat between lister and claimer, to arrange the handover | `community.dart`, `public_profile.dart`, `my_sorts.dart` |
+| **Messages** button with an unread count in the Community header (in place of the decorative group icon) and the Home header, opening an inbox. Added to Home at your request | Find replies from either page | `community.dart`, `home.dart`, new `chat.dart` |
+| Account (profile picture) button removed from the Home and Community headers | Your request; the Profile tab in the tab bar does the same | `home.dart`, `community.dart` |
+| Each chat has a safety note at the top: hand over at a hub, don't share address or phone, how to report or block | T5: participants valued not sharing addresses | `chat.dart` |
+| **Block**: neither person can send; the blocker no longer sees the other's posts; the other isn't told why. Can be undone | Safety | `chat_service.dart`, `chat.dart` |
+| **Report**: a required reason (5 options), an optional note, and "Also block them" (on by default). Saved to `reports`, which no participant can read | Reviewers need to hear about problems; reporters stay anonymous to the other person | `chat_service.dart`, `chat.dart` |
+| Rules: only the two members read or write a chat; nobody can send while blocked; each person changes only their own read time and block | Privacy and safety | `firestore.rules` |
+
+### 6.5 Accessibility fixes found on the way
+
+| Change | Why | Main files |
+|---|---|---|
+| 9 buttons gave their screen-reader label no action: Home shortcuts, care tip, Hub share pill, event and initiative cards, Sort photo slots, tip like, profile photo, section tabs. Each now has the same action | A test showed that a label added with `excludeSemantics` drops the button's tap, so TalkBack users likely couldn't press them | `home.dart`, `community_hub.dart`, `sort_clothes.dart`, `community_feed.dart`, `profile_setup.dart`, `soft_ui.dart` |
+| "Share a tip" pill (40 px) and the tip Like button (44 px) raised to 48 px | They were too small, which the tap-size check had missed because they had no action | `community_hub.dart`, `community_feed.dart` |
+| New check in `accessibility_test.dart`: every button must be pressable with a screen reader. Chat, inbox, public profile, handover and change screens added to the accessibility and 320 px layout tests | Stop it happening again | `test/` |
+| The item page's "Up for grabs" switch now shows its tap ripple | It sat on a coloured box with no Material behind it | `my_sorts.dart` |
+
+### 6.6 Goal of 1, season goals, and an honest "working out" step
+
+| Change | Why | Main files |
+|---|---|---|
+| The Home goal offers 1, 3, 5 or 10 things, and "This week" or "This season". A season goal lasts 90 days and the card shows when it ends. Rewards lists goals as "week from…" or "season from…" | To-do #21 (P2: "an option of just one thing"; seasonal clear-outs, EC-E4). 90 days is a design choice | `app_user.dart` (`ClearOutGoal.period`, `days`, `endsAt`), `home.dart`, `rewards_screen.dart`, `user_service.dart` |
+| The goal card keeps the same height whichever period or number is picked: the question stays on one line (shrinking slightly on narrow phones rather than wrapping), and "A week is 7 days. A season is 3 months." is always shown | Your request: picking "This season" made the card taller by adding a line about 3 months | `home.dart` |
+| A goal of 1 earns a 25-point bonus; other goals still earn 100 | Otherwise one check-in would earn 150 points (50 + 100), three times its usual value, every week (T4d proportionate rewards) | `rewards_service.dart` (`goalPoints`) |
+| A dismissed nudge still hides for one week, whichever period was picked | "Not now" means not this week | `app_user.dart` |
+| The step after Scan now is "Working out your result", says "From the damage and brand you entered. Photos aren’t assessed.", has no percentage and takes 0.9 s instead of 1.6 s | The "Analysis" heading and percentage implied the photos were examined (review A2; UI-flow S7). Kept rather than removed because you chose to add it on 1 December | `sort_clothes.dart` |
+| My clothes: the clear-out bag card moved from the top to just above the tab bar, and stays there while the items scroll behind it, with a shadow. The grid leaves room under its last row | Your request; the bag stays in reach however far you scroll (T3d follow-through) | `my_sorts.dart`; `MySortsScreen` now takes a `records` stream so tests can show it |
+| Export: goals are read with their period; the bonus follows the app; `goals.csv` gains `period` and renames `checked_in_that_week` to `checked_in_in_period`. Session log says "this season (3 months)" | Keep study data matching the app | `study/export_study_data.py`, `study/session_log.py` |
+| Tests: season windows, goal targets and bonus, saved period, nudge hiding, the new step's wording, export goal helpers | Cover the new behaviour. The Home goal card itself isn't tested, because Home needs a signed-in user | `test/rewards_service_test.dart`, `test/sort_flow_test.dart`, `study/test_export_study_data.py` |
+
+## 7. Effects on the study record
 
 Report these when comparing data or builds.
 
-- Participants did not use any of sections 3 and 4.
+- Participants did not use any of sections 3, 4 and 6.
 - Damage rules changed, so the same answers can now give different advice.
 - Reject reasons are a new list, one per rejection, so they don't compare directly with earlier ones.
 - A rejection can now carry a new label: `they_chose` may be filled and `status` may not be "rejected". Use `said_not_quite_right`. "Followed advice" is still "no".
 - "Throw it out" is no longer an answer.
+- Items can change after deciding (section 6.1). `status` and `chosenDecision` show the latest choice; `firstChoice` and `optionChanges` keep the first answer and each change. Use `followed_advice` (first answer) and `times_changed`.
+- Items can now be finished by a handover (`finished_via` is "handover"), and claims can lapse.
+- Goals can now be 1, and can last a season (90 days). Goals saved earlier have no `period` and are read as a week. A goal of 1 earns 25 points, not 100. In `goals.csv`, `checked_in_that_week` is now `checked_in_in_period`.
+- The step after Scan now is shorter and worded differently from the build participants used (which had no such step at all).
+- Chats, reports and public profiles are new data. The export doesn't include them. Check consent and ethics terms before collecting or analysing messages.
 
-## 7. Limits and what is not done
+## 8. Limits and what is not done
 
 - **Not checked on a phone or in a browser.** Location permission, the keyboard behaviour, the back gesture with the new tab navigation and the pop-up most need a real device.
 - Distances are straight lines to approximate coordinates. There are **no opening hours**.
@@ -190,6 +266,12 @@ Report these when comparing data or builds.
 - Older items have no size or colour, so those filters hide them.
 - Editing an item's type changes its impact estimate, not the advice.
 - Sign-in screens have no tab bar.
-- Still to do: change an option after accepting, claim handover and points, public profiles, chat, repair tutorials, AI descriptions, opening hours.
+- **The new Firestore rules (handover, profiles, chats, reports) are untested.** There is no Java on this machine, so the Firebase emulator couldn't run. Test them with the emulator, then deploy them, before anyone uses these features.
+- No push notifications: owners see claims, and people see messages, only when they open the app.
+- The handover rests on honesty: there is no server code, so the app can't prove a drop-off or pick-up. Handovers earn no points.
+- Reports need a named reviewer who checks the `reports` collection in the Firebase console.
+- A public profile copies the name, photo and type when saved; it doesn't update by itself when the main profile changes.
+- Blocking works per chat; someone you blocked can still see your posts.
+- Still to do: points for confirmed handovers (M), repair tutorials, opening hours. On hold: AI descriptions and the Marketplace button.
 - **Warning:** `7b94586` pushed interview transcripts and coding files to the private repo. Check consent and ethics terms.
 - The scraping key is still in git history; revoke it.

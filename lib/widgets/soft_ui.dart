@@ -224,6 +224,8 @@ class SectionTabs extends StatelessWidget {
               selected: i == selected,
               label: labels[i],
               excludeSemantics: true,
+              // Same action, so screen readers can use it (excludeSemantics drops the child's).
+              onTap: () => onSelected(i),
               child: InkWell(
                 onTap: () => onSelected(i),
                 child: Container(

@@ -203,11 +203,13 @@ class _TipCardState extends State<TipCard> {
                   toggled: liked,
                   label: liked ? 'Unlike this tip, $likes likes' : 'Like this tip, $likes likes',
                   excludeSemantics: true,
+                  // Same action, so screen readers can use it (excludeSemantics drops the child's).
+                  onTap: () => _toggle(liked),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
                     onTap: () => _toggle(liked),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+                      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 20, color: liked ? const Color(0xFFC2416B) : Figma.inkSoft),
                         const SizedBox(width: 4),

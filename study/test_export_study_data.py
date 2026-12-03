@@ -47,6 +47,11 @@ CASES = [
     ("looked at drop-offs only", item("suggested", wishlistChoice="dropoff"), "", ""),
     ("old record with no choice saved", item("completed"), "", ""),
     ("old record with no status", item(), "", ""),
+    # Changed later in My clothes: judged on the first answer.
+    ("followed, then changed to Resell", item("accepted", "Resell", firstChoice={"status": "accepted", "chosenDecision": "Donate", "rejected": False},
+                                               optionChanges=[{"at": None}]), "Resell", "yes"),
+    ("picked Keep, then switched to the advice", item("accepted", "Donate", firstChoice={"status": "kept", "chosenDecision": "Keep", "rejected": False},
+                                                       optionChanges=[{"at": None}, {"at": None}]), "Donate", "no"),
 ]
 
 
@@ -56,6 +61,21 @@ class Rules(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(export.chosen_option(record), chose)
                 self.assertEqual(export.followed_advice(record), followed)
+
+
+class Goals(unittest.TestCase):
+    def test_season_goals_and_goal_of_one(self):
+        from datetime import datetime
+        start = datetime(2026, 12, 1)
+        goals = export.goals_from_history([
+            {"target": 1, "status": "accepted", "period": "season", "at": start},
+            {"target": 3, "status": "accepted", "at": start},  # saved before seasons existed
+        ])
+        self.assertEqual([g["period"] for g in goals], ["season", "week"])
+        self.assertEqual(export.goal_days("season"), 90)
+        self.assertEqual(export.goal_days("week"), 7)
+        self.assertEqual(export.goal_points(1), 25)
+        self.assertEqual(export.goal_points(3), 100)
 
 
 class _Doc:
@@ -105,7 +125,10 @@ class WholeExport(unittest.TestCase):
         self.assertEqual([r["they_chose"] for r in items], [c[2] for c in CASES])
         self.assertEqual(items[0]["times_scanned"], "2")
         self.assertEqual(items[1]["times_scanned"], "")
-        self.assertEqual((person["followed_advice"], person["did_not_follow"], person["no_answer"]), ("2", "4", "4"))
+        self.assertEqual((person["followed_advice"], person["did_not_follow"], person["no_answer"]), ("3", "5", "4"))
+        self.assertEqual([r["first_chose"] for r in items[-2:]], ["Donate", "Keep"])
+        self.assertEqual([r["times_changed"] for r in items[-3:]], ["", "1", "2"])
+        self.assertEqual(person["changed_option_later"], "2")
 
 
 if __name__ == "__main__":

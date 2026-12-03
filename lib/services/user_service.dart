@@ -54,14 +54,15 @@ class UserService {
     }
   }
 
-  // Save the weekly clear-out goal (or that the nudge was dismissed)
-  static Future<bool> saveClearOutGoal(String uid, {required int target, required String status, required String season}) async {
+  // Save the clear-out goal (or that the nudge was dismissed). `season` is
+  // the nudge shown (e.g. 'moving'); `period` is 'week' or 'season'.
+  static Future<bool> saveClearOutGoal(String uid, {required int target, required String status, required String season, String period = ClearOutGoal.week}) async {
     try {
       final now = Timestamp.now();
       await _usersCollection.doc(uid).set({
-        'clearOutGoal': {'target': target, 'status': status, 'season': season, 'startedAt': now},
+        'clearOutGoal': {'target': target, 'status': status, 'season': season, 'period': period, 'startedAt': now},
         'clearOutGoalHistory': FieldValue.arrayUnion([
-          {'target': target, 'status': status, 'season': season, 'at': now},
+          {'target': target, 'status': status, 'season': season, 'period': period, 'at': now},
         ]),
       }, SetOptions(merge: true));
       _userCache.remove(uid);
@@ -72,8 +73,8 @@ class UserService {
     }
   }
 
-  // Change the target of this week's goal, or stop it. The week stays the
-  // same; the history keeps every change so the study can see them.
+  // Change the target of the current goal, or stop it. Its start and length
+  // stay the same; the history keeps every change so the study can see them.
   static Future<bool> updateClearOutGoal(String uid, ClearOutGoal goal, {int? target, bool cancel = false}) async {
     try {
       final status = cancel ? 'cancelled' : 'changed';
@@ -81,6 +82,7 @@ class UserService {
         'clearOutGoal': {
           'target': target ?? goal.target,
           'status': cancel ? 'cancelled' : 'accepted',
+          'period': goal.period,
           'startedAt': Timestamp.fromDate(goal.startedAt),
         },
         'clearOutGoalHistory': FieldValue.arrayUnion([

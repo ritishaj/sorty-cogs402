@@ -11,11 +11,58 @@ service cloud.firestore {
     function onlyChanges(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
-    function claimFields() { return ['claimedBy', 'claimHub', 'claimedAt', 'claimCancelledAt', 'claimCancelledBy']; }
+    function before(field) { return resource.data.get(field, null); }
+    function after(field) { return request.resource.data.get(field, null); }
+
+    // Up for grabs handover (see lib/services/claim_service.dart): claim, the
+    // owner drops it at the hub, the claimer collects it. A claim lapses after
+    // 7 days without a pick-up, and then anyone can claim it.
+    function claimLapsed() {
+      return before('claimPickedUpAt') == null && before('claimExpiresAt') != null && before('claimExpiresAt') < request.time;
+    }
+    function claimable() {
+      return before('listed') == true && before('status') != 'completed' &&
+        (before('claimedBy') == null || claimLapsed());
+    }
+    function claiming() {
+      return onlyChanges(['claimedBy', 'claimHub', 'claimedAt', 'claimExpiresAt', 'claimDroppedOffAt', 'claimPickedUpAt']) &&
+        claimable() &&
+        after('claimedBy') == request.auth.uid &&
+        after('claimHub') is string &&
+        after('claimedAt') == request.time &&
+        after('claimExpiresAt') is timestamp &&
+        after('claimExpiresAt') <= request.time + duration.value(7, 'd') + duration.value(1, 'h') &&
+        after('claimDroppedOffAt') == null && after('claimPickedUpAt') == null;
+    }
+    function cancellingMyClaim() {
+      return before('claimedBy') == request.auth.uid && before('claimPickedUpAt') == null &&
+        onlyChanges(['claimedBy', 'claimHub', 'claimedAt', 'claimExpiresAt', 'claimDroppedOffAt', 'claimCancelledAt', 'claimCancelledBy']) &&
+        after('claimedBy') == null && after('claimCancelledBy') == 'claimer';
+    }
+    function pickingUp() {
+      return before('claimedBy') == request.auth.uid && before('claimDroppedOffAt') != null && before('claimPickedUpAt') == null &&
+        onlyChanges(['claimPickedUpAt', 'status', 'completedAt', 'completedVia']) &&
+        after('claimPickedUpAt') == request.time && after('completedAt') == request.time &&
+        after('status') == 'completed' && after('completedVia') == 'handover';
+    }
 
     // Profile, goals, points spent, event interest.
     match /users/{uid} {
       allow read, write: if isMe(uid);
+    }
+
+    // Public profiles (opt-in, see lib/services/profile_service.dart): a
+    // display name, photo, profile type and a short "about". Anyone signed in
+    // can read one; only its owner can write or remove it.
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) &&
+        request.resource.data.keys().hasOnly(['name', 'photoUrl', 'profileType', 'about', 'createdAt', 'updatedAt']) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40 &&
+        request.resource.data.get('about', '').size() <= 160 &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isMe(uid);
     }
 
     match /sorts/{sortId} {
@@ -28,20 +75,86 @@ service cloud.firestore {
         resource.data.get('claimedBy', null) == request.auth.uid
       );
 
-      // The owner can change their item. Anyone else can only claim a listed,
-      // unclaimed item for themselves, or give back their own claim.
+      // The owner can change their item. Anyone else can only claim a listed
+      // item, give back their own claim, or say they collected it.
       allow update: if signedIn() && (
         resource.data.userId == request.auth.uid ||
-        (onlyChanges(claimFields()) &&
-          resource.data.userId != request.auth.uid &&
-          resource.data.get('listed', false) == true &&
-          ((resource.data.get('claimedBy', null) == null &&
-            request.resource.data.get('claimedBy', null) == request.auth.uid) ||
-           (resource.data.get('claimedBy', null) == request.auth.uid &&
-            request.resource.data.get('claimedBy', null) == null)))
+        (resource.data.userId != request.auth.uid && (claiming() || cancellingMyClaim() || pickingUp()))
       );
 
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+
+      // The handover code: only the owner and the current claimer see it. The
+      // claimer writes it in the same transaction as the claim.
+      match /handover/{docId} {
+        function item() { return get(/databases/$(database)/documents/sorts/$(sortId)).data; }
+        function itemAfter() { return getAfter(/databases/$(database)/documents/sorts/$(sortId)).data; }
+        function party() {
+          return signedIn() && (item().userId == request.auth.uid || item().get('claimedBy', null) == request.auth.uid);
+        }
+        allow read, delete: if party();
+        allow create, update: if signedIn() &&
+          request.resource.data.keys().hasOnly(['code', 'claimedBy', 'at']) &&
+          request.resource.data.claimedBy == request.auth.uid &&
+          itemAfter().get('claimedBy', null) == request.auth.uid &&
+          request.resource.data.code is string && request.resource.data.code.size() == 6;
+      }
+    }
+
+    // Chats between two people (see lib/services/chat_service.dart). The id is
+    // the two uids, sorted, joined by '_'. Only members read or write; while
+    // either has blocked the other, no one can send.
+    function onlyMyReadAt() {
+      return request.resource.data.readAt.diff(resource.data.get('readAt', {})).affectedKeys().hasOnly([request.auth.uid]);
+    }
+    function onlyMeInOrOut(field) {
+      let before = resource.data.get(field, []).toSet();
+      let after = request.resource.data.get(field, []).toSet();
+      let me = [request.auth.uid].toSet();
+      return after.difference(before).union(before.difference(after)).difference(me).size() == 0;
+    }
+    match /chats/{chatId} {
+      allow get: if signedIn() && request.auth.uid in chatId.split('_');
+      allow list: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['members', 'blockedBy', 'createdAt', 'itemId', 'itemTitle', 'lastText', 'lastFrom', 'lastAt', 'readAt']) &&
+        request.resource.data.members is list && request.resource.data.members.size() == 2 &&
+        request.resource.data.members[0] < request.resource.data.members[1] &&
+        chatId == request.resource.data.members[0] + '_' + request.resource.data.members[1] &&
+        request.auth.uid in request.resource.data.members &&
+        request.resource.data.blockedBy == [] &&
+        request.resource.data.lastFrom == request.auth.uid &&
+        request.resource.data.readAt.keys().hasOnly([request.auth.uid]);
+      allow update: if signedIn() && request.auth.uid in resource.data.members && (
+        // Sending: only while nobody has blocked.
+        (onlyChanges(['lastText', 'lastFrom', 'lastAt', 'readAt', 'itemId', 'itemTitle']) &&
+          resource.data.blockedBy.size() == 0 && request.resource.data.lastFrom == request.auth.uid && onlyMyReadAt()) ||
+        (onlyChanges(['readAt']) && onlyMyReadAt()) ||
+        (onlyChanges(['blockedBy']) && onlyMeInOrOut('blockedBy'))
+      );
+
+      match /messages/{messageId} {
+        function chatNow() { return get(/databases/$(database)/documents/chats/$(chatId)).data; }
+        function chatAfter() { return getAfter(/databases/$(database)/documents/chats/$(chatId)).data; }
+        allow read: if signedIn() && request.auth.uid in chatId.split('_') && request.auth.uid in chatNow().members;
+        allow create: if signedIn() &&
+          request.auth.uid in chatAfter().members && chatAfter().blockedBy.size() == 0 &&
+          request.resource.data.keys().hasOnly(['from', 'text', 'at']) &&
+          request.resource.data.from == request.auth.uid &&
+          text('text', 1, 1000) &&
+          request.resource.data.at == request.time;
+      }
+    }
+
+    // Reports about a chat. No participant can read them; a reviewer reads
+    // them, and the chat, in the Firebase console.
+    match /reports/{reportId} {
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['by', 'about', 'chatId', 'reason', 'note', 'at']) &&
+        request.resource.data.by == request.auth.uid &&
+        text('reason', 1, 100) && text('about', 1, 128) &&
+        request.resource.data.get('note', '').size() <= 1000 &&
+        request.resource.data.at == request.time;
     }
 
     // Community tips and events. New posts are 'pending': only the author

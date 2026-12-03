@@ -142,14 +142,17 @@ void main() {
       expect(gateway.saves.single.decision, 'Donate');
     });
 
-    flowTest('shows the Analysis step with what you entered, then the result', (tester) async {
+    flowTest('shows the Working out step with what you entered, then the result', (tester) async {
       await open(tester);
       await tester.tap(find.text('No damage'));
       await tester.pump();
       await tester.tap(find.text('Scan now'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Analysis'), findsOneWidget);
+      expect(find.text('Working out your result'), findsOneWidget);
+      expect(find.text('From the damage and brand you entered. Photos aren’t assessed.'), findsOneWidget);
+      expect(find.text('Analysis'), findsNothing);
+      expect(find.textContaining(RegExp(r'^\d+%$')), findsNothing);
       expect(find.text('Checking the damage you entered…'), findsOneWidget);
       expect(find.text('No brand given'), findsOneWidget);
       expect(find.byType(SortResultScreen), findsNothing);
@@ -157,7 +160,7 @@ void main() {
       expect(find.byType(SortResultScreen), findsOneWidget);
     });
 
-    flowTest('skips the Analysis step when the phone asks for reduced motion', (tester) async {
+    flowTest('skips the Working out step when the phone asks for reduced motion', (tester) async {
       final gateway = FakeGateway();
       await tester.pumpWidget(MaterialApp(
         home: MediaQuery(

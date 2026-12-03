@@ -75,7 +75,9 @@ void main() {
       await tester.tap(find.text('My claims').first);
       await tester.pumpAndSettle();
       expect(find.text('Accessory'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
+      // Finished, so there's nothing left to cancel.
+      expect(find.text('Picked up ✓'), findsOneWidget);
+      expect(find.text('Cancel claim'), findsNothing);
     });
 
     test('match labels count organisations without claiming they are close', () {

@@ -248,6 +248,8 @@ class SortService {
       final folder = await _storage.ref().child('sorts/${r.userId}/${r.id}').listAll();
       await Future.wait(folder.items.map((f) => f.delete()));
       final doc = _sortsCollection.doc(r.id);
+      // A claim's handover code goes too (the owner may delete it).
+      if (r.claimedBy != null) await doc.collection('handover').doc('code').delete().catchError((_) {});
       if (!(completed ?? r.isCompleted)) {
         await doc.delete();
         return true;
@@ -336,49 +338,7 @@ class SortService {
     }
   }
 
-  // Claim someone else's listed item for pick-up at a partner hub.
-  static Future<bool> claimListing(String sortId, String hub) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return false;
-    try {
-      return await _firestore.runTransaction((tx) async {
-        final ref = _sortsCollection.doc(sortId);
-        final snap = await tx.get(ref);
-        final data = snap.data() as Map<String, dynamic>?;
-        if (data == null || data['claimedBy'] != null) return false; // first claim wins
-        tx.update(ref, {'claimedBy': uid, 'claimHub': hub, 'claimedAt': FieldValue.serverTimestamp()});
-        return true;
-      });
-    } catch (e) {
-      print('Error claiming listing: $e');
-      return false;
-    }
-  }
-
-  // Give back a claim. Only the person who claimed it can cancel; the item
-  // goes back up for grabs.
-  static Future<bool> cancelClaim(String sortId) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return false;
-    try {
-      return await _firestore.runTransaction((tx) async {
-        final ref = _sortsCollection.doc(sortId);
-        final snap = await tx.get(ref);
-        final data = snap.data() as Map<String, dynamic>?;
-        if (data == null || data['claimedBy'] != uid) return false;
-        tx.update(ref, {
-          'claimedBy': FieldValue.delete(),
-          'claimHub': FieldValue.delete(),
-          'claimedAt': FieldValue.delete(),
-          'claimCancelledAt': FieldValue.serverTimestamp(),
-        });
-        return true;
-      });
-    } catch (e) {
-      print('Error cancelling claim: $e');
-      return false;
-    }
-  }
+  // Claims and handovers are in claim_service.dart.
 
   // Get all sort records for a user
   static Stream<QuerySnapshot> getUserSorts(String userId) {
