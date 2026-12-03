@@ -24,7 +24,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           const PageHeader('Settings', subtitle: 'Your impact, help and your account'),
           const GroupLabel('General'),
-          _row(Icons.bar_chart_rounded, 'Your impact', 'Kg kept out of landfill, hangers freed', const Color(0xFF4C8059),
+          _row(Icons.bar_chart_rounded, 'Your impact', 'Kg saved, hangers freed', const Color(0xFF4C8059),
               () => _open(context, const StatsScreen())),
           _row(Icons.auto_stories_outlined, 'Our story', 'Learn about DreamStill', Figma.lavenderDark, () => _open(context, const OurStoryScreen())),
           const GroupLabel('Support'),
@@ -65,6 +65,8 @@ class SettingsScreen extends StatelessWidget {
               Navigator.of(ctx).pop();
               // Close Settings / Profile pages so the landing page shows after sign-out.
               Navigator.of(context).popUntil((route) => route.isFirst);
+              // The tab bar's pages sit inside the app's first page.
+              Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
               AuthService.signOut();
             },
             style: FilledButton.styleFrom(backgroundColor: Figma.ink),

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/my_sorts.dart';
 import 'package:sorty/services/decision_service.dart';
+import 'package:sorty/services/location_service.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/screens/home.dart';
 import 'package:sorty/screens/main_navigation.dart';
@@ -46,6 +50,47 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Stream<List<Tip>>? _tips;
   Stream<List<CommunityEvent>>? _events;
   late List<String> _wishlist = widget.user.wishlist;
+
+  /// Asked for only when the Wanted list is first shown.
+  LatLng? _here;
+
+  /// Up for grabs search and filters.
+  String _search = '';
+  String? _type;
+  String? _sizeFilter;
+  String? _colourFilter;
+
+  bool _wanted(List<String?> words, String? type, String? size, String? colour) {
+    final q = _search.trim().toLowerCase();
+    return (q.isEmpty || words.any((w) => w != null && w.toLowerCase().contains(q))) &&
+        (_type == null || type == _type) &&
+        (_sizeFilter == null || size == _sizeFilter) &&
+        (_colourFilter == null || colour == _colourFilter);
+  }
+
+  Widget _filter(String label, List<String> choices, String? value, ValueChanged<String?> onChanged) => Expanded(
+        child: DropdownButtonFormField<String?>(
+          initialValue: value,
+          isExpanded: true,
+          decoration: softInput(label).copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10)),
+          style: Figma.body(14, color: Figma.ink),
+          items: [
+            DropdownMenuItem(value: null, child: Text(label, style: Figma.body(14, color: Figma.muted), overflow: TextOverflow.ellipsis)),
+            for (final c in choices) DropdownMenuItem(value: c, child: Text(c, style: Figma.body(14, color: Figma.ink), overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: (v) => setState(() => onChanged(v)),
+        ),
+      );
+
+  bool _askedLocation = false;
+
+  void _locate() {
+    if (_askedLocation) return;
+    _askedLocation = true;
+    LocationService.current().then((p) {
+      if (mounted && p != null) setState(() => _here = p);
+    });
+  }
 
   /// Sample posts claimed this session: title → pick-up hub.
   final Map<String, String> _claimed = {};
@@ -372,27 +417,92 @@ class _CommunityScreenState extends State<CommunityScreen> {
     );
   }
 
+  /// Sample community groups only have a neighbourhood, so they're searched
+  /// by name and area instead of a pinned point.
+  void _directions(DropOffLocation place) {
+    final sample = place.address.contains('(sample organization)');
+    final destination = sample
+        ? '${place.address.replaceAll(' (sample organization)', '')}, Vancouver BC'
+        : '${place.position.latitude},${place.position.longitude}';
+    launchUrl(
+      Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': destination}),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
   Widget _wishlistTile(WishlistEntry w) {
+    final place = orgLocation(w.who);
+    _locate();
+    // Sample community groups only have a neighbourhood, so no distance.
+    final away = place == null || place.address.contains('(sample organization)') ? null : LocationService.away(_here, place.position);
     final tint = communityTints[demoWishlists.indexOf(w).abs() % communityTints.length];
+    // Stacked top to bottom: who, what they want, where. Nothing hangs off a
+    // tall left column, so short and long cards read the same way.
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: Figma.card(tint.$1, radius: 16),
-      child: Row(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+            child: Icon(Icons.storefront_outlined, color: tint.$2, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(w.who, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text('Sample · ${w.profileType}', style: Figma.body(12, color: Figma.inkSoft), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-          child: Icon(Icons.storefront_outlined, color: tint.$2, size: 22),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(w.who, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
-            Text('Sample · ${w.profileType}', style: Figma.body(12, color: Figma.inkSoft)),
-            const SizedBox(height: 6),
-            Text('Looking for: ${w.wants}', style: Figma.body(14, color: Figma.ink)),
+            Text('Looking for', style: Figma.body(12, color: tint.$2, weight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(w.wants, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
           ]),
         ),
+        if (place != null) ...[
+          const SizedBox(height: 10),
+          LayoutBuilder(builder: (context, box) {
+            final address = Row(children: [
+              const Icon(Icons.location_on_outlined, size: 16, color: Figma.inkSoft),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: place.address),
+                    if (away != null) TextSpan(text: ' · $away', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                  ]),
+                  style: Figma.body(13),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ]);
+            final directions = TextButton.icon(
+              onPressed: () => _directions(place),
+              style: TextButton.styleFrom(
+                backgroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                minimumSize: const Size(48, 40),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              ),
+              icon: const Icon(Icons.directions_outlined, size: 18, color: Figma.lavenderDark),
+              label: Text('Get directions', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+            );
+            // Side by side when there's room; on narrow phones the button
+            // goes underneath so the address and distance aren't cut short.
+            if (box.maxWidth >= 300) return Row(children: [Expanded(child: address), const SizedBox(width: 8), directions]);
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [address, const SizedBox(height: 8), directions]);
+          }),
+        ],
       ]),
     );
   }
@@ -403,8 +513,25 @@ class _CommunityScreenState extends State<CommunityScreen> {
       stream: _listings,
       builder: (context, snapshot) {
         // Finished items leave the board; claims on them stay in My claims.
-        final real = (snapshot.data ?? const <SortRecord>[]).where((r) => r.onBoard).toList();
+        final board = (snapshot.data ?? const <SortRecord>[]).where((r) => r.onBoard).toList();
+        final real = board.where((r) => _wanted([r.itemType, r.colour, r.size, r.brand], r.itemType, r.size, r.colour)).toList();
+        final samples = demoListings.where((l) => _wanted([l.title, l.itemType, l.colour, l.size], l.itemType, l.size, l.colour)).toList();
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          TextField(
+            onChanged: (v) => setState(() => _search = v),
+            decoration: softInput('Search up for grabs', icon: Icons.search_rounded),
+          ),
+          const SizedBox(height: 8),
+          Row(children: [
+            _filter('Type', itemTypes, _type, (v) => _type = v),
+            const SizedBox(width: 6),
+            _filter('Size', sizeChoices, _sizeFilter, (v) => _sizeFilter = v),
+            const SizedBox(width: 6),
+            _filter('Colour', colourChoices, _colourFilter, (v) => _colourFilter = v),
+          ]),
+          const SizedBox(height: 12),
+          if (real.isEmpty && samples.isEmpty)
+            Text('Nothing matches. Try clearing the search or a filter.', style: Figma.body(14), textAlign: TextAlign.center),
           if (snapshot.connectionState == ConnectionState.waiting && real.isEmpty)
             const Padding(
               padding: EdgeInsets.all(16),
@@ -416,6 +543,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               title: r.itemType ?? 'Item',
               tags: [
                 if (r.itemType != null) r.itemType!,
+                if (r.size != null) 'Size ${r.size}',
+                if (r.colour != null) r.colour!,
                 DecisionService.conditionLabel(r.conditionScore),
                 'Sorty says: ${r.recommendation}',
               ],
@@ -427,7 +556,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               onCancel: r.claimedBy == uid ? () => _cancelReal(r) : null,
               onTap: r.userId == uid ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))) : null,
             ),
-          if (real.isEmpty && snapshot.connectionState != ConnectionState.waiting)
+          if (board.isEmpty && snapshot.connectionState != ConnectionState.waiting)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Text(
@@ -440,12 +569,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
             padding: const EdgeInsets.only(top: 8, bottom: 12),
             child: Text('Sample posts', style: Figma.body(13, color: Figma.muted, weight: FontWeight.w600)),
           ),
-          for (final l in demoListings)
+          for (final l in samples)
             _grabCard(
               photo:
                   l.image != null ? ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(l.image!, fit: BoxFit.cover)) : const GarmentPhoto(),
               title: l.title,
-              tags: [l.itemType, 'Size ${l.size}', l.condition, 'Sorty says: ${l.recommendation}'],
+              tags: [l.itemType, 'Size ${l.size}', l.colour, l.condition, 'Sorty says: ${l.recommendation}'],
               wantedBy: l.wantedBy,
               posted: l.postedAgo,
               claimed: _claimed.containsKey(l.title),

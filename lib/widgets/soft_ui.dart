@@ -74,6 +74,28 @@ class IconBadge extends StatelessWidget {
 }
 
 /// A tappable card that leads somewhere: badge, title, subtitle and an arrow.
+/// Text that always takes [lines] lines, so boxes side by side or in a list
+/// keep the same height whether their text wraps or not. Longer text ends in "…".
+class LinesText extends StatelessWidget {
+  const LinesText(this.text, {super.key, required this.style, this.lines = 2, this.textAlign = TextAlign.start});
+  final String text;
+  final TextStyle style;
+  final int lines;
+  final TextAlign textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: textAlign == TextAlign.center ? Alignment.topCenter : AlignmentDirectional.topStart,
+      children: [
+        // An invisible block of empty lines sets the height.
+        ExcludeSemantics(child: Text('\n' * (lines - 1), style: style, maxLines: lines)),
+        Text(text, style: style, maxLines: lines, overflow: TextOverflow.ellipsis, textAlign: textAlign),
+      ],
+    );
+  }
+}
+
 class LinkCard extends StatelessWidget {
   const LinkCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.color = Figma.lavenderDark});
   final IconData icon;
@@ -99,8 +121,8 @@ class LinkCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
-                  Text(subtitle, style: Figma.body(13)),
+                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(subtitle, style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ]),
               ),
               const Icon(Icons.chevron_right_rounded, color: Figma.ink),

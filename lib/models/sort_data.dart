@@ -24,6 +24,8 @@ class SortData {
     required this.decision,
     required this.conditionScore,
     this.itemType,
+    this.size,
+    this.colour,
     this.materials = const [],
     this.resaleLow = 0,
     this.resaleHigh = 0,
@@ -40,6 +42,8 @@ class SortData {
   String decision;
   int conditionScore;
   final String? itemType;
+  final String? size;
+  final String? colour;
   final List<MaterialEntry> materials;
   final int resaleLow;
   final int resaleHigh;

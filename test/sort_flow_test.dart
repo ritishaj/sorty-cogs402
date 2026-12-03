@@ -2,6 +2,8 @@
 // the photo picker are faked, so nothing reaches the live project.
 // ignore_for_file: depend_on_referenced_packages
 import 'package:flutter/material.dart';
+import 'package:sorty/widgets/soft_ui.dart';
+import 'package:sorty/data/demo_wishlists.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -12,6 +14,7 @@ import 'package:sorty/services/sort_gateway.dart';
 import 'helpers.dart';
 
 void main() {
+  setUp(noLocation);
   setUp(() {
     GoogleFonts.config.allowRuntimeFetching = false;
     ImagePickerPlatform.instance = FakeImagePicker();
@@ -53,25 +56,31 @@ void main() {
 
     flowTest('damage chips show their severity choices and can be cleared', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: SortClothesScreen()));
-      expect(find.text('1–2 small'), findsNothing);
+      expect(find.text('Tear'), findsNothing);
+      await tester.tap(find.text('Yes, there is'));
+      await tester.pump();
       await tester.tap(find.text('Tear'));
       await tester.pump();
-      expect(find.text('1–2 small'), findsOneWidget);
+      expect(find.text('How many tears?'), findsOneWidget);
       await tester.tap(find.text('Tear').first);
       await tester.pump();
-      expect(find.text('1–2 small'), findsNothing);
+      expect(find.text('How many tears?'), findsNothing);
     });
 
     flowTest('“No damage” and damage types replace each other', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: SortClothesScreen()));
       bool selected(String label) => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label)).selected;
+      await tester.tap(find.text('Yes, there is'));
+      await tester.pump();
       await tester.tap(find.text('Tear'));
       await tester.pump();
       await tester.tap(find.text('No damage'));
       await tester.pump();
       expect(selected('No damage'), isTrue);
-      expect(selected('Tear'), isFalse);
-      expect(find.text('1–2 small'), findsNothing);
+      expect(find.text('Tear'), findsNothing);
+      expect(find.text('How many tears?'), findsNothing);
+      await tester.tap(find.text('Yes, there is'));
+      await tester.pump();
       await tester.tap(find.text('Stain'));
       await tester.pump();
       expect(selected('No damage'), isFalse);
@@ -119,7 +128,7 @@ void main() {
       final gateway = await open(tester);
       await scan(tester);
       expect(find.byType(SortResultScreen), findsNothing);
-      expect(find.textContaining('pick what applies'), findsOneWidget);
+      expect(find.textContaining('and what applies'), findsOneWidget);
       expect(gateway.saves, isEmpty);
     });
 
@@ -176,6 +185,8 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(TextField, 'Patagonia'), findsOneWidget);
+      await tester.tap(find.text('Yes, there is'));
+      await tester.pump();
       await tester.tap(find.text('Missing Button'));
       await tester.pump();
       await scan(tester);
@@ -190,9 +201,11 @@ void main() {
       await tester.tap(find.text('No damage'));
       await tester.pump();
       await scan(tester);
-      await tester.tap(find.text('ACCEPT: DONATE'));
+      await tester.tap(find.text('Yes, donate it'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('SORT ANOTHER ITEM'));
+      await tester.tap(find.text('Save to my bag for later'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sort another item'));
       await tester.pumpAndSettle();
       expect(find.text('Add the front'), findsOneWidget);
       expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'No damage')).selected, isFalse);
@@ -234,8 +247,8 @@ void main() {
       for (final o in ['Resell', 'Donate', 'Recycle', 'Repair', 'Keep']) {
         expect(find.text(o), findsWidgets);
       }
-      expect(find.text('ACCEPT: DONATE'), findsOneWidget);
-      expect(find.text('REJECT'), findsOneWidget);
+      expect(find.text('Yes, donate it'), findsOneWidget);
+      expect(find.text('Not quite right'), findsOneWidget);
       expect(find.text('Recommended'), findsOneWidget);
     });
 
@@ -254,16 +267,18 @@ void main() {
       await open(tester);
       await tester.tap(find.text('Repair'));
       await tester.pump();
-      expect(find.text('ACCEPT: REPAIR'), findsOneWidget);
+      expect(find.text('Yes, repair it'), findsOneWidget);
     });
 
-    flowTest('accepting swaps Reject for Sort another item and locks the choice', (tester) async {
+    flowTest('accepting removes Not quite right and locks the choice', (tester) async {
       await open(tester);
-      await tester.tap(find.text('ACCEPT: DONATE'));
+      await tester.tap(find.text('Yes, donate it'));
       await tester.pumpAndSettle();
-      expect(find.text('ACCEPTED ✓'), findsOneWidget);
-      expect(find.text('SORT ANOTHER ITEM'), findsOneWidget);
-      expect(find.text('REJECT'), findsNothing);
+      await tester.tap(find.text('Save to my bag for later'));
+      await tester.pumpAndSettle();
+      expect(find.text('Accepted ✓'), findsOneWidget);
+      expect(find.text('Sort another item'), findsOneWidget);
+      expect(find.text('Not quite right'), findsNothing);
       expect(find.text('Open my clear-out bag'), findsOneWidget);
       await tester.tap(find.text('Repair'));
       await tester.pump();
@@ -274,27 +289,100 @@ void main() {
       await open(tester);
       await tester.tap(find.text('Keep'));
       await tester.pump();
-      await tester.tap(find.text('KEEP & WEAR IT'));
+      await tester.tap(find.text('Yes, keep it'));
       await tester.pumpAndSettle();
-      expect(find.text('KEEPING IT ✓'), findsOneWidget);
+      expect(find.text('Keeping it ✓'), findsOneWidget);
       expect(find.text('Open my clear-out bag'), findsNothing);
     });
 
     flowTest('Reject opens the reason form', (tester) async {
       await open(tester);
-      await tester.tap(find.text('REJECT'));
+      await tester.tap(find.text('Not quite right'));
       await tester.pumpAndSettle();
       expect(find.text('Send'), findsOneWidget);
       expect(find.text('Skip'), findsOneWidget);
     });
 
-    flowTest('Back to Home leaves the result, and only appears after accepting', (tester) async {
+    flowTest('Home, Sort another item and See all items are always there', (tester) async {
       await open(tester);
-      expect(find.text('Back to Home'), findsNothing);
-      await tapAndSettle(tester, 'ACCEPT: DONATE');
-      await tapAndSettle(tester, 'Back to Home');
+      for (final way in ['Home', 'Sort another item', 'See all items']) {
+        expect(find.text(way), findsOneWidget);
+      }
+      await tapAndSettle(tester, 'Yes, donate it');
+      await tapAndSettle(tester, 'Save to my bag for later');
+      await tapAndSettle(tester, 'Home');
       expect(find.byType(SortResultScreen), findsNothing);
     });
+  });
+
+  testWidgets('the button is pinned in all three states, and the last card stops above it', (tester) async {
+    phone(tester, width: 390, height: 700);
+    ImagePickerPlatform.instance = FakeImagePicker();
+    await tester.pumpWidget(const MaterialApp(home: SortClothesScreen()));
+    await tester.pump();
+
+    Future<void> scroll(double by) async {
+      for (var i = 0; i < 6; i++) {
+        await tester.drag(find.byType(ListView).first, Offset(0, by));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    Rect? pinned;
+    for (final label in ['Add the front', 'Add the back', 'Scan now']) {
+      final button = find.widgetWithText(FilledButton, label);
+      await scroll(600);
+      pinned ??= tester.getRect(button);
+      expect(tester.getRect(button), pinned, reason: '$label, top of the page');
+      await scroll(-600);
+      expect(tester.getRect(button), pinned, reason: '$label, bottom of the page');
+      final lastCard = find.ancestor(of: find.text('Add material'), matching: find.byType(SoftCard));
+      expect(pinned.top - tester.getRect(lastCard).bottom, inInclusiveRange(0, 32), reason: label);
+      if (label != 'Scan now') {
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Choose from photos'));
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
+  flowTest('the brand field suggests brands, and keeps other text as typed', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SortClothesScreen())));
+    final field = find.widgetWithText(TextField, 'e.g. Levi’s, Patagonia, H&M');
+    await tester.enterText(field, 'patag');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Patagonia'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Patagonia'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Patagonia'), 'Grandma Knits');
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNothing);
+    expect(find.widgetWithText(TextField, 'Grandma Knits'), findsOneWidget);
+  });
+
+  test('brand names with a full stop stay on one line', () {
+    expect(reasonPoints('No damage. Dr. Martens usually sells well secondhand.'), ['No damage.', 'Dr. Martens usually sells well secondhand.']);
+    expect(reasonPoints('No damage. RW&Co. doesn’t usually resell for much, so it’ll do more good donated.').length, 2);
+  });
+
+  group('Leave it at a hub', () {
+    for (final share in [false, true]) {
+      flowTest(share ? 'lists the item only when the switch is turned on' : 'does not list the item publicly by default', (tester) async {
+        final gateway = FakeGateway();
+        await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: gateway)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Leave it at a hub'));
+        await tester.pumpAndSettle();
+        if (share) {
+          await tester.tap(find.text('Also show in Up for grabs'));
+          await tester.pump();
+        }
+        await tester.tap(find.text(demoHubs.first));
+        await tester.pumpAndSettle();
+        expect(gateway.outcomes.single.extra['listed'], share);
+      });
+    }
   });
 
   group('Save feedback', () {
@@ -327,7 +415,8 @@ void main() {
     flowTest('a failed save shows, and Retry saves the item before the choice', (tester) async {
       final g = await open(tester, FakeGateway(saves: [SaveResult.failed], outcomes: [false]));
       expect(find.textContaining('couldn’t confirm this sort was saved'), findsOneWidget);
-      await tapAndSettle(tester, 'ACCEPT: DONATE');
+      await tapAndSettle(tester, 'Yes, donate it');
+      await tapAndSettle(tester, 'Save to my bag for later');
       await tapAndSettle(tester, 'Retry');
       expect(g.saves.length, 2);
       expect(g.saves[1].firstSave, isTrue, reason: 'nothing was created the first time');
@@ -347,7 +436,8 @@ void main() {
 
     flowTest('retrying photos doesn’t save a choice again (that would move its time)', (tester) async {
       final g = await open(tester, FakeGateway(saves: [SaveResult.photosMissing]));
-      await tapAndSettle(tester, 'ACCEPT: DONATE');
+      await tapAndSettle(tester, 'Yes, donate it');
+      await tapAndSettle(tester, 'Save to my bag for later');
       await tapAndSettle(tester, 'Retry');
       expect(g.photoRetryCount, 1);
       expect(g.outcomes.length, 1);
@@ -361,7 +451,7 @@ void main() {
 
     flowTest('rejecting stays put and doesn’t claim success when the save fails', (tester) async {
       await open(tester, FakeGateway(outcomes: [false]));
-      await tapAndSettle(tester, 'REJECT');
+      await tapAndSettle(tester, 'Not quite right');
       await tapAndSettle(tester, 'Send');
       expect(find.byType(SortResultScreen), findsOneWidget);
       expect(find.text('Thanks, your feedback was saved.'), findsNothing);
@@ -373,7 +463,7 @@ void main() {
 
     flowTest('rejecting leaves once the save works', (tester) async {
       final g = await open(tester, FakeGateway());
-      await tapAndSettle(tester, 'REJECT');
+      await tapAndSettle(tester, 'Not quite right');
       await tapAndSettle(tester, 'Send');
       expect(find.byType(SortResultScreen), findsNothing);
       expect(g.outcomes.single.status, 'rejected');

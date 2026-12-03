@@ -40,6 +40,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  setUp(noLocation);
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     setupFirebaseCoreMocks();
@@ -64,7 +65,7 @@ void main() {
   testWidgets('Sort', (t) => check(t, const Scaffold(body: SortClothesScreen())));
   testWidgets('result', (t) => check(t, SortResultScreen(sortData: sampleSort(), gateway: FakeGateway())));
   testWidgets('result after accepting', (t) => check(t, SortResultScreen(sortData: sampleSort(), gateway: FakeGateway()), then: () async {
-        await t.tap(find.text('ACCEPT: DONATE'));
+        await t.tap(find.text('Yes, donate it'));
         await t.pump(const Duration(milliseconds: 500));
       }));
   testWidgets('community', (t) => check(t, CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([record('a', listed: true, claimedBy: 'me')]), posts: FakePosts(tips: [tip('a', likedBy: ['x'])]))));

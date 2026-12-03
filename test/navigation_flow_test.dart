@@ -17,6 +17,8 @@ import 'package:sorty/screens/welcome/welcome.dart';
 
 /// Tests can't load the app's fonts, so text is drawn with a much wider
 /// stand-in and rows overflow. Only that one error is ignored.
+import 'helpers.dart';
+
 void _flow(String name, Future<void> Function(WidgetTester) body) {
   testWidgets(name, (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -39,6 +41,7 @@ const _tabMarkers = ['Ready to sort your clothes?', 'Sort your clothes', 'My clo
 const _tabNames = ['Home', 'Sort', 'My clothes', 'Community', 'Profile'];
 
 void main() {
+  setUp(noLocation);
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     setupFirebaseCoreMocks();

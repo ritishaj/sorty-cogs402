@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sorty/data/clear_out.dart';
 import 'package:sorty/data/demo_locations.dart';
+import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/services/decision_service.dart';
@@ -35,9 +36,10 @@ String pointsLabel(SortRecord r) =>
     RewardsService.isCheckedIn(r) ? '+${RewardsService.pointsCheckIn} pts · checked in with QR' : '0 pts · points only come from QR check-ins';
 
 String statusLabel(SortRecord r) {
-  if (r.isRejected) return 'Rejected';
+  if (r.isRejected) return 'To do';
+  if (r.isLater) return 'Decide later';
   if (r.isCompleted) return r.completedVia == 'qr' ? 'Checked in ✓' : 'Done ✓';
-  if (r.isKept) return 'Kept';
+  if (r.isKept) return r.keepsake ? 'Keepsake' : 'Kept';
   if (r.isToDo) return 'To do';
   return 'Undecided';
 }
@@ -88,15 +90,14 @@ class MySortsScreen extends StatefulWidget {
 }
 
 class _MySortsScreenState extends State<MySortsScreen> {
-  static const _filters = ['All', 'To do', 'Done', 'Rejected', 'Up for grabs'];
+  static const _filters = ['All', 'To do', 'Done', 'Up for grabs'];
   String _filter = 'All';
   final Stream<List<SortRecord>>? _stream =
       FirebaseAuth.instance.currentUser == null ? null : SortService.userSortRecords(FirebaseAuth.instance.currentUser!.uid);
 
   static bool _inFilter(String filter, SortRecord r) => switch (filter) {
-        'To do' => r.isToDo,
+        'To do' => r.isOpen,
         'Done' => r.isCompleted || r.isKept,
-        'Rejected' => r.isRejected,
         'Up for grabs' => r.listed,
         _ => true,
       };
@@ -250,12 +251,17 @@ class _MySortsScreenState extends State<MySortsScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child:
-                    Text(r.itemType ?? 'Item', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(r.title, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               Row(children: [
-                Text(r.finalDecision, style: Figma.body(14, color: decisionColor(r.finalDecision), weight: FontWeight.w600)),
-                const Spacer(),
-                Text(statusLabel(r), style: Figma.body(12, color: Figma.muted)),
+                Expanded(
+                  child: Text(r.isRejected || r.isLater ? 'Undecided' : r.finalDecision,
+                      style: Figma.body(14, color: decisionColor(r.isRejected || r.isLater ? '' : r.finalDecision), weight: FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                ),
+                const SizedBox(width: 4),
+                Text(statusLabel(r), style: Figma.body(12, color: Figma.muted), maxLines: 1),
               ]),
               Text(SortRecord.ago(r.createdAt), style: Figma.body(12, color: Figma.muted)),
             ]),
@@ -339,6 +345,35 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
 
   SortRecord get r => widget.record;
 
+  /// Edits made on this screen, shown before the list reloads.
+  late String? _name = widget.record.name;
+  late String? _itemType = widget.record.itemType;
+  late String? _size = widget.record.size;
+  late String? _colour = widget.record.colour;
+
+  Future<void> _edit() async {
+    final edit = await showModalBottomSheet<ItemEdit>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => _EditSheet(ItemEdit(name: _name, itemType: _itemType, size: _size, colour: _colour)),
+    );
+    if (edit == null || !mounted) return;
+    final ok = await SortService.updateSortData(r.id, edit.toMap());
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save. Check your connection.')));
+      return;
+    }
+    setState(() {
+      _name = edit.name;
+      _itemType = edit.itemType;
+      _size = edit.size;
+      _colour = edit.colour;
+    });
+  }
+
   Future<void> _toggleListed(bool value) async {
     setState(() {
       _listed = value;
@@ -362,10 +397,10 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
         _completed
             ? 'Done ✓'
             : r.isKept
-                ? 'Kept & wearing it'
-                : r.isRejected
-                    ? 'Rejected'
-                    : r.isToDo
+                ? (r.keepsake ? 'Keepsake' : 'Kept & wearing it')
+                : r.isLater
+                    ? 'Decide later'
+                    : r.isRejected || r.isToDo
                         ? 'To do'
                         : 'Not decided yet'
       ),
@@ -374,10 +409,14 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
       if (r.plannedDropoffAt != null && !_completed) ('Drop-off day', shortDate(r.plannedDropoffAt!)),
       if (r.chosenDecision != null && r.chosenDecision != r.recommendation) ('You chose', r.chosenDecision!),
       if (r.resaleHigh > 0) ('Est. resale', '\$${r.resaleLow}–\$${r.resaleHigh}'),
+      if (_itemType != null) ('Type', _itemType!),
+      if (_size != null) ('Size', _size!),
+      if (_colour != null) ('Colour', _colour!),
+      if (r.decideBy != null && r.isLater) ('Look again', shortDate(r.decideBy!)),
       if (r.brand != null) ('Brand', r.brand!),
       if (r.materials.isNotEmpty) ('Materials', r.materials.join(', ')),
       ('Damage', r.damageTypes.isEmpty ? 'None noted' : r.damageTypes.join(', ')),
-      if (r.rejectReasons.isNotEmpty) ('Why rejected', r.rejectReasons.join('; ')),
+      if (r.rejectReasons.isNotEmpty) ('Not quite right', r.rejectReasons.join('; ')),
       if (r.rejectInstead != null) ('Would rather', r.rejectInstead!),
       if (r.rejectNote != null) ('Note', r.rejectNote!),
       if (r.wishlistChoice == 'offer')
@@ -411,7 +450,10 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
               ],
             ]),
           const SizedBox(height: 18),
-          Semantics(header: true, child: Text(r.itemType ?? 'Item', style: Figma.heading(30, weight: FontWeight.w700))),
+          Row(children: [
+            Expanded(child: Semantics(header: true, child: Text(_name ?? _itemType ?? 'Item', style: Figma.heading(30, weight: FontWeight.w700)))),
+            IconButton(tooltip: 'Edit item', icon: const Icon(Icons.edit_outlined, color: Figma.lavenderDark), onPressed: _edit),
+          ]),
           const SizedBox(height: 10),
           // The recommendation in its decision colour, like the result card.
           Container(
@@ -456,7 +498,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             const SizedBox(height: 12),
             _impactCard(),
           ],
-          if (!r.isRejected && !r.isClaimed) ...[
+          if (!r.isRejected && !r.isLater && !r.isClaimed) ...[
             const SizedBox(height: 12),
             Container(
               decoration: softCardDecoration(radius: 16),
@@ -485,7 +527,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   }
 
   Widget _impactCard() {
-    final i = ImpactService.forItem(r.itemType, r.finalDecision);
+    final i = ImpactService.forItem(_itemType, r.finalDecision);
     final kg = ImpactEstimate.kg(i.kgDiverted);
     final what = ImpactService.keepsInUse(r.finalDecision)
         ? 'about $kg kg kept in use, saving about ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e and ${ImpactEstimate.litres(i.waterLitres)} L of water'
@@ -511,6 +553,78 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
           ),
         ],
       ]),
+    );
+  }
+}
+
+/// The details an owner can change later. They don't change the advice.
+class ItemEdit {
+  const ItemEdit({this.name, this.itemType, this.size, this.colour});
+  final String? name;
+  final String? itemType;
+  final String? size;
+  final String? colour;
+
+  Map<String, dynamic> toMap() => {'name': name, 'itemType': itemType, 'size': size, 'colour': colour};
+}
+
+class _EditSheet extends StatefulWidget {
+  const _EditSheet(this.initial);
+  final ItemEdit initial;
+  @override
+  State<_EditSheet> createState() => _EditSheetState();
+}
+
+class _EditSheetState extends State<_EditSheet> {
+  late final _name = TextEditingController(text: widget.initial.name);
+  late String? _itemType = widget.initial.itemType;
+  late String? _size = widget.initial.size;
+  late String? _colour = widget.initial.colour;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Widget _pick(String label, List<String> choices, String? value, ValueChanged<String?> onChanged) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: DropdownButtonFormField<String>(
+          initialValue: choices.contains(value) ? value : null,
+          isExpanded: true,
+          decoration: softInput(label),
+          hint: Text(label, style: Figma.body(15, color: Figma.muted)),
+          items: [for (final c in choices) DropdownMenuItem(value: c, child: Text(c, style: Figma.body(15, color: Figma.ink)))],
+          onChanged: onChanged,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Edit item', style: Figma.heading(24)),
+            const SizedBox(height: 12),
+            TextField(controller: _name, maxLength: 40, decoration: softInput('Give it a name, e.g. “Old faithful”')),
+            _pick('Type', itemTypes, _itemType, (v) => _itemType = v),
+            _pick('Size', sizeChoices, _size, (v) => _size = v),
+            _pick('Colour', colourChoices, _colour, (v) => _colour = v),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                final name = _name.text.trim();
+                Navigator.pop(context, ItemEdit(name: name.isEmpty ? null : name, itemType: _itemType, size: _size, colour: _colour));
+              },
+              style: primaryButton(),
+              child: Text('Save', style: Figma.body(16, color: Colors.white, weight: FontWeight.w700)),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

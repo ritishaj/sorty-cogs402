@@ -68,7 +68,7 @@ Every sorted item with its status, a detail page, delete, and marking an item do
 
 ### Community
 - **main:** a hardcoded page with a fake “2.4k Members” badge, made-up events (Clothing Swap Party at Riverside Park and others), Local Initiatives and Community Tips. None of it is stored data.
-- **This branch:** tabs for **Items · Tips · Events**.
+- **This branch:** tabs for **Hub · Items · Tips · Events**.
   - **Items:** real listed items, *Up for grabs*, which one other person can claim. Wishlists and offers.
   - **Tips and Events:** participants post them to Firestore. A new post stays **pending** until someone approves it in the Firebase console. Events have “Add to calendar”.
 
@@ -114,4 +114,4 @@ Mostly the same flow. This branch adds show password and DreamStill branding on 
 1. Deploy `firestore.rules`. Without it, Tips and Events won't load, and main's open rules may have expired.
 2. Choose who approves tips and events.
 3. Decide whether to delete the unused old screens listed under Navigation.
-4. `android/app/` and `docs/` are gitignored, so this file and the other docs won't be committed.
+4. `android/app/` is gitignored. `docs/` has been tracked since `7b94586`.

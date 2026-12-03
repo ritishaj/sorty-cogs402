@@ -1,8 +1,7 @@
-import 'dart:math';
-
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/services/location_service.dart';
 
 /// One stop on the clear-out trip and the items to leave there.
 class TripStop {
@@ -37,7 +36,7 @@ class TripService {
         ...demoLocations.where((l) => byCategory.containsKey(l.category) && !l.address.contains('rotating')),
       ];
       if (candidates.isEmpty) break;
-      candidates.sort((a, b) => _km(here, a.position).compareTo(_km(here, b.position)));
+      candidates.sort((a, b) => LocationService.km(here, a.position).compareTo(LocationService.km(here, b.position)));
       final next = candidates.first;
       final items = fixed.remove(next) ?? byCategory.remove(next.category)!;
       stops.add(TripStop(next, items));
@@ -54,12 +53,5 @@ class TripService {
       'destination': q(stops.last.location),
       if (stops.length > 1) 'waypoints': stops.take(stops.length - 1).map((s) => q(s.location)).join('|'),
     });
-  }
-
-  static double _km(LatLng a, LatLng b) {
-    const r = 6371.0;
-    final x = (b.longitude - a.longitude) * pi / 180 * cos((a.latitude + b.latitude) * pi / 360);
-    final y = (b.latitude - a.latitude) * pi / 180;
-    return sqrt(x * x + y * y) * r;
   }
 }

@@ -27,7 +27,7 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 
 ### Known caveats
 - **Web build fails**: `tflite_flutter` uses `dart:ffi` which is unavailable on web. The app is mobile-only.
-- **Widget test is stale**: `test/widget_test.dart` still references a "Counter" smoke test from the Flutter template, but the app has been rewritten. The test framework itself works; the test content is outdated.
+- **Tests**: screen and service tests live in `test/`. `sh tool/test_all.sh` runs every automated check.
 - **`android/app/` is gitignored**: The directory (including `google-services.json` and `build.gradle`) is not tracked in git. A fresh clone will need these files regenerated. Run `flutter create --platforms=android .` to recreate the Android platform files, then restore `android/app/build.gradle` and `google-services.json` manually.
 - **`gradle.properties` Java home**: The committed file has a macOS-specific `org.gradle.java.home` path. Override it via `~/.gradle/gradle.properties` or update the project file for your platform.
 - **No Firebase emulators configured**: The app connects directly to the production Firebase project (`sorty-ec203`). Firestore security rules may be expired.

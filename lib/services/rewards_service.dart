@@ -18,8 +18,8 @@ class RewardsService {
   RewardsService._();
 
   static const String pointsHelp =
-      'Points come only from QR check-ins and weekly goals reached with them. '
-      'Items you mark done yourself still count toward your impact.';
+      'For every item you drop off and check in, you get points. Weekly goals reached with check-ins '
+      'earn a bonus. Points can be used to claim rewards.';
 
   /// Checked in with the QR code at the drop-off spot (verified).
   static const int pointsCheckIn = 50;

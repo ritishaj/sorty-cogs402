@@ -43,6 +43,7 @@ CASES = [
     ("kept instead", item("kept", "Keep"), "Keep", "no"),
     ("rejected", item("rejected", rejectReasons=["Other"], rejectInstead="Resell"), "", "no"),
     ("never answered", item("suggested"), "", ""),
+    ("said no, then relabelled", item("accepted", "Donate", rejected=True), "Donate", "no"),
     ("looked at drop-offs only", item("suggested", wishlistChoice="dropoff"), "", ""),
     ("old record with no choice saved", item("completed"), "", ""),
     ("old record with no status", item(), "", ""),
@@ -104,7 +105,7 @@ class WholeExport(unittest.TestCase):
         self.assertEqual([r["they_chose"] for r in items], [c[2] for c in CASES])
         self.assertEqual(items[0]["times_scanned"], "2")
         self.assertEqual(items[1]["times_scanned"], "")
-        self.assertEqual((person["followed_advice"], person["did_not_follow"], person["no_answer"]), ("2", "3", "4"))
+        self.assertEqual((person["followed_advice"], person["did_not_follow"], person["no_answer"]), ("2", "4", "4"))
 
 
 if __name__ == "__main__":

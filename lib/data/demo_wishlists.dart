@@ -16,6 +16,10 @@ const List<String> itemTypes = [
   'Accessory',
 ];
 
+const List<String> sizeChoices = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One size'];
+
+const List<String> colourChoices = ['Black', 'White', 'Grey', 'Blue', 'Green', 'Red', 'Pink', 'Purple', 'Yellow', 'Orange', 'Brown', 'Multicolour'];
+
 const List<String> profileTypes = [
   'Individual',
   'Thrift / consignment shop',
@@ -57,6 +61,7 @@ class CommunityListing {
     required this.title,
     required this.itemType,
     required this.size,
+    required this.colour,
     required this.condition,
     required this.recommendation,
     required this.wantedBy,
@@ -66,6 +71,7 @@ class CommunityListing {
   final String title;
   final String itemType;
   final String size;
+  final String colour;
   final String condition;
   final String recommendation;
   final int wantedBy;
@@ -75,11 +81,11 @@ class CommunityListing {
 }
 
 const List<CommunityListing> demoListings = [
-  CommunityListing(title: 'Navy wool peacoat', itemType: 'Jacket / Coat', size: 'M', condition: 'Excellent', recommendation: 'Donate', wantedBy: 2, postedAgo: '2h ago'),
-  CommunityListing(title: 'Levi\'s 501 jeans', itemType: 'Pants / Jeans', size: '30x32', condition: 'Good', recommendation: 'Resell', wantedBy: 1, postedAgo: '5h ago'),
-  CommunityListing(title: 'Cotton band tee', itemType: 'Top / T-shirt', size: 'L', condition: 'Fair', recommendation: 'Recycle', wantedBy: 1, postedAgo: '1d ago'),
-  CommunityListing(title: 'Kids\' puffer jacket', itemType: 'Kids\' clothing', size: '8', condition: 'Good', recommendation: 'Donate', wantedBy: 2, postedAgo: '1d ago'),
-  CommunityListing(title: 'Cable-knit sweater (small hole)', itemType: 'Sweater', size: 'S', condition: 'Fair', recommendation: 'Repair', wantedBy: 2, postedAgo: '3d ago'),
+  CommunityListing(title: 'Navy wool peacoat', itemType: 'Jacket / Coat', size: 'M', colour: 'Blue', condition: 'Excellent', recommendation: 'Donate', wantedBy: 2, postedAgo: '2h ago'),
+  CommunityListing(title: 'Levi\'s 501 jeans', itemType: 'Pants / Jeans', size: '30x32', colour: 'Blue', condition: 'Good', recommendation: 'Resell', wantedBy: 1, postedAgo: '5h ago'),
+  CommunityListing(title: 'Cotton band tee', itemType: 'Top / T-shirt', size: 'L', colour: 'Black', condition: 'Fair', recommendation: 'Recycle', wantedBy: 1, postedAgo: '1d ago'),
+  CommunityListing(title: 'Kids\' puffer jacket', itemType: 'Kids\' clothing', size: '8', colour: 'Red', condition: 'Good', recommendation: 'Donate', wantedBy: 2, postedAgo: '1d ago'),
+  CommunityListing(title: 'Cable-knit sweater (small hole)', itemType: 'Sweater', size: 'S', colour: 'White', condition: 'Fair', recommendation: 'Repair', wantedBy: 2, postedAgo: '3d ago'),
 ];
 
 /// Partner hubs and DreamStill events where matched items are handed over,

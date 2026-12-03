@@ -208,3 +208,20 @@ This copies the look of the `develop` branch while keeping Firebase, the app's c
 5. **For road routes (#13),** turn on the Routes API for the Maps key's Google Cloud project, and allow it on the key. A test request returned "access denied".
 6. **For the write-up,** record which build each participant used. Report today's changes as design responses, not as tested features.
 7. **This file isn't committed.** `docs/` is excluded by `.gitignore`.
+
+---
+
+## 8. 2 December 2026: small changes (uncommitted)
+
+The sections above describe 30 November only. 1 December changes are listed in [audit-2026-12-02.md](audit-2026-12-02.md).
+
+- **Consent:** "Leave it at a hub" lists the item publicly only if "Also show in Up for grabs" is switched on (off by default).
+- **Damage rules:** severe damage mixed with another kind is no longer donated. Severe shrinkage is now recycled. This changes advice compared with the build participants used.
+- **Sort:** photo instructions at the top, Scan now after the questions, one camera icon on all photo slots.
+- **Result:** "Yes, … it" and "Not quite right"; map card removed; Home, Sort another item and See all items always shown.
+- **Clear-out bag:** items first, then the plan; embedded map removed; "Add to your calendar".
+- **Rewards:** clearer points explanation.
+- **Community:** address and Get directions on Wanted listings.
+- **Key:** scraping-service key removed from the code. It stays in git history, so it still needs revoking.
+
+The full record for the whole branch, with reasons, including the 2 December medium changes, is in [branch-changelog.md](branch-changelog.md).

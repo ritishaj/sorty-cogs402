@@ -202,7 +202,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Icon(icon, color: Colors.white, size: 18),
           const SizedBox(height: 4),
           FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: Figma.heading(22, color: Colors.white, weight: FontWeight.w700))),
-          Text(label, style: Figma.body(13, color: Colors.white)),
+          Text(label, style: Figma.body(13, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
         ]),
       );
 
@@ -233,7 +233,7 @@ class _ProfilePageState extends State<ProfilePage> {
         else if (none)
           Text('Nothing dropped off yet. Your impact shows up here once you do.', style: Figma.body(15, color: Figma.ink))
         else ...[
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _metric('${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', Icons.delete_outline),
             _metric('$_hangers', _hangers == 1 ? 'hanger freed' : 'hangers freed', Icons.checkroom_outlined),
             _metric('${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e saved', Icons.co2),
@@ -249,7 +249,7 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, color: Figma.greenText, size: 18),
           FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: Figma.heading(19, weight: FontWeight.w700))),
-          Text(label, style: Figma.body(12, color: Figma.ink)),
+          LinesText(label, style: Figma.body(12, color: Figma.ink)),
         ]),
       );
 

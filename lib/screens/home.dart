@@ -409,7 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Icon(icon, color: color, size: 24),
                     ),
                     const SizedBox(height: 10),
-                    Text(label, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                    Text(label, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text(sub, style: Figma.body(13, color: Figma.inkSoft), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ]),
                 ),
@@ -422,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
         tile(Icons.map_outlined, 'Map', 'Drop-off spots', Figma.mint, const Color(0xFF4C8059),
             () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MapScreen()))),
         const SizedBox(width: 12),
-        tile(Icons.checkroom_outlined, 'My clothes', 'Everything you sorted', Figma.lilac, Figma.lavenderDark,
+        tile(Icons.checkroom_outlined, 'My clothes', 'All your items', Figma.lilac, Figma.lavenderDark,
             () => nav?.updateIndex(MainNavigationState.closetTab)),
       ]),
       const SizedBox(height: 12),
@@ -462,7 +462,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _recentTile(SortRecord r) {
-    final decision = r.finalDecision;
+    // No option yet if they said no without a new one, or are deciding later.
+    final decision = r.isRejected || r.isLater ? 'Undecided' : r.finalDecision;
     final status = r.isCompleted
         ? 'Done'
         : r.inBag
@@ -470,8 +471,10 @@ class _HomeScreenState extends State<HomeScreen> {
             : r.isKept
                 ? 'Keeping it'
                 : r.isRejected
-                    ? 'You said no'
-                    : 'Not decided yet';
+                    ? 'To do'
+                    : r.isLater
+                        ? 'Decide later'
+                        : 'Not decided yet';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -489,7 +492,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text([r.itemType ?? 'Item', if (r.brand != null) r.brand!].join(' · '),
+                    Text([r.title, if (r.brand != null) r.brand!].join(' · '),
                         style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text('${decision.toUpperCase()} · $status', style: Figma.body(13, color: decisionColor(decision), weight: FontWeight.w700)),
                   ]),
@@ -542,7 +545,7 @@ class _HomeScreenState extends State<HomeScreen> {
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Figma.radiusSmall), boxShadow: softShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: Figma.heading(20, weight: FontWeight.w700))),
-            Text(label, style: Figma.body(12, color: Figma.ink)),
+            LinesText(label, style: Figma.body(12, color: Figma.ink)),
           ]),
         ),
       );

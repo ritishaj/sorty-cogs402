@@ -70,6 +70,10 @@ void main() {
     expect(r.conditionScore, 3);
   });
 
+  test('severe shrinkage is recycled', () {
+    expect(DecisionService.decide(damage({'Shrinkage': 1})).decision, 'Recycle');
+  });
+
   group('tears', () {
     test('one or two small tears are repaired', () {
       final r = DecisionService.decide(damage({'Tear': null}, tearsMoreThan2: false, tearsSizeMoreThan3: false));
@@ -117,6 +121,12 @@ void main() {
       expect(r.decision, 'Donate');
     });
 
+    test('severe damage mixed with a small fix is never donated', () {
+      expect(DecisionService.decide(damage({'Stain': 1, 'Missing Button': null})).decision, 'Recycle');
+      expect(DecisionService.decide(damage({'Stain': 4, 'Tear': null}, tearsMoreThan2: true)).decision, 'Recycle');
+      expect(DecisionService.decide(damage({'Shrinkage': 1, 'Missing Button': null})).decision, 'Recycle');
+    });
+
     test('three or more types mixing both kinds are recycled', () {
       final r = DecisionService.decide(damage({'Stain': 4, 'Missing Button': null, 'Pilling': 3}));
       expect(r.decision, 'Recycle');
@@ -150,6 +160,27 @@ void main() {
       expect(r.reason, contains('Patagonia'));
       expect(r.resaleEstimate, inInclusiveRange(r.resaleLow, r.resaleHigh));
       expect(r.resaleEstimate % 5, 0);
+    });
+  });
+
+  group('brands', () {
+    test('typed names and spellings find the same brand', () {
+      expect(DecisionService.knownBrand('levis'), 'Levi’s');
+      expect(DecisionService.knownBrand("Levi's"), 'Levi’s');
+      expect(DecisionService.knownBrand('  patagonia '), 'Patagonia');
+      expect(DecisionService.knownBrand('My Local Label'), isNull);
+    });
+
+    test('suggestions start with what is typed', () {
+      expect(DecisionService.brandSuggestions('pat').first, 'Patagonia');
+      expect(DecisionService.brandSuggestions('face'), contains('The North Face'));
+      expect(DecisionService.brandSuggestions(''), isEmpty);
+      expect(DecisionService.brandSuggestions('zzqx'), isEmpty);
+    });
+
+    test('an unknown brand is kept and priced like no brand', () {
+      expect(DecisionService.estimateOriginalPrice('My Local Label'), DecisionService.resellThreshold);
+      expect(DecisionService.estimateOriginalPrice('canada goose'), 300);
     });
   });
 }
