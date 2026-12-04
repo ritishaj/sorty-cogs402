@@ -54,6 +54,48 @@ class UserService {
     }
   }
 
+  /// A brand-new account: show the 3-step onboarding, even if the app is
+  /// closed before it's finished.
+  static Future<bool> markNeedsOnboarding(String uid, String email) async {
+    try {
+      await _usersCollection.doc(uid).set({'email': email, 'needsOnboarding': true}, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error marking onboarding: $e');
+      return false;
+    }
+  }
+
+  /// Onboarding finished (or skipped). [frequency] is the step 3 answer, or
+  /// null when skipped, which keeps the default.
+  static Future<bool> finishOnboarding(String uid, {String? frequency}) async {
+    try {
+      await _usersCollection.doc(uid).set({
+        'needsOnboarding': false,
+        'onboardedAt': FieldValue.serverTimestamp(),
+        if (frequency != null) 'nudgeFrequency': frequency,
+      }, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error finishing onboarding: $e');
+      return false;
+    }
+  }
+
+  /// How often the clear-out prompt shows on Home (Settings).
+  static Future<bool> saveNudgeFrequency(String uid, String frequency) async {
+    try {
+      await _usersCollection.doc(uid).set({'nudgeFrequency': frequency}, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error saving nudge frequency: $e');
+      return false;
+    }
+  }
+
   // Save the clear-out goal (or that the nudge was dismissed). `season` is
   // the nudge shown (e.g. 'moving'); `period` is 'week' or 'season'.
   static Future<bool> saveClearOutGoal(String uid, {required int target, required String status, required String season, String period = ClearOutGoal.week}) async {

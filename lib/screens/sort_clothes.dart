@@ -286,7 +286,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
             children: [
               Semantics(header: true, child: Text('Sort your clothes', style: Figma.heading(30, weight: FontWeight.w700))),
               const SizedBox(height: 4),
-              Text('Photos of both sides, then a few details.', style: Figma.body(15)),
+              Text('Step 1 of 2 · Photos of both sides, then a few details.', style: Figma.body(15)),
               const SizedBox(height: 14),
               _instructions(),
               const SizedBox(height: 14),
@@ -426,13 +426,13 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
           child: FilledButton(
             onPressed: _analyzing ? null : _scan,
             style: FilledButton.styleFrom(
-              backgroundColor: Figma.lavenderDark,
+              backgroundColor: Figma.forest,
               foregroundColor: Colors.white,
               // Solid, so the form doesn't show through while analysing.
-              disabledBackgroundColor: Figma.lavenderDark,
+              disabledBackgroundColor: Figma.forest,
               disabledForegroundColor: Colors.white,
               elevation: 4,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: Figma.pill,
             ),
             child: Text(
               _front == null ? 'Add the front' : _back == null ? 'Add the back' : 'Scan now',
@@ -478,23 +478,22 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
           curve: Curves.easeOut,
           height: big ? (photo == null ? 190 : 260) : 120,
           decoration: BoxDecoration(
-            color: photo == null ? (big ? Figma.lilac : Colors.white) : null,
+            color: photo == null ? (big ? Figma.limeSoft : Colors.white) : null,
             borderRadius: radius,
-            border: photo == null ? Border.all(color: big ? Figma.lavender : Figma.outline, width: big ? 2 : 1.5) : null,
-            boxShadow: photo == null ? null : softShadow,
+            boxShadow: photo == null ? (big ? null : Figma.liftSmall) : softShadow,
             image: photo != null ? DecorationImage(image: localPhoto(photo), fit: BoxFit.cover) : null,
           ),
           child: photo == null
               ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Container(
                     padding: EdgeInsets.all(big ? 16 : 8),
-                    decoration: BoxDecoration(color: Figma.lavenderDark.withValues(alpha: 0.12), shape: BoxShape.circle),
-                    child: Icon(Icons.camera_alt_rounded, size: big ? 36 : 24, color: Figma.lavenderDark),
+                    decoration: BoxDecoration(color: Figma.forest.withValues(alpha: 0.12), shape: BoxShape.circle),
+                    child: Icon(Icons.camera_alt_rounded, size: big ? 36 : 24, color: Figma.forest),
                   ),
                   SizedBox(height: big ? 10 : 6),
                   Text(side.label, style: Figma.body(big ? 17 : 15, color: Figma.ink, weight: FontWeight.w700)),
                   Text(side.required ? 'Required' : 'Optional',
-                      style: Figma.body(13, color: side.required ? Figma.lavenderDark : Figma.muted, weight: side.required ? FontWeight.w700 : FontWeight.w400)),
+                      style: Figma.body(13, color: side.required ? Figma.forest : Figma.muted, weight: side.required ? FontWeight.w700 : FontWeight.w400)),
                 ])
               : Stack(children: [
                   // Name on a dark fade along the bottom, so it reads on any photo.
@@ -566,7 +565,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(value: t, minHeight: 6, color: Figma.lavenderDark, backgroundColor: Figma.lilac),
+                child: LinearProgressIndicator(value: t, minHeight: 6, color: Figma.forest, backgroundColor: Figma.limeSoft),
               ),
               const SizedBox(height: 8),
               Semantics(liveRegion: true, child: Text(step, style: Figma.body(14, color: Figma.inkSoft))),
@@ -585,11 +584,11 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
       selected: selected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
-      labelStyle: Figma.body(14, color: selected ? Colors.white : Figma.ink, weight: selected ? FontWeight.w700 : FontWeight.w500),
-      selectedColor: Figma.lavenderDark,
+      labelStyle: Figma.body(14, color: Figma.ink, weight: selected ? FontWeight.w700 : FontWeight.w500),
+      selectedColor: Figma.lime,
       backgroundColor: Colors.white,
-      side: BorderSide(color: selected ? Figma.lavenderDark : Figma.outline),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      side: Figma.chipSide(selected),
+      shape: const StadiumBorder(),
     );
   }
 
@@ -603,11 +602,11 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
         hintText: hint,
         hintStyle: Figma.body(15, color: Figma.muted),
         filled: true,
-        fillColor: const Color(0xFFF1EEF4),
+        fillColor: Figma.field,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Figma.lavenderDark, width: 2)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Figma.forest, width: 2)),
       ),
     );
   }
@@ -634,11 +633,11 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
           hintText: 'e.g. Levi’s, Patagonia, H&M',
           hintStyle: Figma.body(15, color: Figma.muted),
           filled: true,
-          fillColor: const Color(0xFFF1EEF4),
+          fillColor: Figma.field,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Figma.lavenderDark, width: 2)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Figma.forest, width: 2)),
         ),
       ),
       optionsViewBuilder: (context, onSelected, options) => Align(

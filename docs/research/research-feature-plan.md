@@ -328,7 +328,7 @@ These are fine for a walkthrough, but I should mention them in the write-up.
 
 ## 6. Ideas for later
 
-The detailed technical version, with difficulty scores and phases, is in [full-roadmap.md](full-roadmap.md).
+The detailed technical version, with difficulty scores and phases, is in [full-roadmap.md](../planning/full-roadmap.md).
 
 ### Easy
 

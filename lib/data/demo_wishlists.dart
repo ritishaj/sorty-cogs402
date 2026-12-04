@@ -42,9 +42,10 @@ class WishlistEntry {
 }
 
 /// Distances and "nearby" aren't shown: nothing here measures them.
+/// "Needed", not "wanted": participants read "wanted" the wrong way (P7, P8).
 String wantedLabel(int organizations) => organizations == 1
-    ? '1 sample organization wants this type of item'
-    : '$organizations sample organizations want this type of item';
+    ? 'Needed by 1 sample organization'
+    : 'Needed by $organizations sample organizations';
 
 const List<WishlistEntry> demoWishlists = [
   WishlistEntry(who: 'Kits Community Shelter', profileType: 'Community group / shelter', wants: 'Winter coats & warm sweaters', itemTypes: ['Jacket / Coat', 'Sweater']),

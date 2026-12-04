@@ -26,7 +26,7 @@ Each difference has an ID. Write **Yes**, **No** or **Change** in the Decision c
 **Columns**
 
 - **Needs:** `UI` = screen work only. `Logic` = app logic or Firebase work. `Server` = relies on something DEV gets from its API.
-- **Flag:** a risk to consider before approving. "R" numbers refer to the [review and change plan](sorty-review-and-change-plan.md).
+- **Flag:** a risk to consider before approving. "R" numbers refer to the [review and change plan](../planning/sorty-review-and-change-plan.md).
 
 ## Summary
 

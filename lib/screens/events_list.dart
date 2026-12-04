@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/theme/app_colors.dart';
 
-const Color dreamstillOrange = Color(0xFFD4762C);
+const Color dreamstillOrange = Figma.coralText;
 
 class EventsListScreen extends StatelessWidget {
   const EventsListScreen({super.key});

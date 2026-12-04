@@ -89,13 +89,13 @@ class TermsPoliciesScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Figma.lavenderDark.withValues(alpha: 0.13),
+                    color: Figma.forest.withValues(alpha: 0.13),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     icon,
                     size: 24,
-                    color: Figma.lavenderDark,
+                    color: Figma.forest,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -118,7 +118,7 @@ class TermsPoliciesScreen extends StatelessWidget {
                 const Icon(
                   Icons.arrow_forward_ios,
                   size: 16,
-                  color: Figma.lavenderDark,
+                  color: Figma.forest,
                 ),
               ],
             ),

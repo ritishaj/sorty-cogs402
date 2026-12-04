@@ -6,9 +6,9 @@ Date: 2026-11-30. Corrections E1 to E9 were applied to copies. The original anal
 
 | Original | Corrected copy |
 |---|---|
-| Five-theme analysis (`.docx.md`) | [5 themes - corrected](thematic-analysis-2026-11-25%20-%205%20themes%20-%20corrected.md) |
-| Seven-theme analysis (`.docx.md`) | [7 themes - corrected](thematic-analysis-2026-11-25%20-%207%20themes%20-%20corrected.md) |
-| Four to-do screenshots | [To-do list - corrected](todo-list%20-%20corrected.md) |
+| Five-theme analysis (`.docx.md`) | [5 themes - corrected](thematic-analysis/thematic-analysis-2026-11-25%20-%205%20themes%20-%20corrected.md) |
+| Seven-theme analysis (`.docx.md`) | [7 themes - corrected](thematic-analysis/thematic-analysis-2026-11-25%20-%207%20themes%20-%20corrected.md) |
+| Four to-do screenshots | [To-do list - corrected](../planning/todo-list%20-%20corrected.md) |
 
 Line numbers below refer to the original files. The to-do copy marks its changes with IDs; the analysis copies don't, so use this log.
 

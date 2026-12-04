@@ -37,8 +37,8 @@ void _flow(String name, Future<void> Function(WidgetTester) body) {
 }
 
 /// The title of whichever tab is showing. Hidden tabs are skipped by finders.
-const _tabMarkers = ['Ready to sort your clothes?', 'Sort your clothes', 'My clothes', 'Community', 'Profile'];
-const _tabNames = ['Home', 'Sort', 'My clothes', 'Community', 'Profile'];
+const _tabMarkers = ['Ready to sort your clothes?', 'Sort your clothes', 'My closet', 'Community', 'Profile'];
+const _tabNames = ['Home', 'Sort', 'My closet', 'Community', 'Profile'];
 
 void main() {
   setUp(noLocation);
@@ -93,16 +93,16 @@ void main() {
 
   _flow('Home with an empty bag offers the shortcuts and no bag card', (tester) async {
     await openApp(tester);
-    for (final s in ['Map', 'My clothes', 'My bag', 'Rewards']) {
+    for (final s in ['Map', 'My closet', 'My bag', 'Rewards']) {
       expect(find.bySemanticsLabel(s), findsWidgets, reason: s);
     }
     expect(find.text('My clear-out bag'), findsNothing);
     expect(find.text('Recent items'), findsOneWidget);
   });
 
-  _flow('Home: the My clothes shortcut opens the My clothes tab', (tester) async {
+  _flow('Home: the My closet shortcut opens the My closet tab', (tester) async {
     await openApp(tester);
-    await tester.tap(find.bySemanticsLabel('My clothes').first);
+    await tester.tap(find.bySemanticsLabel('My closet').first);
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, MainNavigationState.closetTab);
   });

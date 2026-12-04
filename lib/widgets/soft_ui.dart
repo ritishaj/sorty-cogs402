@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/theme/figma.dart';
 
-/// Building blocks for the card style borrowed from the `develop` branch:
-/// white cards with a soft shadow, small tinted icon badges and gentle
-/// entrance motion. Colours and fonts stay the app's own (see [Figma]).
+/// Building blocks in DreamStill's colours (dreamstill.ca): borderless cards
+/// set apart by spacing, a light shadow and subtle fills; pill buttons and
+/// tags, coral-dot eyebrows, small tinted icon badges and gentle motion.
+/// Colours and fonts come from [Figma].
 
-/// The soft shadow under white cards.
-const List<BoxShadow> softShadow = [
-  BoxShadow(color: Color(0x142B1E2F), blurRadius: 14, offset: Offset(0, 4)),
-];
+/// The light shadow under cards (see [Figma.lift]).
+const List<BoxShadow> softShadow = Figma.lift;
 
-/// A faint outline as well as the shadow, so white cards stand out on the
-/// app's white pages (`develop` used an off-white page instead).
+/// A white card with no outline and a light shadow, so it lifts off the
+/// cream page.
 BoxDecoration softCardDecoration({Color color = Colors.white, double radius = 18}) =>
-    BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius), border: Border.all(color: Figma.outline), boxShadow: softShadow);
+    Figma.surface(color, radius: radius);
 
 /// A white card with a soft shadow. Give it a [title] for a heading row with
 /// an icon badge, and a [hint] for a short line under the heading.
@@ -57,7 +56,7 @@ class SoftCard extends StatelessWidget {
 
 /// A rounded square with a tinted background behind an icon.
 class IconBadge extends StatelessWidget {
-  const IconBadge(this.icon, {super.key, this.color = Figma.lavenderDark, this.size = 40});
+  const IconBadge(this.icon, {super.key, this.color = Figma.forest, this.size = 40});
   final IconData icon;
   final Color color;
   final double size;
@@ -97,7 +96,7 @@ class LinesText extends StatelessWidget {
 }
 
 class LinkCard extends StatelessWidget {
-  const LinkCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.color = Figma.lavenderDark});
+  const LinkCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.color = Figma.forest});
   final IconData icon;
   final String title;
   final String subtitle;
@@ -106,32 +105,130 @@ class LinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: Ink(
-        decoration: softCardDecoration(),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(children: [
-              IconBadge(icon, color: color),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(subtitle, style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
-                ]),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: Figma.ink),
+    return PressableCard(
+      onTap: onTap,
+      radius: 18,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          IconBadge(icon, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(subtitle, style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
           ),
+          const Icon(Icons.arrow_forward_rounded, color: Figma.ink, size: 20),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A card you can tap. While pressed it sinks slightly and its shadow
+/// shrinks, the touch version of the site's hover lift on `.card`.
+/// It stays still when the phone asks for reduced motion.
+class PressableCard extends StatefulWidget {
+  const PressableCard({super.key, required this.child, required this.onTap, this.color = Colors.white, this.radius = 18});
+  final Widget child;
+  final VoidCallback onTap;
+  final Color color;
+  final double radius;
+
+  @override
+  State<PressableCard> createState() => _PressableCardState();
+}
+
+class _PressableCardState extends State<PressableCard> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final pressed = _down && !still;
+    final r = BorderRadius.circular(widget.radius);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      transform: Matrix4.translationValues(0, pressed ? 1 : 0, 0),
+      decoration: BoxDecoration(
+        color: widget.color,
+        borderRadius: r,
+        boxShadow: pressed ? Figma.liftSmall : Figma.lift,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: r,
+          onTap: widget.onTap,
+          onHighlightChanged: _set,
+          child: widget.child,
         ),
       ),
     );
   }
+}
+
+/// A lime pill with a coral dot, like the site's
+/// `.status-badge` ("NOW LIVE"). For short news-style labels.
+class StatusPill extends StatelessWidget {
+  const StatusPill(this.text, {super.key, this.color = Figma.lime});
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const _Dot(),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(text.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Figma.body(12, color: Figma.ink, weight: FontWeight.w800).copyWith(letterSpacing: 0.9)),
+          ),
+        ]),
+      );
+}
+
+/// The small coral dot the site puts before eyebrows and badges.
+class _Dot extends StatelessWidget {
+  const _Dot();
+  static const double size = 9;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(width: size, height: size, decoration: const BoxDecoration(color: Figma.coral, shape: BoxShape.circle)),
+      );
+}
+
+/// A big decorative circle that peeks over the corner of a dark banner, like
+/// the pink circle on the site's mission card. Put it first in a [Stack]
+/// inside a container that clips.
+class CornerBlob extends StatelessWidget {
+  const CornerBlob({super.key, this.color = Figma.pink, this.size = 150});
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        right: -size * 0.38,
+        top: -size * 0.32,
+        child: ExcludeSemantics(
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+        ),
+      );
 }
 
 /// A small rounded label. [warning] marks damage.
@@ -144,11 +241,12 @@ class TagChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      // A pill with a subtle fill.
       decoration: BoxDecoration(
-        color: warning ? Figma.peach : const Color(0xFFF3F0F5),
-        borderRadius: BorderRadius.circular(14),
+        color: warning ? Figma.goldSoft : Figma.field,
+        borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(label, style: Figma.body(13, color: warning ? Figma.orangeText : Figma.ink, weight: FontWeight.w600)),
+      child: Text(label, style: Figma.body(13, color: warning ? Figma.goldText : Figma.ink, weight: FontWeight.w600)),
     );
   }
 }
@@ -232,11 +330,11 @@ class SectionTabs extends StatelessWidget {
                   height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: i == selected ? Figma.lavenderDark : Colors.transparent, width: 3)),
+                    border: Border(bottom: BorderSide(color: i == selected ? Figma.forest : Colors.transparent, width: 3)),
                   ),
                   child: Text(
                     labels[i],
-                    style: Figma.body(16, color: i == selected ? Figma.lavenderDark : Figma.inkSoft, weight: i == selected ? FontWeight.w700 : FontWeight.w500),
+                    style: Figma.body(16, color: i == selected ? Figma.forest : Figma.inkSoft, weight: i == selected ? FontWeight.w700 : FontWeight.w500),
                   ),
                 ),
               ),
@@ -293,7 +391,8 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// A small uppercase label above a group of cards.
+/// A small uppercase label above a group of cards: the site's `.eyebrow`,
+/// with its coral dot and wide letter spacing.
 class GroupLabel extends StatelessWidget {
   const GroupLabel(this.text, {super.key});
   final String text;
@@ -303,39 +402,48 @@ class GroupLabel extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 14, 0, 10),
         child: Semantics(
           header: true,
-          child: Text(text.toUpperCase(), style: Figma.body(13, color: Figma.muted, weight: FontWeight.w700).copyWith(letterSpacing: 1.2)),
+          child: Row(children: [
+            const _Dot(),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(text.toUpperCase(), style: Figma.body(13, color: Figma.ink, weight: FontWeight.w800).copyWith(letterSpacing: 1.6)),
+            ),
+          ]),
         ),
       );
 }
 
-/// A grey filled text field with an optional icon, as on `main`.
+/// A text field: white, with a thin quiet edge and 16px corners. The edge
+/// gives the field the 3:1 boundary contrast WCAG 1.4.11 asks for.
 InputDecoration softInput(String hint, {IconData? icon, Widget? suffix}) => InputDecoration(
       hintText: hint,
       hintStyle: Figma.body(15, color: Figma.muted),
       prefixIcon: icon == null ? null : Icon(icon, color: Figma.inkSoft, size: 20),
       suffixIcon: suffix,
       filled: true,
-      fillColor: const Color(0xFFF1EEF4),
+      fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Figma.lavenderDark, width: 2)),
-      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFB3261E), width: 1.5)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: Figma.fieldSide),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: Figma.fieldSide),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Figma.forest, width: 2.5)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFB3261E), width: 1.5)),
     );
 
-/// The main solid purple button.
-ButtonStyle primaryButton({Color color = Figma.lavenderDark}) => FilledButton.styleFrom(
+/// The main button: solid forest, pill-shaped, with bold text, like the
+/// site's `.button`.
+ButtonStyle primaryButton({Color color = Figma.forest}) => FilledButton.styleFrom(
       backgroundColor: color,
       foregroundColor: Colors.white,
       minimumSize: const Size(48, 52),
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      textStyle: Figma.body(16, weight: FontWeight.w800),
+      shape: Figma.pill,
     );
 
 /// A grey block shown where content will appear once it has loaded, so the
 /// page keeps its shape instead of jumping when the data arrives.
 class Skeleton extends StatelessWidget {
-  const Skeleton({super.key, this.height = 16, this.width = double.infinity, this.radius = 8, this.color = const Color(0xFFECE9F1)});
+  const Skeleton({super.key, this.height = 16, this.width = double.infinity, this.radius = 8, this.color = Figma.skeleton});
   final double height;
   final double width;
   final double radius;

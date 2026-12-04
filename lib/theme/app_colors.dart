@@ -1,62 +1,65 @@
 import 'package:flutter/material.dart';
+import 'figma.dart';
 
+/// Older colour names, kept so screens that use them follow the DreamStill
+/// palette in [Figma]. Prefer [Figma] in new code.
 class AppColors {
   AppColors._();
 
   // Primary palette
-  static const Color primary = Color(0xFF6C63FF);
-  static const Color primaryLight = Color(0xFF9D97FF);
-  static const Color primaryDark = Color(0xFF4A42DB);
+  static const Color primary = Figma.forest;
+  static const Color primaryLight = Figma.leaf;
+  static const Color primaryDark = Figma.ink;
 
   // Accent palette
-  static const Color accent = Color(0xFFFF6B6B);
-  static const Color accentLight = Color(0xFFFF9E9E);
+  static const Color accent = Figma.coral;
+  static const Color accentLight = Figma.pink;
 
   // Semantic colors
-  static const Color success = Color(0xFF4CAF50);
-  static const Color warning = Color(0xFFFF9800);
-  static const Color error = Color(0xFFE53935);
-  static const Color info = Color(0xFF2196F3);
+  static const Color success = Figma.leafText;
+  static const Color warning = Figma.goldText;
+  static const Color error = Color(0xFFB3261E);
+  static const Color info = Figma.skyText;
 
-  // Decision colors
-  static const Color resell = Color(0xFF66BB6A);
-  static const Color donate = Color(0xFF42A5F5);
-  static const Color recycle = Color(0xFFFFCA28);
-  static const Color repair = Color(0xFFFF7043);
+  // Decision colors: the same text-safe shades as [Figma.decision].
+  static const Color resell = Figma.leafText;
+  static const Color donate = Figma.skyText;
+  static const Color recycle = Figma.goldText;
+  static const Color repair = Figma.coralText;
 
   // Neutrals
-  static const Color background = Color(0xFFF8F9FE);
+  static const Color background = Figma.page;
   static const Color surface = Colors.white;
-  static const Color surfaceVariant = Color(0xFFF3F4F8);
-  static const Color textPrimary = Color(0xFF1A1D26);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color textTertiary = Color(0xFF9CA3AF);
-  static const Color divider = Color(0xFFE5E7EB);
-  static const Color border = Color(0xFFD1D5DB);
+  static const Color surfaceVariant = Figma.field;
+  static const Color textPrimary = Figma.ink;
+  static const Color textSecondary = Figma.inkSoft;
+  static const Color textTertiary = Figma.muted;
+  static const Color divider = Figma.outline;
+  static const Color border = Color(0xFFCFCBBE);
 
   // Card backgrounds
-  static const Color cardPink = Color(0xFFFFF0F5);
-  static const Color cardBlue = Color(0xFFF0F4FF);
-  static const Color cardGreen = Color(0xFFF0FFF4);
-  static const Color cardOrange = Color(0xFFFFF8F0);
-  static const Color cardPurple = Color(0xFFF5F0FF);
+  static const Color cardPink = Figma.pinkSoft;
+  static const Color cardBlue = Figma.sky;
+  static const Color cardGreen = Figma.mint;
+  static const Color cardOrange = Figma.goldSoft;
+  static const Color cardPurple = Figma.lavenderSoft;
 
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF6C63FF), Color(0xFF9D97FF)],
+    colors: [Figma.forest, Color(0xFF0C4435)],
   );
 
   static const LinearGradient warmGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFF9A9E), Color(0xFFFECFEF)],
+    colors: [Figma.pink, Figma.goldSoft],
   );
 
   static const LinearGradient greenGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF43E97B), Color(0xFF38F9D7)],
+    colors: [Figma.leaf, Figma.lime],
   );
 }

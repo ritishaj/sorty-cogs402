@@ -103,7 +103,7 @@ void main() {
         SortResultScreen(sortData: sampleSort(), gateway: FakeGateway(saves: [SaveResult.photosMissing])),
         height: 2600,
         then: () async {
-          await tap(t, find.text('Yes, donate it'));
+          await tap(t, find.text('Go with Donate'));
           await tap(t, find.text('Save to my bag for later'));
         },
       ));
@@ -121,7 +121,7 @@ void main() {
         ));
   }
 
-  for (final (i, name) in ['Wanted', 'Up for grabs', 'My claims'].indexed) {
+  for (final (i, name) in ['Needed', 'Up for grabs', 'My claims'].indexed) {
     testWidgets('community: $name', (t) => check(
           t,
           'community-$i',
@@ -203,7 +203,7 @@ void main() {
       expect(heights.values.toSet(), hasLength(1), reason: 'tile heights differ: $heights');
     });
   });
-  testWidgets('My clothes: the bag card stays pinned at the bottom while items scroll', (t) async {
+  testWidgets('My closet: the bag card stays pinned at the bottom while items scroll', (t) async {
     final items = [for (var i = 0; i < 12; i++) record('m$i', userId: 'me')];
     await check(t, 'my-clothes', Scaffold(body: MySortsScreen(records: records(items))), then: () async {
       final card = find.text('Your clear-out bag');

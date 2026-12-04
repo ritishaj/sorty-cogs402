@@ -1,5 +1,5 @@
 // The 2 December medium changes: reject labels, location, keepsake, decide
-// later, My clothes filters, Up for grabs search and the always-on tab bar.
+// later, My closet filters, Up for grabs search and the always-on tab bar.
 // ignore_for_file: depend_on_referenced_packages
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
@@ -56,7 +56,7 @@ void main() {
       LocationService.current = () async => const LatLng(49.2818, -123.1015);
       await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: FakeGateway())));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Yes, donate it'));
+      await tester.tap(find.text('Go with Donate'));
       await tester.pumpAndSettle();
       expect(find.text('Where to take it'), findsOneWidget);
       expect(find.text('302 Columbia St'), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('It’s a keepsake'));
       await tester.pump();
-      await tester.tap(find.text('Yes, keep it'));
+      await tester.tap(find.text('I’ll keep it'));
       await tester.pumpAndSettle();
       expect(gateway.outcomes.single.status, 'kept');
       expect(gateway.outcomes.single.extra['keepsake'], true);

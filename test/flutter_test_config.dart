@@ -16,6 +16,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       Figma.heading(16, weight: w),
       Figma.body(16, weight: w),
     ],
+    // Bold labels, eyebrows and buttons in DreamStill's style (body font only).
+    Figma.body(16, weight: FontWeight.w800),
   ]);
   await testMain();
 }

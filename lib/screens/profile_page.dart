@@ -99,7 +99,7 @@ class _ProfilePageState extends State<ProfilePage> {
             contentPadding: EdgeInsets.zero,
             value: p != null,
             onChanged: !_public.loaded ? null : (on) => on ? _editPublic() : _hidePublic(),
-            activeThumbColor: Figma.lavenderDark,
+            activeThumbColor: Figma.forest,
             title: Text('Public profile', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
             subtitle: Text(
               p == null
@@ -114,10 +114,10 @@ class _ProfilePageState extends State<ProfilePage> {
             PersonAvatar(profile: p, size: 32),
             const SizedBox(width: 10),
             Expanded(child: Text('Shown as ${p.name}', style: Figma.body(14, color: Figma.ink), maxLines: 1, overflow: TextOverflow.ellipsis)),
-            TextButton(onPressed: _editPublic, child: Text('Edit', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700))),
+            TextButton(onPressed: _editPublic, child: Text('Edit', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w700))),
             TextButton(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PublicProfileScreen(uid: widget.user.uid, profiles: widget.profiles))),
-              child: Text('View', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700)),
+              child: Text('View', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w700)),
             ),
           ]),
       ]),
@@ -185,7 +185,7 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 14),
               _breakdown(),
               const SectionHeading('About you'),
-              _row(Icons.location_on_outlined, user.location?.isNotEmpty == true ? user.location! : 'Add your location', 'Tap to edit your profile', Figma.lavenderDark, _editProfile),
+              _row(Icons.location_on_outlined, user.location?.isNotEmpty == true ? user.location! : 'Add your location', 'Tap to edit your profile', Figma.forest, _editProfile),
               _publicCard(),
               const SectionHeading('Activities'),
               StreamBuilder<RewardsState>(
@@ -196,13 +196,13 @@ class _ProfilePageState extends State<ProfilePage> {
                     Icons.emoji_events_outlined,
                     'Points & rewards',
                     s == null ? 'Points, badges and goals' : '${s.balance} points · ${s.badgesEarned} badges · ${s.goalsCompleted} goals done',
-                    Figma.orangeText,
+                    Figma.goldText,
                     _openRewards,
                   );
                 },
               ),
-              Builder(builder: (rowContext) => _row(Icons.add_circle_outline, 'Invite friends', 'Share Sorty with someone', const Color(0xFF4C8059), () => _invite(rowContext))),
-              _row(Icons.facebook, 'Connect your Facebook', 'Not part of this demo yet', const Color(0xFF4376BA), () {
+              Builder(builder: (rowContext) => _row(Icons.add_circle_outline, 'Invite friends', 'Share Sorty with someone', Figma.leafText, () => _invite(rowContext))),
+              _row(Icons.facebook, 'Connect your Facebook', 'Not part of this demo yet', Figma.skyText, () {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Facebook connection isn’t part of this demo yet.')));
               }),
               const SizedBox(height: 8),
@@ -223,7 +223,7 @@ class _ProfilePageState extends State<ProfilePage> {
       decoration: BoxDecoration(
         gradient: Figma.heroGradient,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
+        boxShadow: Figma.lift,
       ),
       child: Column(children: [
         Material(
@@ -256,7 +256,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                  child: Text(hasName ? 'Edit' : 'Set up', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                  child: Text(hasName ? 'Edit' : 'Set up', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w700)),
                 ),
               ]),
             ),
@@ -300,7 +300,7 @@ class _ProfilePageState extends State<ProfilePage> {
       onTap: _openStats,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.eco_outlined, color: Figma.greenText, size: 22),
+          const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
           const SizedBox(width: 8),
           Expanded(child: Text('Your impact', style: Figma.heading(20))),
         ]),
@@ -332,7 +332,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget _metric(String value, String label, IconData icon) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: Figma.greenText, size: 18),
+          Icon(icon, color: Figma.leafText, size: 18),
           FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: Figma.heading(19, weight: FontWeight.w700))),
           LinesText(label, style: Figma.body(12, color: Figma.ink)),
         ]),
@@ -366,7 +366,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// A white link card with a tinted icon, as on `main`.
   Widget _row(IconData icon, String title, String subtitle, Color color, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: LinkCard(icon: icon, title: title, subtitle: subtitle, color: color, onTap: onTap),
     );
   }

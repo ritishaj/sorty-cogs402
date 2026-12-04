@@ -85,18 +85,19 @@ class _StatsScreenState extends State<StatsScreen> {
       backgroundColor: Figma.page,
       appBar: pageAppBar(),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Figma.lavenderDark))
+          ? const Center(child: CircularProgressIndicator(color: Figma.forest))
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               children: [
                 const PageHeader('Your impact', subtitle: 'What your finished items add up to', icon: Icons.eco_outlined),
                 _totalCard(),
                 _section('Estimated impact'),
-                _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', const Color(0xFF4C8059)),
-                _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet', Figma.lavenderDark),
-                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L', 'of water saved, if reused',
-                    const Color(0xFF4376BA)),
-                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided, if reused', Figma.orangeText),
+                _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', Figma.leafText),
+                _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet', Figma.forest),
+                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L',
+                    ['of water saved, if reused', ImpactService.showersLabel(_impact.waterLitres)].where((s) => s.isNotEmpty).join(' · '),
+                    Figma.skyText),
+                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided, if reused', Figma.goldText),
                 const SizedBox(height: 4),
                 Text(
                   'Counts items you’ve marked as dropped off, sold, repaired or handed over. ${ImpactService.sourcesText}',
@@ -122,7 +123,7 @@ class _StatsScreenState extends State<StatsScreen> {
       decoration: BoxDecoration(
         gradient: Figma.heroGradient,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
+        boxShadow: Figma.lift,
       ),
       child: Row(children: [
         Expanded(
@@ -197,10 +198,10 @@ class _StatsScreenState extends State<StatsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: Figma.card(Figma.lilac, radius: 18),
+      decoration: Figma.surface(Figma.limeSoft, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.calculate_outlined, color: Figma.lavenderDark, size: 22),
+          const Icon(Icons.calculate_outlined, color: Figma.forest, size: 22),
           const SizedBox(width: 8),
           Expanded(child: Text('How we calculate this', style: Figma.heading(20))),
         ]),
@@ -215,10 +216,10 @@ class _StatsScreenState extends State<StatsScreen> {
   Widget _whyItMatters() {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: Figma.card(Figma.mint, radius: 18),
+      decoration: Figma.surface(Figma.mint, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.eco_outlined, color: Figma.greenText, size: 22),
+          const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
           const SizedBox(width: 8),
           Expanded(child: Text('Why it matters', style: Figma.heading(20))),
         ]),

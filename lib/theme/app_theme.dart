@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
+import 'figma.dart';
 
 class AppTheme {
   AppTheme._();
@@ -32,17 +33,38 @@ class AppTheme {
       // Rounded, floating messages in the app's dark colour.
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF2B1E2F),
+        backgroundColor: AppColors.textPrimary,
         contentTextStyle: GoogleFonts.alegreyaSans(fontSize: 15, color: Colors.white),
-        actionTextColor: const Color(0xFFF5DCE8),
+        actionTextColor: const Color(0xFFD7EF70),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
+      // Cards: no outline, a light shadow (see Figma.surface).
       cardTheme: CardThemeData(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        elevation: 2,
+        shadowColor: const Color(0x3317342A),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         color: AppColors.surface,
+      ),
+      // Pill chips: white with a thin quiet edge; lime fill, no edge, when
+      // picked, like the site's active nav link and `.audience-tag`.
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.white,
+        selectedColor: Figma.lime,
+        side: Figma.fieldSide,
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+        labelStyle: GoogleFonts.alegreyaSans(fontSize: 14, fontWeight: FontWeight.w600, color: Figma.ink),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: Figma.pill,
+          textStyle: GoogleFonts.alegreyaSans(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -50,46 +72,43 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: Figma.pill,
           textStyle: GoogleFonts.alegreyaSans(
             fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
+          foregroundColor: Figma.ink,
+          side: Figma.fieldSide,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: Figma.pill,
           textStyle: GoogleFonts.alegreyaSans(
             fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        // White fields with a thin quiet edge (3:1, WCAG 1.4.11).
         filled: true,
-        fillColor: AppColors.surfaceVariant,
+        fillColor: Colors.white,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(16),
+          borderSide: Figma.fieldSide,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(16),
+          borderSide: Figma.fieldSide,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

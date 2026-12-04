@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:sorty/models/sort_record.dart';
-import 'package:sorty/services/rewards_service.dart';
+import 'package:sorty/services/item_flow.dart';
 
 /// What the owner picked in "Change what you'll do".
 class OptionChoice {
@@ -29,15 +29,8 @@ class ItemChange {
   static const notDoneYet = 'Not done yet';
   static const options = ['Resell', 'Donate', 'Recycle', 'Repair', 'Keep', later];
 
-  /// Why this item can't be changed, or null if it can.
-  static String? lockedReason(SortRecord r) {
-    if (r.deleted) return 'This item was deleted, so it can’t be changed.';
-    if (RewardsService.isCheckedIn(r)) {
-      return 'You checked this in with a QR code and got points for it, so it can’t be changed.';
-    }
-    if (r.isClaimed) return 'Someone has claimed this for pick-up, so it can’t be changed while that’s open.';
-    return null;
-  }
+  /// Why this item can't be changed, or null if it can. See [ItemFlow].
+  static String? lockedReason(SortRecord r) => ItemFlow.changeLockedReason(r);
 
   /// The option the item has now, as one of [options], or null if none yet.
   static OptionChoice? current(SortRecord r) {
@@ -47,9 +40,10 @@ class ItemChange {
     return OptionChoice(r.finalDecision);
   }
 
-  /// What the sheet offers: the options, plus "Not done yet" for an item
-  /// marked done without a check-in.
-  static List<String> choicesFor(SortRecord r) => [if (r.isCompleted) notDoneYet, ...options];
+  /// What the sheet offers. A done item (marked done without a check-in)
+  /// can only be undone with "Not done yet": a sold or donated item can't
+  /// become something else.
+  static List<String> choicesFor(SortRecord r) => ItemFlow.onlyUndo(r) ? const [notDoneYet] : options;
 
   static ({String status, String? decision, bool keepsake}) _target(SortRecord r, OptionChoice c) {
     switch (c.option) {

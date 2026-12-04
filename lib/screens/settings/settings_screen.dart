@@ -1,10 +1,15 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:sorty/models/app_user.dart';
+import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/settings/get_help_screen.dart';
 import 'package:sorty/screens/settings/our_story_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/screens/settings/terms_policies_screen.dart';
 import 'package:sorty/services/auth_service.dart';
+import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
+import 'package:sorty/widgets/nudge_frequency_sheet.dart';
 import 'package:sorty/widgets/soft_ui.dart';
 
 /// Settings, laid out like `main`: big title, uppercase groups, white cards
@@ -24,12 +29,13 @@ class SettingsScreen extends StatelessWidget {
         children: [
           const PageHeader('Settings', subtitle: 'Your impact, help and your account'),
           const GroupLabel('General'),
-          _row(Icons.bar_chart_rounded, 'Your impact', 'Kg saved, hangers freed', const Color(0xFF4C8059),
+          _row(Icons.bar_chart_rounded, 'Your impact', 'Kg saved, hangers freed', Figma.leafText,
               () => _open(context, const StatsScreen())),
-          _row(Icons.auto_stories_outlined, 'Our story', 'Learn about DreamStill', Figma.lavenderDark, () => _open(context, const OurStoryScreen())),
+          _remindersRow(context),
+          _row(Icons.auto_stories_outlined, 'Our story', 'Learn about DreamStill', Figma.forest, () => _open(context, const OurStoryScreen())),
           const GroupLabel('Support'),
-          _row(Icons.help_outline_rounded, 'Get help', 'Contact us for support', const Color(0xFF4376BA), () => _open(context, const GetHelpScreen())),
-          _row(Icons.description_outlined, 'Terms & policies', 'Privacy and terms of service', Figma.orangeText,
+          _row(Icons.help_outline_rounded, 'Get help', 'Contact us for support', Figma.skyText, () => _open(context, const GetHelpScreen())),
+          _row(Icons.description_outlined, 'Terms & policies', 'Privacy and terms of service', Figma.goldText,
               () => _open(context, const TermsPoliciesScreen())),
           const GroupLabel('Account'),
           _row(Icons.logout_rounded, 'Log out', 'Sign out of your account', const Color(0xFFB3261E), () => _showLogoutDialog(context)),
@@ -42,8 +48,31 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  static AppUser? get _user => MainNavigation.navigationKey.currentState?.currentUser;
+
+  Widget _remindersRow(BuildContext context) {
+    Widget row(AppUser? u) => _row(Icons.notifications_active_outlined, 'Clear-out reminders',
+        NudgeFrequency.describe(u?.nudgeFrequency ?? NudgeFrequency.seasonal), Figma.coralText, () => _changeReminders(context));
+    final listenable = MainNavigation.navigationKey.currentState?.userListenable;
+    if (listenable == null) return row(null);
+    return ValueListenableBuilder<AppUser>(valueListenable: listenable, builder: (_, u, __) => row(u));
+  }
+
+  Future<void> _changeReminders(BuildContext context) async {
+    final user = _user;
+    final picked = await NudgeFrequencySheet.show(context, current: user?.nudgeFrequency);
+    if (picked == null || !context.mounted) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? user?.uid;
+    final saved = uid != null && await UserService.saveNudgeFrequency(uid, picked);
+    if (user != null) MainNavigation.navigationKey.currentState?.forceRebuildAllScreens(user.copyWith(nudgeFrequency: picked));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(saved ? 'Clear-out reminders: ${NudgeFrequency.label(picked)}' : 'Couldn’t save that. Try again in a moment.'),
+    ));
+  }
+
   Widget _row(IconData icon, String title, String subtitle, Color color, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: 12),
         child: LinkCard(icon: icon, title: title, subtitle: subtitle, color: color, onTap: onTap),
       );
 

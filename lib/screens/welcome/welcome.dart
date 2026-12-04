@@ -33,7 +33,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 const SizedBox(height: 16),
                 Semantics(header: true, child: Text('Welcome to Sorty', style: Figma.heading(30, weight: FontWeight.w700))),
                 const SizedBox(height: 4),
-                Text('by DreamStill', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                Text('by DreamStill', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
                 const SizedBox(height: 32),
                 Container(
                   padding: const EdgeInsets.all(24),
@@ -49,7 +49,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   onPressed: () => setState(() => isSignUpForm = !isSignUpForm),
                   child: Text(
                     isSignUpForm ? 'Already have an account? Sign In' : 'Need an account? Sign Up',
-                    style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700),
+                    style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700),
                   ),
                 ),
               ],

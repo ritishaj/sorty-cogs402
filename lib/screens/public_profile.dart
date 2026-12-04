@@ -19,11 +19,11 @@ class PersonAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = profile;
     final fallback = Container(
-      color: Figma.lilac,
+      color: Figma.limeSoft,
       alignment: Alignment.center,
       child: p == null
-          ? Icon(Icons.person_outline_rounded, size: size * 0.55, color: Figma.lavenderDark)
-          : Text(p.name.characters.first.toUpperCase(), style: Figma.heading(size * 0.45, color: Figma.lavenderDark, weight: FontWeight.w700)),
+          ? Icon(Icons.person_outline_rounded, size: size * 0.55, color: Figma.forest)
+          : Text(p.name.characters.first.toUpperCase(), style: Figma.heading(size * 0.45, color: Figma.forest, weight: FontWeight.w700)),
     );
     return ExcludeSemantics(
       child: SizedBox(
@@ -68,7 +68,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         future: _profile,
         builder: (context, profileSnap) {
           if (profileSnap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: Figma.lavenderDark));
+            return const Center(child: CircularProgressIndicator(color: Figma.forest));
           }
           final p = profileSnap.data;
           final name = p?.name ?? PublicProfile.anonymous;
@@ -119,9 +119,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                           width: double.infinity,
                           child: FilledButton.icon(
                             onPressed: widget.onMessage,
-                            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Figma.lavenderDark, padding: const EdgeInsets.symmetric(vertical: 12)),
+                            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Figma.forest, padding: const EdgeInsets.symmetric(vertical: 12)),
                             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-                            label: Text('Message', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                            label: Text('Message', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
                           ),
                         ),
                       ],

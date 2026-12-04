@@ -1,21 +1,25 @@
 # Sorty changelog: the whole `PICOGS402_NEW` branch, mapped to the research
 
-This is the full record of every change on the branch `PICOGS402_NEW`, from its first commit on 29 October 2026 to the work of 3 December (`737efcf` and after) 2026. Each change is tied to the app's goals and to the research documents.
+This is the full record of every change on the branch `PICOGS402_NEW`, from its first commit on 29 October 2026 to the uncommitted work of 4 December 2026 (after `63e99a3`). Each change is tied to the app's goals and to the research documents.
 
 It's written so that a relationship map can be built from it:
 
-- Every change has a fixed ID (`CH-001` to `CH-146`).
+- Every change has a fixed ID (`CH-001` to `CH-179`).
 - Every research item has a code, defined in section 2.
 - Each change's **Maps to** cell is a semicolon-separated list of codes.
 - Section 5 lists, for every code, the changes that map to it. It's generated from the catalogue, so the two always agree.
 - [changelog-edges.csv](changelog-edges.csv) holds the same links as rows (`change, commit, date, code, relation`), ready to import into a graph tool.
 
-**Last updated:** 3 December 2026. **Base:** `main` at `4241c4e`.
+**Last updated:** 4 December 2026. **Base:** `main` at `4241c4e`.
+
+**Paths.** On 4 December the documents moved into folders (CH-179; see [../README.md](../../README.md)). Paths in the catalogue are as they were when each change was made, so older entries say `docs/research-feature-plan.md` where the file is now `docs/research/research-feature-plan.md`.
 
 **Companion documents:**
 
 - [branch-changelog.md](branch-changelog.md): the shorter, date-ordered record of what changed and why.
-- [audit-2026-12-02.md](audit-2026-12-02.md): the app compared with the Proposed Changes and the to-do list on 2 December.
+- [audit-2026-12-02.md](../reviews/audit-2026-12-02.md): the app compared with the Proposed Changes and the to-do list on 2 December.
+- [dreamstill-brand.md](../design/dreamstill-brand.md): the DreamStill palette, card style and language, and how the app uses them.
+- [figma-wireframe-features.md](../design/figma-wireframe-features.md): the 15 Figma wireframes, screen by screen, compared with the app.
 
 ## Contents
 
@@ -53,6 +57,8 @@ For a map, treat each of these as a kind of node:
 | UI-flow comparison row | `UF-…`, e.g. `UF-S7` | 2.9 |
 | Evidence correction | `EC-E1`–`EC-E10` | 2.10 |
 | Participant | `P1`–`P8` | 2.11 |
+| Figma wireframe screen | `FW-01`–`FW-15`, `FW-NAV`, `FW-VIS` | 2.12 |
+| DreamStill website element | `DS-PAL`, `DS-UI`, `DS-LANG` | 2.13 |
 
 ### 1.2 Kinds of link
 
@@ -104,7 +110,7 @@ The goals are drawn from the research plan's "big idea" (closing the gap between
 
 ### 2.3 Themes and facets (T)
 
-From the [five-theme analysis (corrected)](thematic-analysis-2026-11-25%20-%205%20themes%20-%20corrected.md). Counts are participants and codes.
+From the [five-theme analysis (corrected)](../research/thematic-analysis/thematic-analysis-2026-11-25%20-%205%20themes%20-%20corrected.md). Counts are participants and codes.
 
 | Code | Theme or facet | Participants |
 |---|---|---|
@@ -155,7 +161,7 @@ From the [five-theme analysis (corrected)](thematic-analysis-2026-11-25%20-%205%
 
 ### 2.5 Barriers and behaviour change techniques (RB, BCT)
 
-From the [research plan](research-feature-plan.md).
+From the [research plan](../research/research-feature-plan.md).
 
 | Code | Barrier | Techniques (BCT) | Plan's sources |
 |---|---|---|---|
@@ -187,7 +193,7 @@ From the [research plan](research-feature-plan.md).
 
 ### 2.6 To-dos and open decisions (TD)
 
-From the [corrected to-do list](todo-list%20-%20corrected.md). The status is as of 3 December; section 6.1 gives the changes behind each one.
+From the [corrected to-do list](../planning/todo-list%20-%20corrected.md). The status is as of 4 December; section 6.1 gives the changes behind each one.
 
 | Code | To-do | Participants |
 |---|---|---|
@@ -224,7 +230,7 @@ From the [corrected to-do list](todo-list%20-%20corrected.md). The status is as 
 
 ### 2.7 Review plan items (RV, S10)
 
-From the [review and change plan](sorty-review-and-change-plan.md).
+From the [review and change plan](../planning/sorty-review-and-change-plan.md).
 
 **Honesty problems (A)**
 
@@ -301,7 +307,7 @@ From the [review and change plan](sorty-review-and-change-plan.md).
 
 ### 2.8 Proposed Changes (PC)
 
-In the order of the table in [audit-2026-12-02.md](audit-2026-12-02.md), section 5.
+In the order of the table in [audit-2026-12-02.md](../reviews/audit-2026-12-02.md), section 5.
 
 | Code | Proposed Change | Code | Proposed Change |
 |---|---|---|---|
@@ -324,7 +330,7 @@ In the order of the table in [audit-2026-12-02.md](audit-2026-12-02.md), section
 
 ### 2.9 UI-flow comparison rows (UF)
 
-Rows of [ui-flow-comparison.md](ui-flow-comparison.md), written `UF-` plus the row ID. Only the rows used here are listed.
+Rows of [ui-flow-comparison.md](../reviews/ui-flow-comparison.md), written `UF-` plus the row ID. Only the rows used here are listed.
 
 | Code | Row |
 |---|---|
@@ -348,7 +354,7 @@ Rows of [ui-flow-comparison.md](ui-flow-comparison.md), written `UF-` plus the r
 
 ### 2.10 Evidence corrections (EC)
 
-From [evidence-change-log.md](evidence-change-log.md). They changed what the research documents claim, so they change which participants support a change.
+From [evidence-change-log.md](../research/evidence-change-log.md). They changed what the research documents claim, so they change which participants support a change.
 
 | Code | Correction |
 |---|---|
@@ -367,11 +373,45 @@ From [evidence-change-log.md](evidence-change-log.md). They changed what the res
 
 P1–P8 are the eight interview participants. Per EC-E10, P8 is the project user.
 
+### 2.12 Figma wireframe screens (FW)
+
+From the Figma file "Sorty app screens" ("Sorty wireframes (based on interview codes, RQ2 prototype feedback)"), written up in [figma-wireframe-features.md](../design/figma-wireframe-features.md). Each screen cites the interview codes behind it; a change mapped to a screen applies something that screen shows.
+
+| Code | Screen | What it adds or changes | Participants cited in that section of the write-up |
+|---|---|---|---|
+| FW-NAV | Bottom tabs | Home · Sort · Impact · Community · Profile; Impact gets its own tab | P8 |
+| FW-01 | Home | "Every garment deserves a next best life"; sort card "Takes about a minute"; optional goal per clear-out; seasonal nudge | P4, P5, P6, P7, P8 |
+| FW-02 | Sort ("Add a garment", step 1 of 2) | Step counter, damage chips with sizes, +10 points per sort | P4, P5, P6, P7 |
+| FW-03 | Result | "Go with Donate" / "Try something else"; "Needed nearby"; a "when it fits" line per option; name the item | P4, P5, P6, P7, P8 |
+| FW-04 | Drop-off plan | Trip and walking time, opening hours, change a stop, split over two days, "+50 pts when you check in", choice of calendar | P4, P5, P6, P7, P8 |
+| FW-05 | Check-in and follow-up | Wallet points card, planned-day bonus | P4, P5, P7, P8 |
+| FW-06 | Impact | Comparisons such as "≈ 30 showers"; where items went, by store; CO₂ in the details | P4, P5, P6, P8 |
+| FW-07 | Profile and rewards | Ways to earn, opt-in friends leaderboard, wallet card | P5, P7, P8 |
+| FW-08 | Community | "Needed nearby", Events, Up for Grabs; tokens; "N going" | P4, P5, P7, P8 |
+| FW-09 | My closet | "My closet"; hangers freed; filters All, In my bag, Done, Kept; edit details | P4, P5, P6 |
+| FW-10 | Notification settings | Frequency, time of day, phone or email, switches per type | P5, P6, P7, P8 |
+| FW-11 | Up for Grabs | Size filter, friends-only items, tokens | P4, P5, P7, P8 |
+| FW-12 | Claim with a token | 48-hour hold, pickup time slots | P4, P5, P7, P8 |
+| FW-13 | Onboarding step 1 (the write-up covers steps 1–3 together) | "Sorty is for…", clear out slowly, branding from the start | P5, P6, P7, P8 |
+| FW-14 | Onboarding step 2 | The plan: stops, a day, a reminder | P5, P6, P7, P8 |
+| FW-15 | Onboarding step 3 | Pick a nudge frequency now, change it later | P5, P6, P7, P8 |
+| FW-VIS | Visual spec | Inter, lime and cream, 16px corners, 1px outlines, no shadows | — |
+
+### 2.13 DreamStill website (DS)
+
+From dreamstill.ca (`/`, `/about`, `/sorty` and its stylesheet), read 3 December, written up in [dreamstill-brand.md](../design/dreamstill-brand.md).
+
+| Code | Element | What it is |
+|---|---|---|
+| DS-PAL | Palette | The site's CSS colours: forest, ink, cream, paper, lime, leaf, coral, mint, sky, pink, gold, lavender |
+| DS-UI | Cards and UI elements | Ink outlines, hard offset shadows, pills, coral-dot eyebrows, lime status badges, the pink corner circle |
+| DS-LANG | Language | "Every garment deserves a next best life", "Sort better, waste less", "next best life", the site's tone |
+
 ---
 
 ## 3. Commit timeline
 
-17 commits on the branch since `main` (`4241c4e`), plus uncommitted work.
+18 commits on the branch since `main` (`4241c4e`), plus uncommitted work.
 
 | # | Commit | Date | Author | Message | Files | What it actually contains |
 |---|---|---|---|---|---|---|
@@ -392,7 +432,8 @@ P1–P8 are the eight interview participants. Per EC-E10, P8 is the project user
 | 15 | `7b94586` | 2 Dec | Anuj Kulkarni | "git push documentation" | 19 | Research documents committed, including participant data |
 | 16 | `ea09a34` | 3 Dec | Anuj Kulkarni | "Proposed-changes pass: sort, result, community, location and layout fixes" | 45 | Small and medium Proposed Changes, brands, map pop-up, equal boxes |
 | 17 | `737efcf` | 3 Dec | Anuj Kulkarni | "Large changes: item changes, claim handover, profiles, chat; goals and fixes" | 34 | Large changes: change an option, claim handover, public profiles, chat; accessibility fixes; goal of 1 and season goals; honest "working out" step |
-| — | uncommitted | 3 Dec | — | — | 2 | Equal-height option tiles on the result |
+| 18 | `63e99a3` | 3 Dec | Anuj Kulkarni | "Result: equal-height option tiles; shorter Repair text" | 4 | Equal-height option tiles on the result (CH-146), and the changelog |
+| — | uncommitted | 3–4 Dec | — | — | 66 (57 changed, 9 new) | DreamStill palette, language and card style; Figma wireframes documented and the ready changes applied; one stage per item; onboarding and clear-out reminders; borderless cards; documents reorganised into folders (CH-147 to CH-179) |
 
 ---
 
@@ -640,11 +681,84 @@ The commit message says only that UI and layouts changed while keeping every flo
 | CH-144 | Tests for season goals, goal targets and bonus, saved period, nudge hiding, the new step's wording and the export helpers | `test/rewards_service_test.dart` (+5), `test/sort_flow_test.dart`, `study/test_export_study_data.py` (+1). The Home goal card isn't tested: Home needs a signed-in user | Cover the new behaviour | G10 |
 | CH-145 | My clothes: the clear-out bag card sits just above the tab bar and stays pinned while the items scroll behind it | `my_sorts.dart`: card moved into a `Stack` over the grid, with elevation; grid bottom padding grows by the card's height; `MySortsScreen(records:)` for tests; new pinned-card test in `test/layout_test.dart` | Your request; keep the bag in reach while scrolling | G2; G8; T3d; BCT-07 |
 
-### 4.18 Uncommitted (3 Dec): equal option tiles
+### 4.18 `63e99a3` (3 Dec): equal option tiles
 
 | ID | Change | Technical detail | Why | Maps to |
 |---|---|---|---|---|
 | CH-146 | Result: the five option tiles are the same height. Descriptions shortened to about two lines each; Repair went from about five lines to two ("Mend it with a tailor, or at a repair café where volunteers help.") | `sort_result.dart`: descriptions in `LinesText` (2 lines), impact line 1 line; the selected tile's padding drops 1 px to offset its 2 px border; new equal-height test in `test/layout_test.dart` | Your request: the Repair tile was bloated. The fabric-shaver tip still shows under "Why this decision" when pilling is entered | G8; G1; T3a; UF-N12 |
+
+### 4.19 Uncommitted (3 Dec): DreamStill palette and language
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-147 | The whole app uses the dreamstill.ca palette in place of the purple and lilac one: forest green for buttons and links, dark ink text, cream page, lime highlights, and coral, gold, pink, sky, mint and lavender for tiles. Each pastel has a darker shade for text | `lib/theme/figma.dart`: brand colours (`forest #064D3B`, `ink #17342A`, `lime #D7EF70`, `leaf`, `coral`, `gold`, `pink`), surfaces (`page #FFF9ED`, `paper`, `field`, `skeleton`), pale tiles (`limeSoft`, `mint`, `sky`, `pinkSoft`, `goldSoft`, `lavenderSoft`) and text shades (`inkSoft`, `muted`, `leafText`, `skyText`, `goldText`, `coralText`, `pinkText`, `lavenderText`); `app_colors.dart` points its old names at them; about 40 screens had hard-coded colours (`#4C8059`, `#4376BA`, `lavenderDark`, `orangeText`, `greenText`) replaced by tokens | Your request: the app is based on the DreamStill website. The pastels are backgrounds only; every text shade reaches 4.5:1 on white, the page and its own tile | S10-2; OC-8; G8; DS-PAL; FW-VIS; P6 |
+| CH-148 | Each option has its own colour, the same everywhere: Resell leaf green, Donate sky blue, Recycle gold, Repair coral, Keep lavender | `Figma.decision()`; `sort_result.dart` `decisionColor` | One colour per outcome; white text on each is above 5:1, so the result card still reads | G8; G1; DS-PAL |
+| CH-149 | Contrast checks cover the new colours | `test/contrast_test.dart` rewritten for the tokens. A pair for `inkSoft` on pink failed; nothing uses it, so the test now checks ink on pink and `inkSoft` on `pinkSoft` | Keep every text and background pair at WCAG AA | G8; G10 |
+| CH-150 | The site's wording: the start screen says "Every garment deserves a next best life." and "Sort better, waste less."; "second life" became "next best life" on the Home hero, the Community intro and the share text | `welcome/start.dart`, `home.dart`, `community_hub.dart`, `share_screen.dart` | Your request to reuse the site's language | S10-2; OC-8; DS-LANG; FW-01; P6 |
+| CH-151 | Brand document: how each site colour maps to the app, the rules for using them, the site's tone and phrases, and the site's own figures, which disagree between pages (4,000+ garments, 2,500+ lbs, 500+ participants) | New `docs/dreamstill-brand.md` | Record the mapping; stop unchecked figures being copied into the app | G6; G7; DS-PAL; DS-LANG; DS-UI |
+
+### 4.20 Uncommitted (3 Dec): the website's card and UI style (outlines replaced on 4 Dec)
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-152 | Cards, buttons, chips and fields took the site's look: pill buttons, lime selected chips, a coral dot before group labels, white fields, a lime pill behind the current tab and a raised forest Sort button. At first cards also had dark ink outlines and a hard offset shadow; **those were replaced by CH-175** | `figma.dart`: `pill`, `secondaryButton`, `card()`; `soft_ui.dart`: `StatusPill`, `CornerBlob`, `GroupLabel` with a coral dot, `PressableCard` (sinks while pressed, still under reduced motion), `TagChip`, `softInput`, `primaryButton`; `app_theme.dart` button, chip, input, card and snackbar themes; `main_navigation.dart` bar | Your request to follow the website's cards and UI elements | G8; S10-2; OC-8; DS-UI |
+| CH-153 | Home's green "Ready to sort your clothes?" card: the elements sit flush with the card. A pink circle peeks over the top-right corner, a "Give it a next best life" pill sits top left, the heading leaves room for the circle, and the button is cream with dark text | `home.dart` `_SortHero`: `CornerBlob(size: 120)`, `StatusPill`, heading padded 56 px on the right, `mainAxisSize.min` | Your request: the elements weren't flush with the box | G8; DS-UI; S10-2 |
+| CH-154 | Tests load the extra-bold font weight used by buttons | `test/flutter_test_config.dart` preloads weight 800; `accessibility_test.dart` maps it to Roboto Bold | Font loading timed out in tests | G10 |
+
+### 4.21 Uncommitted (3–4 Dec): the Figma wireframes read and documented
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-155 | All 15 wireframes in "Sorty app screens" are written up: what each screen shows, the interview codes it cites, how it differs from the app, the new features it implies, the decisions it needs and its visual spec | New `docs/figma-wireframe-features.md`, `docs/figma/wireframes-overview.png`; read from the `.fig` export `docs/design/wireframes/Sorty app screens.fig` (untracked), because the Figma site refuses automated access | Your request: document the features in the screens without building them | G7; FW-NAV; FW-01; FW-02; FW-03; FW-04; FW-05; FW-06; FW-07; FW-08; FW-09; FW-10; FW-11; FW-12; FW-13; FW-14; FW-15; FW-VIS |
+
+### 4.22 Uncommitted (4 Dec): wireframe changes that needed no decision
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-156 | "Wanted" became "Needed": the Community segment, and "Needed by N sample organizations" on the result. Not "Needed nearby": Community isn't sorted by distance | `community.dart`, `demo_wishlists.dart` (`wantedLabel`) | Wireframes 3 and 8; participants misread "Wanted". A test (`community_bag_test.dart`) forbids "nearby" there | FW-03; FW-08; T2b; G6; ~PC-13; P7; P8 |
+| CH-157 | "My clothes" became "My closet": the tab, the Home tile, the page title and messages | `main_navigation.dart`, `home.dart`, `my_sorts.dart`, `sort_result.dart` | Wireframes 9 and the tab bar | FW-09; FW-NAV; G8; T3e |
+| CH-158 | The accept button reads "Go with Donate" (or the chosen option), and "I’ll keep it" for Keep. "Not quite right" stays, because it opens the feedback form | `sort_result.dart` `_acceptLabel`; labels in the tests | Wireframe 3; gentler wording | FW-03; TD-03; PC-12; G8; T3e; P5 |
+| CH-159 | Home sort card: "Takes about a minute." added. The 4 December wording "Snap a photo of something you’re done with and we’ll suggest…" implied photos drive the advice, so it now reads "Tell us about something you’re done with and we’ll suggest what to do with it. Takes about a minute." | `home.dart` `_SortHero` | Wireframe 1. Photos aren't assessed, so the wireframe's "Snap a photo" isn't used | FW-01; G8; G6; RV-A2; T2c |
+| CH-160 | Sort screen: "Step 1 of 2 · Photos of both sides, then a few details." | `sort_clothes.dart` | Wireframe 2; say how long it is | FW-02; G8; T3a |
+| CH-161 | Clear-out bag plan card: "+50 pts for each item you check in." | `clear_out_bag.dart`, from `RewardsService.pointsCheckIn` | Wireframe 4; say what checking in earns | FW-04; G4; T4d; BCT-11; TD-15 |
+| CH-162 | Your impact: water saved also shows "≈ N showers" (65 L a shower), with the source added to "How we calculated this" | `impact_service.dart`: `litresPerShower`, `showersLabel()`, US EPA WaterSense in `sourcesText`; `stats_screen.dart` | Wireframe 6: comparisons make kg and litres easy to picture | FW-06; TD-14; G4; G6; T4a; T4b; BCT-10; RV-R10; P5; P8 |
+| CH-163 | My closet opens with "N hangers freed up · from M items you sorted" | `my_sorts.dart`, `ImpactService.hangersFreed` | Wireframe 9 | FW-09; G4; T4a; BCT-12 |
+| CH-164 | The wireframe document lists what was applied and why "nearby" and the damage chips weren't | `docs/figma-wireframe-features.md` "Applied so far" | Record it | G7 |
+
+### 4.23 Uncommitted (4 Dec): each item is in one stage, so flows can't collide
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-165 | Every item is in exactly one stage (undecided, decide later, planned, handover, kept, done, deleted), and only that stage's actions are offered | New `lib/services/item_flow.dart` (`ItemStage`, `ItemFlow.stage`, `changeLockedReason`, `onlyUndo`, `inBag`, `canMarkDone`, `canList`, `canEditDetails`, `canRename`, `canDelete`, `canBeClaimed`); `item_change.dart` delegates to it | Your request: a sold item could still be edited and changed, and accepting one option didn't close the others | G10; G7; G2; T3c |
+| CH-166 | A done item (sold, donated, recycled, repaired) can only be undone with "Not done yet?", not switched to another option. Checked-in and handed-over items can't change at all | `ItemChange.choicesFor`; `my_sorts.dart`: the button reads "Not done yet?" and the sheet's heading and text change | It really left the house, or it didn't; switching would corrupt the record | G7; G6; T3c; T4c |
+| CH-167 | Item page: "I dropped it off" only for planned items in the bag; the Up for grabs switch only for planned items; type, size and colour freeze once done or claimed (the name can always change); each handler checks again | `my_sorts.dart` `SortDetailScreen`, `_EditSheet(lockDetails:)` | They set the item's impact and what a claimer expects | G7; G5; G10; T5c |
+| CH-168 | A claimed item leaves the clear-out bag, so it can't be dropped off elsewhere or checked in for points. Kept, done or deleted items with an old "listed" flag no longer show in Up for grabs. A claim is refused unless the item is listed, planned and not the claimer's own | `sort_record.dart` `inBag`, `onBoard`; `claim_service.dart` transaction uses `ItemFlow.canBeClaimed` | Two flows could act on the same item | G5; G2; T5c; T5d; RV-B7; RV-R13 |
+| CH-169 | Result screen: after "Decide later", the other options, offering and "Not quite right" close, with the note "offering it is paused"; after accepting, the option is fixed; a done item can't be offered; Keep clears a wishlist offer | `sort_result.dart`: `_decided`, `_canPickOption`, `_canOffer`, `_canComplete`; handlers guarded | Accepting one option should close the others | G7; G1; T3c; RV-R4 |
+| CH-170 | Tests for stages, locks, the item page and the result screen | New `test/item_flow_test.dart` (16 tests) | Cover the new behaviour | G10 |
+
+### 4.24 Uncommitted (4 Dec): onboarding and clear-out reminders
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-171 | Three short steps after sign-up, shown once: "Tell us about it. Sorty suggests its next best life." (for anyone who wants to clear out slowly; not the wireframe's "Snap it", because photos aren't assessed), "Get a plan you can actually follow." and "Make it yours." Skip on every step goes to Home; "Start sorting" opens the Sort tab. If the app closes part-way, they show again next launch. Signing in to an existing account never shows them | New `lib/screens/welcome/onboarding.dart`; `main_navigation.dart` shows it in place of the tabs; `auth_service.dart` `justSignedUp` and `UserService.markNeedsOnboarding`; `finishOnboarding` saves `needsOnboarding: false` and `onboardedAt` | Wireframes 13–15; your choice of "after sign-up, first run only" | S10-3; FW-13; FW-14; FW-15; OC-2; OC-10; S10-2; G8; G6; RV-A2; RB2; P1; P5; P6; P7; P8 |
+| CH-172 | Step 3 asks how often to be nudged: Seasonal (default), Quarterly, Monthly or Off. After "Not now" or a goal, Home's clear-out prompt stays away until the next month, quarter or season (and at least until a running goal ends). Off removes it, though a running goal still shows. Accounts with no choice keep the 7-day rule. The small card now says "No clear-out goal right now" | `app_user.dart`: `nudgeFrequency`, `NudgeFrequency` (`nextAfter`, `nextSeasonStart`), `ClearOutGoal.hidesNudgeFor`; `home.dart` `_goalOrNudge`, `_nudgeOff` | Your choice: the answer drives the Home prompt. Nothing is sent by push or email | FW-15; FW-10; ~TD-D2; T5e; T3e; BCT-04; RB2; G2; P4; P8 |
+| CH-173 | Settings has a "Clear-out reminders" row showing the current choice; it opens a sheet to change it, and Home updates straight away | `settings_screen.dart`; new `lib/widgets/nudge_frequency_sheet.dart`; `UserService.saveNudgeFrequency`; `MainNavigation.userListenable` | Wireframe 10: change it later | FW-10; T3e; T5e; G8 |
+| CH-174 | Tests for the frequencies, prompt timing, onboarding steps, Skip, first run and the Settings sheet | New `test/onboarding_test.dart` (13 tests) | Cover the new behaviour | G10 |
+
+### 4.25 Uncommitted (4 Dec): borderless cards
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-175 | Hard outlines are gone. Cards are set apart by spacing, a light blurred shadow and subtle fills: white or pastel cards lift off the page, tiles inside them are flat fills, buttons and pills have no outline, the tab bar is white with a soft shadow above it, the Home hero has no outline, and the result's selected option is a flat lime tile with a filled radio | `figma.dart`: `Figma.surface()` replaces `sticker()`, `lift` and `liftSmall` replace `hardShadow`, `pill` has no side, `card()` has no outline; `inkSide`, `softSide` and `stroke` removed; `soft_ui.dart`, `app_theme.dart` (cards elevation 2); outlines removed in about 30 screens, including info boxes, chat rows and bubbles, badges and photo slots | Your request: "remove hard background borders … proper spacing, light elevation and subtle background fills". A deliberate move away from the site's outlined style | G8; FW-VIS; !DS-UI |
+| CH-176 | Controls keep a thin, quiet edge: text fields, unselected chips and outlined buttons. Selected chips are a lime fill with no edge | `Figma.edge #7F8D85`, `fieldSide`, `chipSide(selected)`; 5 new edge pairs in `test/contrast_test.dart` | WCAG 1.4.11 asks for a 3:1 boundary on controls; a white field on the cream page is 1.05:1 | G8; G10 |
+| CH-177 | More space between stacked cards: Settings and Profile rows 10 → 12 px, the Rewards badge grid 10 → 12 px | `settings_screen.dart`, `profile_page.dart`, `rewards_screen.dart` | Without outlines, gaps separate the cards | G8 |
+| CH-178 | Brand document's card section rewritten for the borderless style; the wireframe document's shadow notes updated | `docs/dreamstill-brand.md` §1b, `docs/figma-wireframe-features.md` | Record it | G7 |
+
+### 4.26 Uncommitted (4 Dec): documents organised into folders
+
+| ID | Change | Technical detail | Why | Maps to |
+|---|---|---|---|---|
+| CH-179 | The 34 files in `docs/` are grouped into `research/` (plan, transcripts, coding, thematic analyses, evidence log), `planning/` (to-do list and its screenshots, review and change plan, roadmap), `reviews/` (audits and comparisons), `changelog/` and `design/` (brand, wireframe write-up, original Figma frames, new wireframes). A new `docs/README.md` says what each file is and where to start. File names are unchanged | Tracked files moved with `git mv`; every relative link in the documents rewritten (about 70); the comment in `lib/theme/figma.dart` updated. One link was already broken: `reviews/sorty-audit.md` points to `result_screen.dart`, deleted in CH-001 | Your request: organise the folder. Participant data now sits together in `research/`, which makes it easier to protect | G7; G9; G10 |
 
 ## 5. Indexes: which changes map to each code
 
@@ -654,16 +768,16 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 
 | Code | Item | Supports | Partly | Works against | Total |
 |---|---|---|---|---|---|
-| G1 | Decide: help people choose a sensible destination for each item, with reasons they can… | CH-002, CH-003, CH-004, CH-005, CH-020, CH-021, CH-041, CH-049, CH-050, CH-053, CH-056, CH-075, CH-076, CH-096, CH-108, CH-111, CH-112, CH-113, CH-122, CH-123, CH-128, CH-146 | — | — | 22 |
-| G2 | Follow through: turn a decision into a finished drop-off, sale, gift or keep | CH-006, CH-019, CH-022, CH-023, CH-024, CH-030, CH-034, CH-045, CH-054, CH-069, CH-103, CH-104, CH-110, CH-112, CH-128, CH-131, CH-140, CH-145 | — | — | 18 |
+| G1 | Decide: help people choose a sensible destination for each item, with reasons they can… | CH-002, CH-003, CH-004, CH-005, CH-020, CH-021, CH-041, CH-049, CH-050, CH-053, CH-056, CH-075, CH-076, CH-096, CH-108, CH-111, CH-112, CH-113, CH-122, CH-123, CH-128, CH-146, CH-148, CH-169 | — | — | 24 |
+| G2 | Follow through: turn a decision into a finished drop-off, sale, gift or keep | CH-006, CH-019, CH-022, CH-023, CH-024, CH-030, CH-034, CH-045, CH-054, CH-069, CH-103, CH-104, CH-110, CH-112, CH-128, CH-131, CH-140, CH-145, CH-165, CH-168, CH-172 | — | — | 21 |
 | G3 | Convenience: make the nearest suitable route easy to find and use | CH-008, CH-009, CH-010, CH-022, CH-033, CH-077, CH-104, CH-106, CH-110, CH-116 | — | — | 10 |
-| G4 | Motivation and return: visible, believable results and proportionate rewards | CH-003, CH-006, CH-007, CH-025, CH-026, CH-029, CH-036, CH-063, CH-064, CH-077, CH-105, CH-140, CH-141 | — | — | 13 |
-| G5 | Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel opt… | CH-009, CH-011, CH-012, CH-026, CH-032, CH-033, CH-044, CH-062, CH-066, CH-078, CH-079, CH-082, CH-083, CH-095, CH-106, CH-109, CH-118, CH-131, CH-132, CH-133, CH-134 | — | — | 21 |
-| G6 | Honesty: never claim the app does something it doesn't, and source every figure | CH-002, CH-006, CH-007, CH-018, CH-021, CH-024, CH-029, CH-049, CH-053, CH-058, CH-059, CH-060, CH-061, CH-063, CH-064, CH-066, CH-075, CH-076, CH-081, CH-096, CH-113, CH-116, CH-124, CH-141, CH-142 | — | CH-087, CH-122 | 27 |
-| G7 | Research data integrity: record what participants actually chose and did, completely an… | CH-004, CH-005, CH-006, CH-012, CH-013, CH-014, CH-016, CH-017, CH-024, CH-027, CH-028, CH-030, CH-031, CH-034, CH-039, CH-040, CH-041, CH-042, CH-044, CH-046, CH-048, CH-049, CH-052, CH-055, CH-057, CH-070, CH-094, CH-107, CH-108, CH-109, CH-111, CH-115, CH-120, CH-123, CH-128, CH-129, CH-130, CH-143 | — | — | 38 |
-| G8 | Accessibility and usability: readable, reachable and understandable for everyone, on sm… | CH-008, CH-015, CH-036, CH-050, CH-051, CH-053, CH-054, CH-056, CH-065, CH-066, CH-067, CH-068, CH-071, CH-072, CH-073, CH-074, CH-084, CH-085, CH-086, CH-088, CH-090, CH-091, CH-092, CH-098, CH-099, CH-100, CH-101, CH-102, CH-103, CH-114, CH-115, CH-117, CH-123, CH-124, CH-125, CH-126, CH-136, CH-137, CH-139, CH-142, CH-145, CH-146 | — | — | 42 |
-| G9 | Privacy and security: people see only what they should; no secrets or personal data exp… | CH-029, CH-031, CH-035, CH-038, CH-043, CH-048, CH-078, CH-079, CH-083, CH-095, CH-097, CH-116, CH-119, CH-131, CH-132, CH-134, CH-135 | — | CH-085, CH-094 | 19 |
-| G10 | Reliability, performance and maintainability: saves don't fail silently, the app starts… | CH-001, CH-014, CH-027, CH-035, CH-037, CH-046, CH-047, CH-052, CH-055, CH-057, CH-071, CH-074, CH-080, CH-089, CH-090, CH-091, CH-093, CH-121, CH-127, CH-129, CH-138, CH-139, CH-144 | — | — | 23 |
+| G4 | Motivation and return: visible, believable results and proportionate rewards | CH-003, CH-006, CH-007, CH-025, CH-026, CH-029, CH-036, CH-063, CH-064, CH-077, CH-105, CH-140, CH-141, CH-161, CH-162, CH-163 | — | — | 16 |
+| G5 | Safe, useful community exchange: wishlists, Up for grabs, events and tips that feel opt… | CH-009, CH-011, CH-012, CH-026, CH-032, CH-033, CH-044, CH-062, CH-066, CH-078, CH-079, CH-082, CH-083, CH-095, CH-106, CH-109, CH-118, CH-131, CH-132, CH-133, CH-134, CH-167, CH-168 | — | — | 23 |
+| G6 | Honesty: never claim the app does something it doesn't, and source every figure | CH-002, CH-006, CH-007, CH-018, CH-021, CH-024, CH-029, CH-049, CH-053, CH-058, CH-059, CH-060, CH-061, CH-063, CH-064, CH-066, CH-075, CH-076, CH-081, CH-096, CH-113, CH-116, CH-124, CH-141, CH-142, CH-151, CH-156, CH-159, CH-162, CH-166, CH-171 | — | CH-087, CH-122 | 33 |
+| G7 | Research data integrity: record what participants actually chose and did, completely an… | CH-004, CH-005, CH-006, CH-012, CH-013, CH-014, CH-016, CH-017, CH-024, CH-027, CH-028, CH-030, CH-031, CH-034, CH-039, CH-040, CH-041, CH-042, CH-044, CH-046, CH-048, CH-049, CH-052, CH-055, CH-057, CH-070, CH-094, CH-107, CH-108, CH-109, CH-111, CH-115, CH-120, CH-123, CH-128, CH-129, CH-130, CH-143, CH-151, CH-155, CH-164, CH-165, CH-166, CH-167, CH-169, CH-178, CH-179 | — | — | 47 |
+| G8 | Accessibility and usability: readable, reachable and understandable for everyone, on sm… | CH-008, CH-015, CH-036, CH-050, CH-051, CH-053, CH-054, CH-056, CH-065, CH-066, CH-067, CH-068, CH-071, CH-072, CH-073, CH-074, CH-084, CH-085, CH-086, CH-088, CH-090, CH-091, CH-092, CH-098, CH-099, CH-100, CH-101, CH-102, CH-103, CH-114, CH-115, CH-117, CH-123, CH-124, CH-125, CH-126, CH-136, CH-137, CH-139, CH-142, CH-145, CH-146, CH-147, CH-148, CH-149, CH-152, CH-153, CH-157, CH-158, CH-159, CH-160, CH-171, CH-173, CH-175, CH-176, CH-177 | — | — | 56 |
+| G9 | Privacy and security: people see only what they should; no secrets or personal data exp… | CH-029, CH-031, CH-035, CH-038, CH-043, CH-048, CH-078, CH-079, CH-083, CH-095, CH-097, CH-116, CH-119, CH-131, CH-132, CH-134, CH-135, CH-179 | — | CH-085, CH-094 | 20 |
+| G10 | Reliability, performance and maintainability: saves don't fail silently, the app starts… | CH-001, CH-014, CH-027, CH-035, CH-037, CH-046, CH-047, CH-052, CH-055, CH-057, CH-071, CH-074, CH-080, CH-089, CH-090, CH-091, CH-093, CH-121, CH-127, CH-129, CH-138, CH-139, CH-144, CH-149, CH-154, CH-165, CH-167, CH-170, CH-174, CH-176, CH-179 | — | — | 31 |
 
 ### 5.2 Research questions
 
@@ -684,43 +798,43 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | T1c | Not knowing what happens at the destination | CH-096 | — | — | 1 |
 | T1d | Unsure of the item's value or condition | CH-002, CH-003, CH-020, CH-041, CH-122 | — | — | 5 |
 | T1e | Passive postponement | CH-112, CH-128 | — | — | 2 |
-| T2 | Known people and nearby routes make giving away easier (8/8, 54 codes) | CH-009, CH-010, CH-022, CH-033, CH-058, CH-059, CH-106, CH-110, CH-116, CH-126 | — | — | 10 |
+| T2 | Known people and nearby routes make giving away easier (8/8, 54 codes) | CH-009, CH-010, CH-022, CH-033, CH-058, CH-059, CH-106, CH-110, CH-116, CH-126, CH-156, CH-159 | — | — | 12 |
 | T2a | Known recipients | CH-009, CH-033 | — | — | 2 |
-| T2b | Verified local demand ("wanted by 2 nearby") | CH-009, CH-058, CH-059, CH-106, CH-126 | — | — | 5 |
-| T2c | Practical access and low effort | CH-010, CH-022, CH-106, CH-110, CH-116 | — | — | 5 |
+| T2b | Verified local demand ("wanted by 2 nearby") | CH-009, CH-058, CH-059, CH-106, CH-126, CH-156 | — | — | 6 |
+| T2c | Practical access and low effort | CH-010, CH-022, CH-106, CH-110, CH-116, CH-159 | — | — | 6 |
 | T2d | Credible routes | CH-010, CH-033, CH-110 | — | — | 3 |
-| T3 | Clear guidance helps people choose and finish (8/8, 95 codes) | CH-002, CH-004, CH-005, CH-006, CH-019, CH-020, CH-022, CH-023, CH-030, CH-031, CH-041, CH-045, CH-049, CH-050, CH-051, CH-053, CH-054, CH-056, CH-069, CH-075, CH-076, CH-098, CH-101, CH-102, CH-104, CH-108, CH-111, CH-114, CH-115, CH-124, CH-128, CH-140, CH-142, CH-145, CH-146 | — | — | 35 |
-| T3a | Decision support | CH-002, CH-004, CH-041, CH-049, CH-050, CH-051, CH-098, CH-102, CH-108, CH-146 | — | — | 10 |
+| T3 | Clear guidance helps people choose and finish (8/8, 95 codes) | CH-002, CH-004, CH-005, CH-006, CH-019, CH-020, CH-022, CH-023, CH-030, CH-031, CH-041, CH-045, CH-049, CH-050, CH-051, CH-053, CH-054, CH-056, CH-069, CH-075, CH-076, CH-098, CH-101, CH-102, CH-104, CH-108, CH-111, CH-114, CH-115, CH-124, CH-128, CH-140, CH-142, CH-145, CH-146, CH-157, CH-158, CH-160, CH-165, CH-166, CH-169, CH-172, CH-173 | — | — | 43 |
+| T3a | Decision support | CH-002, CH-004, CH-041, CH-049, CH-050, CH-051, CH-098, CH-102, CH-108, CH-146, CH-160 | — | — | 11 |
 | T3b | Visible reasoning that fits their own judgement | CH-020, CH-053, CH-075, CH-076, CH-124, CH-142 | — | — | 6 |
-| T3c | Decisions they can change | CH-005, CH-111, CH-115, CH-128 | — | — | 4 |
+| T3c | Decisions they can change | CH-005, CH-111, CH-115, CH-128, CH-165, CH-166, CH-169 | — | — | 7 |
 | T3d | Follow-through tools: calendar, reminders, goals | CH-006, CH-019, CH-022, CH-023, CH-030, CH-045, CH-054, CH-069, CH-104, CH-140, CH-145 | — | — | 11 |
-| T3e | Control and plain terms | CH-030, CH-031, CH-045, CH-056, CH-101, CH-114, CH-115 | — | — | 7 |
-| T4 | Visible results and practical rewards bring people back (8/8, 37 codes) | CH-006, CH-007, CH-024, CH-025, CH-026, CH-029, CH-060, CH-063, CH-064, CH-105, CH-141 | — | — | 11 |
-| T4a | Visible impact | CH-007, CH-026 | — | — | 2 |
-| T4b | Believable calculations | CH-007, CH-060, CH-063 | — | — | 3 |
-| T4c | Confirmation that it's done | CH-006, CH-024 | — | — | 2 |
-| T4d | Proportionate rewards | CH-025, CH-029, CH-064, CH-105, CH-141 | — | — | 5 |
-| T5 | People join exchanges when they feel safe, useful and optional (7/8, 31 codes) | CH-009, CH-011, CH-026, CH-032, CH-044, CH-061, CH-062, CH-066, CH-078, CH-079, CH-082, CH-083, CH-095, CH-118, CH-131, CH-132, CH-133, CH-134 | — | — | 18 |
+| T3e | Control and plain terms | CH-030, CH-031, CH-045, CH-056, CH-101, CH-114, CH-115, CH-157, CH-158, CH-172, CH-173 | — | — | 11 |
+| T4 | Visible results and practical rewards bring people back (8/8, 37 codes) | CH-006, CH-007, CH-024, CH-025, CH-026, CH-029, CH-060, CH-063, CH-064, CH-105, CH-141, CH-161, CH-162, CH-163, CH-166 | — | — | 15 |
+| T4a | Visible impact | CH-007, CH-026, CH-162, CH-163 | — | — | 4 |
+| T4b | Believable calculations | CH-007, CH-060, CH-063, CH-162 | — | — | 4 |
+| T4c | Confirmation that it's done | CH-006, CH-024, CH-166 | — | — | 3 |
+| T4d | Proportionate rewards | CH-025, CH-029, CH-064, CH-105, CH-141, CH-161 | — | — | 6 |
+| T5 | People join exchanges when they feel safe, useful and optional (7/8, 31 codes) | CH-009, CH-011, CH-026, CH-032, CH-044, CH-061, CH-062, CH-066, CH-078, CH-079, CH-082, CH-083, CH-095, CH-118, CH-131, CH-132, CH-133, CH-134, CH-167, CH-168, CH-172, CH-173 | — | — | 22 |
 | T5a | Company and accountability | CH-011, CH-078, CH-083, CH-134 | — | — | 4 |
 | T5b | Relevant listings and events | CH-009, CH-026, CH-062, CH-078, CH-082, CH-118 | — | — | 6 |
-| T5c | Clear language and handover | CH-032, CH-066, CH-131, CH-133, CH-134 | — | — | 5 |
-| T5d | Safety and control | CH-009, CH-032, CH-044, CH-079, CH-095, CH-131, CH-132, CH-133, CH-134 | — | — | 9 |
-| T5e | Only relevant notifications | CH-061 | — | — | 1 |
+| T5c | Clear language and handover | CH-032, CH-066, CH-131, CH-133, CH-134, CH-167, CH-168 | — | — | 7 |
+| T5d | Safety and control | CH-009, CH-032, CH-044, CH-079, CH-095, CH-131, CH-132, CH-133, CH-134, CH-168 | — | — | 10 |
+| T5e | Only relevant notifications | CH-061, CH-172, CH-173 | — | — | 3 |
 
 ### 5.4 Codes outside the themes
 
 | Code | Item | Supports | Partly | Works against | Total |
 |---|---|---|---|---|---|
 | OC-1 | Marketing-heavy design | — | — | — | 0 |
-| OC-2 | Beginners | — | — | — | 0 |
+| OC-2 | Beginners | CH-171 | — | — | 1 |
 | OC-3 | Fear of missing out on thrift finds | — | — | — | 0 |
 | OC-4 | Limited emotional engagement | — | — | — | 0 |
 | OC-5 | Reliable functioning | CH-055, CH-080 | — | — | 2 |
 | OC-6 | Account without action | — | — | — | 0 |
 | OC-7 | Limited use of platforms | — | — | — | 0 |
-| OC-8 | Branding visibility | CH-068, CH-086 | — | — | 2 |
+| OC-8 | Branding visibility | CH-068, CH-086, CH-147, CH-150, CH-152 | — | — | 5 |
 | OC-9 | Multipurpose app | — | — | — | 0 |
-| OC-10 | Entry-level users | — | — | — | 0 |
+| OC-10 | Entry-level users | CH-171 | — | — | 1 |
 | OC-11 | Moderate usability | — | — | — | 0 |
 
 ### 5.5 Barriers
@@ -728,7 +842,7 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | Code | Item | Supports | Partly | Works against | Total |
 |---|---|---|---|---|---|
 | RB1 | Not knowing what to do with an item | CH-002, CH-003, CH-004, CH-005, CH-020, CH-050 | — | — | 6 |
-| RB2 | Not thinking about it | CH-019, CH-045, CH-140 | — | — | 3 |
+| RB2 | Not thinking about it | CH-019, CH-045, CH-140, CH-171, CH-172 | — | — | 5 |
 | RB3 | Intending but not doing it (the intention–behaviour gap) | CH-006, CH-023, CH-024, CH-130 | — | — | 4 |
 | RB4 | Hassle | CH-010, CH-022, CH-110 | — | — | 3 |
 | RB5 | Low motivation | CH-007, CH-025 | — | — | 2 |
@@ -742,15 +856,15 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | BCT-01 | Recommendation with a reason | CH-002, CH-020 | — | — | 2 |
 | BCT-02 | Price information (resale range) | CH-003, CH-020, CH-122 | — | — | 3 |
 | BCT-03 | A choice of options, including Keep | CH-005, CH-021 | — | — | 2 |
-| BCT-04 | Prompt (seasonal nudge) | CH-019 | — | — | 1 |
+| BCT-04 | Prompt (seasonal nudge) | CH-019, CH-172 | — | — | 2 |
 | BCT-05 | Goal setting (weekly goal) | CH-019, CH-030, CH-045, CH-140 | — | — | 4 |
 | BCT-06 | Commitment: impact counts only when done | CH-006 | — | — | 1 |
 | BCT-07 | Action planning, with a reminder or calendar entry | CH-023, CH-104, CH-110, CH-145 | — | — | 4 |
 | BCT-08 | Verification (QR check-in) | CH-024 | — | — | 1 |
 | BCT-09 | Make it easier: one trip, nearest spot | CH-010, CH-022, CH-110 | — | — | 3 |
-| BCT-10 | Specific, sourced feedback on impact | CH-007, CH-063 | — | — | 2 |
-| BCT-11 | Rewards tied to verified behaviour | CH-025, CH-029, CH-141 | — | — | 3 |
-| BCT-12 | Self-monitoring: badges, goals, history | CH-025 | — | — | 1 |
+| BCT-10 | Specific, sourced feedback on impact | CH-007, CH-063, CH-162 | — | — | 3 |
+| BCT-11 | Rewards tied to verified behaviour | CH-025, CH-029, CH-141, CH-161 | — | — | 4 |
+| BCT-12 | Self-monitoring: badges, goals, history | CH-025, CH-163 | — | — | 2 |
 | BCT-13 | Social opportunity: wishlists, Up for grabs | CH-009 | — | — | 1 |
 | BCT-14 | Social support: swap events, sharing | CH-011, CH-026, CH-078 | — | — | 3 |
 | BCT-15 | Reasons for rejecting advice, recorded | CH-005, CH-111 | — | — | 2 |
@@ -761,7 +875,7 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 |---|---|---|---|---|---|
 | TD-01 | Change the option later, without rescanning | CH-128 | — | — | 1 |
 | TD-02 | One main button on the result; other hand-overs grouped | — | CH-110 | — | 1 |
-| TD-03 | "Yes, donate it" / "Not quite right" | CH-101 | — | — | 1 |
+| TD-03 | "Yes, donate it" / "Not quite right" | CH-101, CH-158 | — | — | 2 |
 | TD-04 | Clear next step after choosing | CH-054, CH-103 | — | — | 2 |
 | TD-05 | "Why" under the recommendation, larger | CH-053, CH-076 | — | — | 2 |
 | TD-06 | "3 out of 4" on the stars | CH-053 | — | — | 1 |
@@ -772,8 +886,8 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | TD-11 | Nearest matching stop under the recommendation | CH-110 | — | — | 1 |
 | TD-12 | Opening hours on each stop | — | CH-110 | — | 1 |
 | TD-13 | Map uses real location | CH-116 | — | — | 1 |
-| TD-14 | "How we calculated this", with source and comparison | — | CH-063 | — | 1 |
-| TD-15 | Explain points | CH-064, CH-105 | — | — | 2 |
+| TD-14 | "How we calculated this", with source and comparison | CH-162 | CH-063 | — | 2 |
+| TD-15 | Explain points | CH-064, CH-105, CH-161 | — | — | 3 |
 | TD-16 | Text labels under the tab icons | CH-065, CH-088 | — | — | 2 |
 | TD-17 | Pick-up code in My claims | CH-131 | — | — | 1 |
 | TD-18 | Claims expire after 7 days | CH-131 | — | — | 1 |
@@ -783,7 +897,7 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | TD-22 | "Decide later" and "Keep: it means something to me" | CH-112, CH-113 | — | — | 2 |
 | TD-23 | "What happens after drop-off" | — | — | — | 0 |
 | TD-D1 | Decision: "It's always donate" | — | CH-075, CH-122 | — | 2 |
-| TD-D2 | Decision: reminders on or off by default | CH-112 | — | — | 1 |
+| TD-D2 | Decision: reminders on or off by default | CH-112 | CH-172 | — | 2 |
 | TD-D3 | Decision: points without a QR code | CH-029 | — | — | 1 |
 | TD-DF-chat | Deferred: chat | CH-134 | — | — | 1 |
 | TD-DF-friends | Deferred: friends' listings | — | — | — | 0 |
@@ -795,7 +909,7 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | Code | Item | Supports | Partly | Works against | Total |
 |---|---|---|---|---|---|
 | RV-A1 | An unanswered damage question was treated as "No damage" and rated 4 out of 4 | CH-049 | — | — | 1 |
-| RV-A2 | The app implies photos are assessed; they aren't | CH-075, CH-081, CH-142 | — | CH-087 | 4 |
+| RV-A2 | The app implies photos are assessed; they aren't | CH-075, CH-081, CH-142, CH-159, CH-171 | — | CH-087 | 6 |
 | RV-A3 | Severe damage mixed with another kind could still be advised for donation | CH-096 | — | — | 1 |
 | RV-A4 | Fixed, made-up distances shown as real | CH-058 | — | — | 1 |
 | RV-A5 | Wishlist matching implies requirements were checked | CH-059 | — | — | 1 |
@@ -806,7 +920,7 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | RV-B4 | Rescanning creates duplicate records | CH-052 | — | — | 1 |
 | RV-B5 | Choosing a hub lists the item publicly | CH-095 | — | — | 1 |
 | RV-B6 | The owner isn't told about a claim | CH-061, CH-131 | — | — | 2 |
-| RV-B7 | Finished items stay on Up for grabs | CH-062 | — | — | 1 |
+| RV-B7 | Finished items stay on Up for grabs | CH-062, CH-168 | — | — | 2 |
 | RV-B8 | Claims on sample posts are kept only in memory | — | — | — | 0 |
 | RV-B9 | "1 items" | — | — | — | 0 |
 | RV-C1 | Map centred on a fixed point, not the user | CH-116 | — | — | 1 |
@@ -827,16 +941,16 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | RV-R1 | Honest condition rating | CH-049 | — | — | 1 |
 | RV-R2 | Damage rules | CH-049, CH-096 | — | — | 2 |
 | RV-R3 | Editable decision (large) | CH-128 | — | — | 1 |
-| RV-R4 | One action per button; consent before listing | CH-095 | — | — | 1 |
+| RV-R4 | One action per button; consent before listing | CH-095, CH-169 | — | — | 2 |
 | RV-R5 | Make the reason visible | CH-053, CH-076 | — | — | 2 |
 | RV-R6 | Photo step | CH-051 | — | — | 1 |
 | RV-R7 | Materials | CH-050 | — | — | 1 |
 | RV-R8 | Show destinations | CH-110 | — | — | 1 |
 | RV-R9 | Trip fits the person | CH-116 | — | — | 1 |
-| RV-R10 | Say what the numbers mean | CH-063 | — | — | 1 |
+| RV-R10 | Say what the numbers mean | CH-063, CH-162 | — | — | 2 |
 | RV-R11 | Explain points | CH-064, CH-105, CH-141 | — | — | 3 |
 | RV-R12 | Navigation | CH-065, CH-117 | — | — | 2 |
-| RV-R13 | Claim handover (large) | CH-032, CH-062, CH-131 | — | — | 3 |
+| RV-R13 | Claim handover (large) | CH-032, CH-062, CH-131, CH-168 | — | — | 4 |
 | RV-R14 | Plain labels | CH-066, CH-101 | — | — | 2 |
 | RV-R15 | Up for grabs filters | CH-118 | — | — | 1 |
 | RV-R16 | Goals | CH-019, CH-045, CH-140 | — | — | 3 |
@@ -847,8 +961,8 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | Code | Item | Supports | Partly | Works against | Total |
 |---|---|---|---|---|---|
 | S10-1 | Sign-in wording and show password | CH-067 | — | — | 1 |
-| S10-2 | DreamStill branding | CH-068, CH-085, CH-086 | — | — | 3 |
-| S10-3 | Onboarding | — | — | — | 0 |
+| S10-2 | DreamStill branding | CH-068, CH-085, CH-086, CH-147, CH-150, CH-152, CH-153, CH-171 | — | — | 8 |
+| S10-3 | Onboarding | CH-171 | — | — | 1 |
 | S10-4 | Events | CH-078 | — | — | 1 |
 | S10-5 | Care tips | CH-077, CH-078 | — | — | 2 |
 | S10-6 | Store ratings | — | — | — | 0 |
@@ -871,8 +985,8 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 | PC-09 | Damage in two steps | CH-108 | — | — | 1 |
 | PC-10 | Scan now after the questions | CH-100 | — | — | 1 |
 | PC-11 | Remove the "show me the map" button | CH-102 | — | — | 1 |
-| PC-12 | "Yes, … it" / "Not quite right" | CH-101 | — | — | 1 |
-| PC-13 | Remove "Wanted by X nearby" | — | CH-058 | — | 1 |
+| PC-12 | "Yes, … it" / "Not quite right" | CH-101, CH-158 | — | — | 2 |
+| PC-13 | Remove "Wanted by X nearby" | — | CH-058, CH-156 | — | 2 |
 | PC-14 | Home, Sort another, See all items | CH-103 | — | — | 1 |
 | PC-15 | Pop-up with location; save to bag | CH-110 | — | — | 1 |
 | PC-16 | Follow-up after "Not quite right" | CH-111 | — | — | 1 |
@@ -968,22 +1082,52 @@ Generated from the **Maps to** cells in section 4. **Supports** lists changes th
 
 | Code | Item | Supports | Partly | Works against | Total |
 |---|---|---|---|---|---|
-| P1 | Participant | CH-076, CH-077, CH-078, CH-110 | — | — | 4 |
+| P1 | Participant | CH-076, CH-077, CH-078, CH-110, CH-171 | — | — | 5 |
 | P2 | Participant | CH-055, CH-064, CH-131, CH-140 | — | — | 4 |
 | P3 | Participant | CH-050, CH-051, CH-076, CH-109, CH-113, CH-118, CH-128, CH-132, CH-133, CH-134 | — | — | 10 |
-| P4 | Participant | CH-051, CH-053, CH-061, CH-067, CH-078, CH-108, CH-110, CH-116 | — | — | 8 |
-| P5 | Participant | CH-063, CH-078, CH-101, CH-113, CH-131 | — | — | 5 |
-| P6 | Participant | CH-051, CH-052, CH-053, CH-054, CH-063, CH-065, CH-068, CH-076, CH-086, CH-113, CH-115, CH-128 | — | — | 12 |
-| P7 | Participant | CH-066, CH-067 | — | — | 2 |
-| P8 | Participant | CH-077, CH-112, CH-131, CH-134 | — | — | 4 |
+| P4 | Participant | CH-051, CH-053, CH-061, CH-067, CH-078, CH-108, CH-110, CH-116, CH-172 | — | — | 9 |
+| P5 | Participant | CH-063, CH-078, CH-101, CH-113, CH-131, CH-158, CH-162, CH-171 | — | — | 8 |
+| P6 | Participant | CH-051, CH-052, CH-053, CH-054, CH-063, CH-065, CH-068, CH-076, CH-086, CH-113, CH-115, CH-128, CH-147, CH-150, CH-171 | — | — | 15 |
+| P7 | Participant | CH-066, CH-067, CH-156, CH-171 | — | — | 4 |
+| P8 | Participant | CH-077, CH-112, CH-131, CH-134, CH-156, CH-162, CH-171, CH-172 | — | — | 8 |
 
-### 5.15 Gaps
+### 5.15 Figma wireframe screens
+
+| Code | Item | Supports | Partly | Works against | Total |
+|---|---|---|---|---|---|
+| FW-NAV | Bottom tabs | CH-155, CH-157 | — | — | 2 |
+| FW-01 | Home | CH-150, CH-155, CH-159 | — | — | 3 |
+| FW-02 | Sort ("Add a garment", step 1 of 2) | CH-155, CH-160 | — | — | 2 |
+| FW-03 | Result | CH-155, CH-156, CH-158 | — | — | 3 |
+| FW-04 | Drop-off plan | CH-155, CH-161 | — | — | 2 |
+| FW-05 | Check-in and follow-up | CH-155 | — | — | 1 |
+| FW-06 | Impact | CH-155, CH-162 | — | — | 2 |
+| FW-07 | Profile and rewards | CH-155 | — | — | 1 |
+| FW-08 | Community | CH-155, CH-156 | — | — | 2 |
+| FW-09 | My closet | CH-155, CH-157, CH-163 | — | — | 3 |
+| FW-10 | Notification settings | CH-155, CH-172, CH-173 | — | — | 3 |
+| FW-11 | Up for Grabs | CH-155 | — | — | 1 |
+| FW-12 | Claim with a token | CH-155 | — | — | 1 |
+| FW-13 | Onboarding step 1 (the write-up covers steps 1–3 together) | CH-155, CH-171 | — | — | 2 |
+| FW-14 | Onboarding step 2 | CH-155, CH-171 | — | — | 2 |
+| FW-15 | Onboarding step 3 | CH-155, CH-171, CH-172 | — | — | 3 |
+| FW-VIS | Visual spec | CH-147, CH-155, CH-175 | — | — | 3 |
+
+### 5.16 DreamStill website
+
+| Code | Item | Supports | Partly | Works against | Total |
+|---|---|---|---|---|---|
+| DS-PAL | Palette | CH-147, CH-148, CH-151 | — | — | 3 |
+| DS-UI | Cards and UI elements | CH-151, CH-152, CH-153 | — | CH-175 | 4 |
+| DS-LANG | Language | CH-150, CH-151 | — | — | 2 |
+
+### 5.17 Gaps
 
 Defined codes that no change maps to:
 
-OC-1, OC-2, OC-3, OC-4, OC-6, OC-7, OC-9, OC-10, OC-11, TD-23, TD-DF-friends, TD-DF-trips, TD-ND, RV-B3, RV-B8, RV-B9, RV-X4, S10-3, S10-6, S10-8, S10-9, PC-02, PC-23, PC-29, PC-31
+OC-1, OC-3, OC-4, OC-6, OC-7, OC-9, OC-11, TD-23, TD-DF-friends, TD-DF-trips, TD-ND, RV-B3, RV-B8, RV-B9, RV-X4, S10-6, S10-8, S10-9, PC-02, PC-23, PC-29, PC-31
 
-### 5.16 Changes per commit
+### 5.18 Changes per commit
 
 | Commit | Date | Changes | Count |
 |---|---|---|---|
@@ -1004,7 +1148,8 @@ OC-1, OC-2, OC-3, OC-4, OC-6, OC-7, OC-9, OC-10, OC-11, TD-23, TD-DF-friends, TD
 | `7b94586` | 2026-12-02 | CH-094 | 1 |
 | `ea09a34` | 2026-12-03 | CH-095 to CH-127 | 33 |
 | `737efcf` | 2026-12-03 | CH-128 to CH-145 | 18 |
-| `uncommitted` | 2026-12-03 | CH-146 | 1 |
+| `63e99a3` | 2026-12-03 | CH-146 | 1 |
+| `uncommitted` | 2026-12-03 | CH-147 to CH-179 | 33 |
 
 ---
 
@@ -1012,13 +1157,13 @@ OC-1, OC-2, OC-3, OC-4, OC-6, OC-7, OC-9, OC-10, OC-11, TD-23, TD-DF-friends, TD
 
 ### 6.1 To-dos
 
-As of 3 December.
+As of 4 December.
 
 | Code | To-do | Status | Changes |
 |---|---|---|---|
 | TD-01 | Change the option later | **Done** (`737efcf`) | CH-128 |
 | TD-02 | One main button; other hand-overs grouped | Partly | CH-110: one "Save to my bag" button, directions as a link. Hub and direct offer haven't been regrouped |
-| TD-03 | "Yes, … it" / "Not quite right" | **Done** | CH-101 |
+| TD-03 | "Yes, … it" / "Not quite right" | **Done** | CH-101; now "Go with Donate" / "I’ll keep it" (CH-158) |
 | TD-04 | Clear next step | **Done** | CH-054, CH-103 |
 | TD-05 | "Why" under the recommendation | **Done** | CH-053, CH-076 |
 | TD-06 | "3 out of 4" | **Done** | CH-053 |
@@ -1029,7 +1174,7 @@ As of 3 December.
 | TD-11 | Nearest stop under the recommendation | **Done** | CH-110 |
 | TD-12 | Opening hours | Partly | CH-110 says "Check hours before you go". There's no hours data |
 | TD-13 | Real location | **Done** | CH-116 |
-| TD-14 | "How we calculated this" | Partly | CH-063. No everyday comparison |
+| TD-14 | "How we calculated this" | **Done** (uncommitted) | CH-063; CH-162 adds the everyday comparison ("≈ N showers") with its source |
 | TD-15 | Explain points | **Done** | CH-064, CH-105 |
 | TD-16 | Tab labels | **Done** | CH-065, CH-088 |
 | TD-17 | Pick-up code | **Done** (`737efcf`) | CH-131 |
@@ -1040,11 +1185,11 @@ As of 3 December.
 | TD-22 | "Decide later" and keepsake | **Done**, without the reminder | CH-112, CH-113. The 30-day reminder waits on TD-D2 |
 | TD-23 | "What happens after drop-off" | Not started | Needs sourced facts |
 | TD-D1 | "It's always donate" | Partly | CH-075 says photos aren't assessed; CH-122 gives more items a resale price |
-| TD-D2 | Reminders by default | Open | CH-112 adds no reminder |
+| TD-D2 | Reminders by default | Partly (uncommitted) | CH-172, CH-173: people choose how often Home prompts a clear-out (Seasonal by default, or Off). Nothing is sent by push or email, and "Decide later" (CH-112) still has no reminder |
 | TD-D3 | Points without QR | Decided as 0 | CH-029 |
 | TD-DF-chat | Chat (deferred) | **Built** (`737efcf`) | CH-134, with block and report |
 
-**Totals:** 18 done, 5 partly done, 1 not started.
+**Totals:** 19 done, 5 partly done, 1 not started (TD-D2 moved from open to partly).
 
 ### 6.2 Proposed Changes
 
@@ -1061,8 +1206,8 @@ As of 3 December.
 | PC-09 | **Done** | CH-108 |
 | PC-10 | **Done** | CH-100 |
 | PC-11 | **Done** | CH-102 |
-| PC-12 | **Done** | CH-101 |
-| PC-13 | Partly; decision open | CH-058. The line now reads "N sample organizations want this type of item". P1 valued it (T2b) |
+| PC-12 | **Done** | CH-101, CH-158 |
+| PC-13 | Partly; decision open | CH-058, CH-156. The line now reads "Needed by N sample organizations" (wireframe 3's wording, without "nearby"). P1 valued it (T2b) |
 | PC-14 | **Done** | CH-103 |
 | PC-15 | **Done** | CH-110 |
 | PC-16 | **Done** | CH-111 |
@@ -1087,7 +1232,7 @@ As of 3 December.
 | Code | Status | Changes |
 |---|---|---|
 | RV-A1 | Fixed | CH-049 |
-| RV-A2 | Fixed, made worse, fixed again (`737efcf`) | CH-075 and CH-081 fixed it; CH-087 added an "Analysis" step; CH-142 rewords it |
+| RV-A2 | Fixed, made worse, fixed again (`737efcf`) | CH-075 and CH-081 fixed it; CH-087 added an "Analysis" step; CH-142 rewords it. The wireframes' "Snap a photo" wording was briefly used on Home on 4 December and replaced (CH-159, CH-171) |
 | RV-A3 | Fixed | CH-096 |
 | RV-A4 | Fixed | CH-058; real distances in CH-116 |
 | RV-A5 | Fixed | CH-059 |
@@ -1113,6 +1258,28 @@ As of 3 December.
 | RV-X7 | Partly | CH-107. `AGENTS.md` still says no emulators are configured |
 | RV-R1 to RV-R17 | | See section 5 |
 
+### 6.4 Figma wireframe screens
+
+As of 4 December. Full detail is in [figma-wireframe-features.md](../design/figma-wireframe-features.md).
+
+| Code | Screen | Applied | Not applied, and why |
+|---|---|---|---|
+| FW-NAV | Tabs | "My closet" (CH-157) | Impact as a tab: needs a decision (it would replace My closet) |
+| FW-01 | Home | "Takes about a minute", the start-screen headline (CH-150, CH-159) | "Snap a photo" (photos aren't assessed); goal per clear-out with "No goal" (decision) |
+| FW-02 | Sort | "Step 1 of 2" (CH-160) | Damage chips with sizes (changes the inputs to the decision rules); +10 points per sort (contradicts QR-only points) |
+| FW-03 | Result | "Go with Donate", "Needed by…" (CH-156, CH-158) | "Try something else" in place of "Not quite right" (that button opens the feedback form); "Needed nearby" (not sorted by distance) |
+| FW-04 | Drop-off plan | "+50 pts for each item you check in" (CH-161) | Trip and walking times, hours, changing a stop, two days, door pickup, calendar choice: need directions and location data |
+| FW-05 | Check-in | — | Wallet card and planned-day bonus: need a backend and a points decision |
+| FW-06 | Impact | Shower comparison (CH-162) | Where items went, by store; CO₂ in the details (decision) |
+| FW-07 | Profile and rewards | — | Friends leaderboard and more ways to earn: need a social graph and a points decision |
+| FW-08 | Community | "Needed" (CH-156) | Tokens, "N going", Tips tab removal: decisions and data |
+| FW-09 | My closet | Name, hangers freed (CH-157, CH-163); editing details was already there (CH-115) | Filters All / In my bag / Done / Kept (decision) |
+| FW-10 | Notification settings | How often Home prompts (CH-172, CH-173) | Time of day, phone or email, per-type switches: need push (FCM) and email |
+| FW-11 | Up for Grabs | Size filter was already there (CH-118) | Friends-only items, tokens |
+| FW-12 | Claim | — | 48-hour hold (the app uses 7 days, TD-18) and pickup slots: decision and data |
+| FW-13–15 | Onboarding | All three steps, nudge frequency (CH-171, CH-172) | The illustrations are placeholders |
+| FW-VIS | Visual spec | Colours within a shade (CH-147); no card outlines (CH-175) | Inter font (a separate decision); the app keeps a light shadow where the wireframes have none |
+
 ---
 
 ## 7. Effects on the study and its data
@@ -1132,6 +1299,10 @@ As of 3 December.
 4. **"Followed advice" now uses the first answer** (CH-130). On the export's test data: followed 3, didn't follow 5, no answer 4.
 5. **Points:** QR check-ins only since CH-029. Handovers earn none (PC-29 open). A goal of 1 earns 25 points, not 100 (CH-141).
 6. **Goals** can last a season (CH-140). Goals saved before have no period and count as a week.
+7. **The Home clear-out prompt now shows on a schedule each person picks** (CH-172). Accounts that pick Monthly, Quarterly or Seasonal see it less often than the old weekly rule; Off hides it. The user document gains `nudgeFrequency`, `needsOnboarding` and `onboardedAt`. The export doesn't read them yet, so exposure to the prompt can't be compared between people from the export alone.
+8. **New accounts see onboarding** (CH-171). Participants in the study build had none. It describes the app's plan and reminders before first use, which may change how people use them.
+9. **Wording changed again:** "Go with Donate" / "I’ll keep it" (CH-158), "Needed" (CH-156), "My closet" (CH-157). The `chose` and `status` values aren't affected.
+10. **Fewer impossible records** (CH-165 to CH-169): a done item can now only go back to To do, so `optionChanges` no longer holds a switch from a done item to another option. Claimed items can no longer be checked in from the bag.
 
 ---
 
@@ -1150,4 +1321,11 @@ As of 3 December.
 | Public profiles don't update automatically | CH-132 | A changed name or photo stays old until saved again | Sync on profile save |
 | Blocks apply per conversation | CH-134 | A blocked person can still claim the blocker's items | Decide whether blocks should cover claims |
 | Home's Messages button isn't tested on Home | CH-134 | Home needs a signed-in user in tests | Add a signed-in test |
-| Older screens are unused | CH-092 | Extra code to maintain | Delete them or use them |
+| Older screens are unused | CH-092, CH-175 | Extra code to maintain; they still have outlines and blurred shadows | Delete them or use them |
+| Stages are enforced only in the app | CH-165 to CH-169 | `firestore.rules` doesn't check stages, so a modified client could still change a done or claimed item | Add stage checks to the rules (needs the emulator, so Java) |
+| Onboarding depends on a second write after sign-up | CH-171 | If `markNeedsOnboarding` fails, the same session still shows onboarding (`justSignedUp`), but a later launch won't | Accept, or write the flag when the user document is first created |
+| The prompt frequency isn't in the study export | CH-172 | Exposure to the Home prompt differs per person | Add `nudgeFrequency` to `export_study_data.py` |
+| The site's figures disagree | CH-151 | 4,000+ garments, 2,500+ lbs and 500+ participants appear on different pages | Confirm with DreamStill before using any of them |
+| Fonts differ from the website and wireframes | CH-147, CH-175 | Both use Inter; the app uses Alegreya | Decide whether to switch |
+| Not checked on a phone | CH-147 to CH-178 | Colours, shadows, onboarding and the Settings sheet have only been seen in widget tests | Run on a device before the next session |
+| The `.fig` export isn't tracked | CH-155 | `docs/design/wireframes/Sorty app screens.fig` is a large binary | Decide whether to commit it or keep only the write-up |

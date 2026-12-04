@@ -12,6 +12,7 @@ import 'package:sorty/screens/chat.dart';
 import 'package:sorty/services/chat_service.dart';
 import 'package:sorty/services/claim_service.dart';
 import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/services/item_flow.dart';
 import 'package:sorty/services/item_change.dart';
 import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/services/sort_service.dart';
@@ -21,15 +22,15 @@ import 'package:sorty/widgets/soft_ui.dart';
 Color decisionColor(String decision) {
   switch (decision) {
     case 'Resell':
-      return const Color(0xFF4C8059);
+      return Figma.leafText;
     case 'Donate':
-      return const Color(0xFF4376BA);
+      return Figma.skyText;
     case 'Recycle':
-      return const Color(0xFF946E18);
+      return Figma.goldText;
     case 'Repair':
-      return const Color(0xFFB65B2C);
+      return Figma.coralText;
     case 'Keep':
-      return const Color(0xFF7A5BA6);
+      return Figma.lavenderText;
     default:
       return Figma.inkSoft;
   }
@@ -123,7 +124,7 @@ class _MySortsScreenState extends State<MySortsScreen> {
   Widget build(BuildContext context) {
     const header = Padding(
       padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: PageHeader('My clothes', subtitle: 'Everything you’ve sorted, and where it’s at', icon: Icons.checkroom_outlined),
+      child: PageHeader('My closet', subtitle: 'Everything you’ve sorted, and where it’s at', icon: Icons.checkroom_outlined),
     );
     Widget message(String text) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           header,
@@ -137,14 +138,30 @@ class _MySortsScreenState extends State<MySortsScreen> {
           builder: (context, snapshot) {
             if (snapshot.hasError) return message('Couldn’t load your clothes.');
             if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator(color: Figma.lavenderDark));
+              return const Center(child: CircularProgressIndicator(color: Figma.forest));
             }
             final all = snapshot.data!.where((r) => !r.deleted).toList();
             if (all.isEmpty) return message('Nothing sorted yet. Scan your first item from the Sort tab.');
             final shown = all.where(_matches).toList();
             final bag = all.where((r) => r.inBag).length;
+            final hangers = ImpactService.hangersFreed(all);
             return Column(children: [
               header,
+              // Wireframe screen 9: "hangers freed up" was a liked number (P4, P5).
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: Figma.surface(Figma.limeSoft, radius: 16),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(text: '$hangers hanger${hangers == 1 ? '' : 's'} freed up', style: Figma.body(17, color: Figma.ink, weight: FontWeight.w800)),
+                      TextSpan(text: '  ·  from ${all.length} item${all.length == 1 ? '' : 's'} you sorted', style: Figma.body(14, color: Figma.inkSoft)),
+                    ]),
+                  ),
+                ),
+              ),
               SizedBox(
                 height: 52,
                 child: ListView(
@@ -159,11 +176,11 @@ class _MySortsScreenState extends State<MySortsScreen> {
                         selected: _filter == f,
                         showCheckmark: false,
                         onSelected: (_) => setState(() => _filter = f),
-                        labelStyle: Figma.body(14, color: _filter == f ? Colors.white : Figma.ink, weight: FontWeight.w600),
-                        selectedColor: Figma.lavenderDark,
+                        labelStyle: Figma.body(14, color: Figma.ink, weight: FontWeight.w600),
+                        selectedColor: Figma.lime,
                         backgroundColor: Colors.white,
-                        side: BorderSide(color: _filter == f ? Figma.lavenderDark : Figma.outline),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        side: Figma.chipSide(_filter == f),
+                        shape: const StadiumBorder(),
                       ),
                     );
                   }).toList(),
@@ -219,7 +236,7 @@ class _MySortsScreenState extends State<MySortsScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
       child: Material(
-        color: Figma.cream,
+        color: Figma.paper,
         borderRadius: BorderRadius.circular(18),
         // A shadow, so the items scrolling behind it read as behind.
         elevation: 6,
@@ -233,7 +250,7 @@ class _MySortsScreenState extends State<MySortsScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.shopping_bag_outlined, color: Figma.orangeText, size: 24),
+                child: const Icon(Icons.shopping_bag_outlined, color: Figma.goldText, size: 24),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -270,13 +287,13 @@ class _MySortsScreenState extends State<MySortsScreen> {
                     Positioned(
                       top: 8,
                       left: 8,
-                      child: _badge(r.isClaimed ? 'Claimed' : 'Up for grabs', Figma.lavender),
+                      child: _badge(r.isClaimed ? 'Claimed' : 'Up for grabs', Figma.lime),
                     ),
                   if (RewardsService.isCheckedIn(r))
                     Positioned(
                       top: 8,
                       right: 8,
-                      child: _badge('+${RewardsService.itemPoints(r)} pts', Figma.cream),
+                      child: _badge('+${RewardsService.itemPoints(r)} pts', Figma.paper),
                     ),
                 ]),
               ),
@@ -376,6 +393,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   }
 
   Future<void> _complete() async {
+    if (!ItemFlow.canMarkDone(r)) return;
     final before = r;
     setState(() {
       _completed = true;
@@ -440,14 +458,14 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
     final hub = r.claimHub ?? 'a partner hub';
     final by = r.claimExpiresAt == null ? '' : ' by ${shortDate(r.claimExpiresAt!)}';
     final (title, body, tint) = switch (stage) {
-      HandoverStage.waitingDropOff => ('Someone claimed this!', 'Leave it at $hub$by, labelled with this code. They give the same code to collect it.', Figma.peach),
+      HandoverStage.waitingDropOff => ('Someone claimed this!', 'Leave it at $hub$by, labelled with this code. They give the same code to collect it.', Figma.goldSoft),
       HandoverStage.readyAtHub => ('Waiting for pick-up', 'You left it at $hub. They have until${by.isEmpty ? ' the claim ends' : by.replaceFirst(' by', '')} to collect it.', Figma.sky),
       HandoverStage.done => ('Handed over ✓', 'They collected it from $hub. It counts as done.', Figma.mint),
-      HandoverStage.expired => ('Claim lapsed', 'It wasn’t collected within ${ClaimService.claimDays} days, so it’s back up for grabs.', Figma.cream),
+      HandoverStage.expired => ('Claim lapsed', 'It wasn’t collected within ${ClaimService.claimDays} days, so it’s back up for grabs.', Figma.paper),
     };
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: Figma.card(tint, radius: 18),
+      decoration: Figma.surface(tint, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Icon(Icons.handshake_outlined, color: Figma.ink, size: 22),
@@ -473,7 +491,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             if (stage == HandoverStage.waitingDropOff)
               FilledButton(
                 onPressed: _droppedOff,
-                style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+                style: FilledButton.styleFrom(backgroundColor: Figma.forest),
                 child: Text('I’ve dropped it off', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
               ),
             TextButton(
@@ -483,11 +501,11 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
                   builder: (_) => ChatScreen(me: r.userId, other: r.claimedBy!, itemId: r.id, itemTitle: r.itemType, chats: widget.chats),
                 ),
               ),
-              child: Text('Message them', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w600)),
+              child: Text('Message them', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
             ),
             TextButton(
               onPressed: _releaseClaim,
-              child: Text('End claim', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)),
+              child: Text('End claim', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)),
             ),
           ]),
         ],
@@ -498,6 +516,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   Future<String?>? _codeFuture;
 
   Future<void> _changeOption() async {
+    if (ItemFlow.changeLockedReason(r) != null) return;
     final choice = await showModalBottomSheet<OptionChoice>(
       context: context,
       isScrollControlled: true,
@@ -534,7 +553,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) => _EditSheet(ItemEdit(name: _name, itemType: _itemType, size: _size, colour: _colour)),
+      builder: (_) => _EditSheet(ItemEdit(name: _name, itemType: _itemType, size: _size, colour: _colour), lockDetails: !ItemFlow.canEditDetails(r)),
     );
     if (edit == null || !mounted) return;
     final ok = await SortService.updateSortData(r.id, edit.toMap());
@@ -552,6 +571,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   }
 
   Future<void> _toggleListed(bool value) async {
+    if (!ItemFlow.canList(r)) return;
     setState(() {
       _listed = value;
       _saving = true;
@@ -629,7 +649,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
           const SizedBox(height: 18),
           Row(children: [
             Expanded(child: Semantics(header: true, child: Text(_name ?? _itemType ?? 'Item', style: Figma.heading(30, weight: FontWeight.w700)))),
-            IconButton(tooltip: 'Edit item', icon: const Icon(Icons.edit_outlined, color: Figma.lavenderDark), onPressed: _edit),
+            if (ItemFlow.canRename(r)) IconButton(tooltip: 'Edit item', icon: const Icon(Icons.edit_outlined, color: Figma.forest), onPressed: _edit),
           ]),
           const SizedBox(height: 10),
           // The recommendation in its decision colour, like the result card.
@@ -638,7 +658,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [color, Color.lerp(color, Figma.ink, 0.3)!]),
               borderRadius: BorderRadius.circular(18),
-              boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6))],
+              boxShadow: Figma.lift,
             ),
             child: Row(children: [
               Expanded(
@@ -681,7 +701,9 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             const SizedBox(height: 12),
             _impactCard(),
           ],
-          if (!r.isRejected && !r.isLater && !r.isClaimed) ...[
+          // Up for grabs only for a planned item: not once it's done, kept,
+          // undecided or claimed.
+          if (ItemFlow.canList(r)) ...[
             const SizedBox(height: 12),
             Container(
               decoration: softCardDecoration(radius: 16),
@@ -691,7 +713,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
                 child: SwitchListTile(
                   value: _listed,
                   onChanged: _saving ? null : _toggleListed,
-                  activeThumbColor: Figma.lavenderDark,
+                  activeThumbColor: Figma.forest,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   title: Text('Up for grabs', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
                   subtitle: Text('Show this item in Community so others can claim it.', style: Figma.body(13)),
@@ -704,9 +726,9 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             child: TextButton.icon(
               onPressed: _deleting ? null : _delete,
               icon: _deleting
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Figma.orangeText))
-                  : const Icon(Icons.delete_outline, color: Figma.orangeText),
-              label: Text('Delete this item', style: Figma.body(15, color: Figma.orangeText, weight: FontWeight.w600)),
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Figma.goldText))
+                  : const Icon(Icons.delete_outline, color: Figma.goldText),
+              label: Text('Delete this item', style: Figma.body(15, color: Figma.goldText, weight: FontWeight.w600)),
             ),
           ),
         ],
@@ -737,11 +759,11 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
             TextButton(
               onPressed: _changeOption,
               style: TextButton.styleFrom(
-                backgroundColor: Figma.lilac,
+                backgroundColor: Figma.limeSoft,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: Figma.pill,
               ),
-              child: Text('Change', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700)),
+              child: Text(ItemFlow.onlyUndo(shown) ? 'Not done yet?' : 'Change', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w700)),
             )
           else
             const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.lock_outline_rounded, size: 20, color: Figma.muted)),
@@ -762,14 +784,14 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
         : 'about $kg kg kept out of landfill';
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: Figma.card(Figma.mint, radius: 18),
+      decoration: Figma.surface(Figma.mint, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.eco_outlined, color: Figma.greenText, size: 22),
+        const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
         const SizedBox(height: 6),
         Text(_completed ? 'Counted in your impact: $what.' : 'When it’s done, this adds $what.', style: Figma.body(15, color: Figma.ink)),
         const SizedBox(height: 4),
         Text(ImpactService.estimateNote(r.finalDecision), style: Figma.body(12, color: Figma.inkSoft)),
-        if (!_completed) ...[
+        if (!_completed && ItemFlow.canMarkDone(r)) ...[
           const SizedBox(height: 10),
           FilledButton(
             onPressed: _complete,
@@ -797,8 +819,10 @@ class ItemEdit {
 }
 
 class _EditSheet extends StatefulWidget {
-  const _EditSheet(this.initial);
+  const _EditSheet(this.initial, {this.lockDetails = false});
   final ItemEdit initial;
+  /// Only the name can change: the item is done or claimed (see ItemFlow).
+  final bool lockDetails;
   @override
   State<_EditSheet> createState() => _EditSheetState();
 }
@@ -838,9 +862,14 @@ class _EditSheetState extends State<_EditSheet> {
             Text('Edit item', style: Figma.heading(24)),
             const SizedBox(height: 12),
             TextField(controller: _name, maxLength: 40, decoration: softInput('Give it a name, e.g. “Old faithful”')),
-            _pick('Type', itemTypes, _itemType, (v) => _itemType = v),
-            _pick('Size', sizeChoices, _size, (v) => _size = v),
-            _pick('Colour', colourChoices, _colour, (v) => _colour = v),
+            if (widget.lockDetails)
+              Text('Type, size and colour can’t change once an item is done or claimed: they set its impact and what the other person expects.',
+                  style: Figma.body(13, color: Figma.inkSoft))
+            else ...[
+              _pick('Type', itemTypes, _itemType, (v) => _itemType = v),
+              _pick('Size', sizeChoices, _size, (v) => _size = v),
+              _pick('Colour', colourChoices, _colour, (v) => _colour = v),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () {
@@ -907,10 +936,12 @@ class _ChangeOptionSheetState extends State<ChangeOptionSheet> {
             child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Figma.outline, borderRadius: BorderRadius.circular(2))),
           ),
           const SizedBox(height: 16),
-          Text('Change what you’ll do', style: Figma.heading(24)),
+          Text(ItemFlow.onlyUndo(r) ? 'Not done yet?' : 'Change what you’ll do', style: Figma.heading(24)),
           const SizedBox(height: 4),
           Text(
-            r.isCompleted ? 'This is marked done. Picking an option moves it back to To do.' : 'Sorty recommended ${r.recommendation}. You can pick anything.',
+            ItemFlow.onlyUndo(r)
+                ? 'This is marked done, so it can’t become something else. If it hasn’t really left yet, move it back to To do.'
+                : 'Sorty recommended ${r.recommendation}. You can pick anything.',
             style: Figma.body(14),
           ),
           const SizedBox(height: 12),
@@ -926,10 +957,10 @@ class _ChangeOptionSheetState extends State<ChangeOptionSheet> {
                       selected: _keepsake == value,
                       showCheckmark: false,
                       onSelected: (_) => setState(() => _keepsake = value),
-                      labelStyle: Figma.body(14, color: _keepsake == value ? Colors.white : Figma.ink, weight: FontWeight.w600),
-                      selectedColor: Figma.lavenderDark,
+                      labelStyle: Figma.body(14, color: Figma.ink, weight: FontWeight.w600),
+                      selectedColor: Figma.lime,
                       backgroundColor: Colors.white,
-                      side: BorderSide(color: _keepsake == value ? Figma.lavenderDark : Figma.outline),
+                      side: Figma.chipSide(_keepsake == value),
                     ),
                 ]),
               ),
@@ -954,17 +985,13 @@ class _ChangeOptionSheetState extends State<ChangeOptionSheet> {
         selected: selected,
         button: true,
         child: Material(
-          color: selected ? Figma.lilac : Colors.white,
+          color: selected ? Figma.limeSoft : Figma.field,
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: () => setState(() => _option = option),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: selected ? Figma.lavenderDark : Figma.outline, width: selected ? 1.5 : 1),
-              ),
               child: Row(children: [
                 IconBadge(_icons[option] ?? Icons.circle_outlined, color: color, size: 36),
                 const SizedBox(width: 12),
@@ -974,7 +1001,7 @@ class _ChangeOptionSheetState extends State<ChangeOptionSheet> {
                     Text(_sub(option), style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ]),
                 ),
-                Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.lavenderDark : Figma.muted),
+                Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.forest : Figma.muted),
               ]),
             ),
           ),

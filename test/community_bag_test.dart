@@ -43,7 +43,7 @@ void main() {
 
     flowTest('each tab has its own one-line explanation', (tester) async {
       await open(tester);
-      for (final (i, name) in ['Wanted', 'Up for grabs', 'My claims'].indexed) {
+      for (final (i, name) in ['Needed', 'Up for grabs', 'My claims'].indexed) {
         await tester.tap(find.text(name).first);
         await tester.pumpAndSettle();
         expect(find.text(communityTabHelp[i]), findsOneWidget, reason: name);
@@ -52,7 +52,7 @@ void main() {
 
     flowTest('no tab shows a distance or says anything is “nearby”', (tester) async {
       await open(tester);
-      for (final name in ['Wanted', 'Up for grabs', 'My claims']) {
+      for (final name in ['Needed', 'Up for grabs', 'My claims']) {
         await tester.tap(find.text(name).first);
         await tester.pumpAndSettle();
         final text = screenText(tester);
@@ -81,8 +81,8 @@ void main() {
     });
 
     test('match labels count organisations without claiming they are close', () {
-      expect(wantedLabel(1), '1 sample organization wants this type of item');
-      expect(wantedLabel(2), '2 sample organizations want this type of item');
+      expect(wantedLabel(1), 'Needed by 1 sample organization');
+      expect(wantedLabel(2), 'Needed by 2 sample organizations');
     });
 
     test('item-type matching itself is unchanged', () {
@@ -137,7 +137,7 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('Wanted'), findsNothing);
+      expect(find.text('Needed'), findsNothing);
       for (final heading in ['Upcoming events', 'Community tips', 'Local initiatives', 'Join the movement']) {
         expect(find.text(heading), findsOneWidget, reason: heading);
       }

@@ -119,13 +119,13 @@ class GetHelpScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Figma.lavenderDark.withValues(alpha: 0.13),
+                  color: Figma.forest.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   icon,
                   size: 24,
-                  color: Figma.lavenderDark,
+                  color: Figma.forest,
                 ),
               ),
               const SizedBox(width: 16),
@@ -149,7 +149,7 @@ class GetHelpScreen extends StatelessWidget {
                 const Icon(
                   Icons.copy,
                   size: 20,
-                  color: Figma.lavenderDark,
+                  color: Figma.forest,
                 ),
             ],
           ),

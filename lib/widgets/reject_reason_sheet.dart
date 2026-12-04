@@ -78,10 +78,10 @@ class _RejectReasonSheetState extends State<_RejectReasonSheet> {
         onSelected: (_) => onTap(),
         showCheckmark: false,
         labelStyle: Figma.body(14, color: Figma.ink),
-        selectedColor: Figma.pink,
+        selectedColor: Figma.lime,
         backgroundColor: Colors.white,
-        side: BorderSide(color: selected ? Figma.lavenderDark : Figma.outline),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        side: Figma.chipSide(selected),
+        shape: const StadiumBorder(),
       );
 
   @override
@@ -135,11 +135,11 @@ class _RejectReasonSheetState extends State<_RejectReasonSheet> {
                 ElevatedButton(
                   onPressed: () => Navigator.pop(context, RejectFeedback(whatsOff: _whatsOff, instead: _instead, note: _note.text.trim())),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Figma.orange,
+                    backgroundColor: Figma.gold,
                     foregroundColor: Figma.ink,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: Figma.pill,
                   ),
                   child: Text('Send', style: Figma.heading(18)),
                 ),
