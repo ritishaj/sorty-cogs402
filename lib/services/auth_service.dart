@@ -1,13 +1,21 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/models/app_user.dart';
+import 'package:sorty/services/user_service.dart';
 
 class AuthService {
+
+  /// Set while an account is being created in this session, so the app
+  /// shows onboarding even if the sign-in event arrives before the profile
+  /// is written. Cleared when onboarding ends.
+  static bool justSignedUp = false;
 
   static final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
 
   // sign up a new user
   static Future<AppUser?> signUp(String email, String password) async {
 
+    // Set before the account exists: the sign-in event can fire first.
+    justSignedUp = true;
     try {
       final UserCredential credential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email,
@@ -15,14 +23,17 @@ class AuthService {
       );
 
       if (credential.user != null) {
+        await UserService.markNeedsOnboarding(credential.user!.uid, credential.user!.email!);
         return AppUser(
             uid: credential.user!.uid,
             email: credential.user!.email!,
         );
       }
+      justSignedUp = false;
       return null;
 
     } catch (e) {
+      justSignedUp = false;
       throw Exception(e);
     }
   }

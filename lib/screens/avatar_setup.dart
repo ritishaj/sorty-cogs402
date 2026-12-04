@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/theme/app_colors.dart';
 
@@ -10,7 +11,7 @@ class AvatarSetupScreen extends StatefulWidget {
 }
 
 class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
-  static const Color _brandOrange = Color(0xFFD4762C);
+  static const Color _brandOrange = Figma.coralText;
 
   int _selectedSkinTone = 2;
   int _selectedHairStyle = 0;
@@ -801,9 +802,7 @@ class _AvatarSetupScreenState extends State<AvatarSetupScreen> {
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: Figma.pill,
           shadowColor: _brandOrange.withValues(alpha: 0.4),
         ),
         child: Row(

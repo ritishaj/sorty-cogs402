@@ -1,12 +1,12 @@
 # Changelog: everything on `PICOGS402_NEW`, and why
 
-Covers all changes since the branch left `main` (`4241c4e`), up to 3 December 2026.
+Covers all changes since the branch left `main` (`4241c4e`), up to the uncommitted work of 4 December 2026.
 
-**Where reasons come from:** commit messages, [research-feature-plan.md](research-feature-plan.md), [sorty-review-and-change-plan.md](sorty-review-and-change-plan.md) and the 2 December "Proposed Changes" document. Where none records a reason, it says **not recorded** or gives the likely purpose, marked *(inferred)*.
+**Where reasons come from:** commit messages, [research-feature-plan.md](../research/research-feature-plan.md), [sorty-review-and-change-plan.md](../planning/sorty-review-and-change-plan.md) and the 2 December "Proposed Changes" document. Where none records a reason, it says **not recorded** or gives the likely purpose, marked *(inferred)*.
 
 **Codes:** T1–T5 are themes in the five-theme analysis; # is the to-do list; R/A are the review plan; PC is Proposed Changes.
 
-**Full mapped record:** [changelog.md](changelog.md) catalogues every change on the branch as `CH-001` to `CH-146`. Each is tied to the app's goals, themes and facets, research questions, barriers and techniques, to-dos, review items, Proposed Changes and participants, with indexes per code. [changelog-edges.csv](changelog-edges.csv) has the same links as rows, for building a relationship map.
+**Full mapped record:** [changelog.md](changelog.md) catalogues every change on the branch as `CH-001` to `CH-179`. Each is tied to the app's goals, themes and facets, research questions, barriers and techniques, to-dos, review items, Proposed Changes and participants, with indexes per code. [changelog-edges.csv](changelog-edges.csv) has the same links as rows, for building a relationship map.
 
 ## Contents
 
@@ -15,9 +15,10 @@ Covers all changes since the branch left `main` (`4241c4e`), up to 3 December 20
 3. [2 December: small changes (`ea09a34`)](#3-2-december-small-changes-ea09a34)
 4. [2 December: medium changes (`ea09a34`)](#4-2-december-medium-changes-ea09a34)
 5. [iOS project files (`ea09a34`)](#5-ios-project-files-ea09a34)
-6. [3 December: large changes (`737efcf`)](#6-3-december-large-changes-737efcf)
-7. [Effects on the study record](#7-effects-on-the-study-record)
-8. [Limits and what is not done](#8-limits-and-what-is-not-done)
+6. [3 December: large changes (`737efcf`, `63e99a3`)](#6-3-december-large-changes-737efcf-63e99a3)
+7. [3–4 December, uncommitted: DreamStill style, Figma wireframes, item stages, onboarding, borderless cards](#7-34-december-uncommitted-dreamstill-style-figma-wireframes-item-stages-onboarding-borderless-cards)
+8. [Effects on the study record](#8-effects-on-the-study-record)
+9. [Limits and what is not done](#9-limits-and-what-is-not-done)
 
 ## 1. Study build, 29 October to 9 November
 
@@ -175,7 +176,7 @@ Text cut off with "…" stays in full for screen readers. At very large text siz
 
 Five files under `ios/` move Google Maps from CocoaPods to Swift Package Manager. They were already modified before this work; **reason not recorded** (likely Flutter tooling, *inferred*). Not built or tested.
 
-## 6. 3 December: large changes (`737efcf`)
+## 6. 3 December: large changes (`737efcf`, `63e99a3`)
 
 The four L items from the audit, built in the order you asked. AI descriptions and the Marketplace button (the fifth) are on hold at your request. New tests are in `test/l_changes_test.dart`.
 
@@ -243,7 +244,7 @@ The four L items from the audit, built in the order you asked. AI descriptions a
 | Export: goals are read with their period; the bonus follows the app; `goals.csv` gains `period` and renames `checked_in_that_week` to `checked_in_in_period`. Session log says "this season (3 months)" | Keep study data matching the app | `study/export_study_data.py`, `study/session_log.py` |
 | Tests: season windows, goal targets and bonus, saved period, nudge hiding, the new step's wording, export goal helpers | Cover the new behaviour. The Home goal card itself isn't tested, because Home needs a signed-in user | `test/rewards_service_test.dart`, `test/sort_flow_test.dart`, `study/test_export_study_data.py` |
 
-### 6.7 3 December, uncommitted: equal option tiles on the result
+### 6.7 3 December (`63e99a3`): equal option tiles on the result
 
 | Change | Why | Main files |
 |---|---|---|
@@ -251,11 +252,106 @@ The four L items from the audit, built in the order you asked. AI descriptions a
 | The selected tile's padding is 1 px smaller to offset its thicker border | Selecting a tile no longer makes it 2 px taller | `sort_result.dart` |
 | Test: all five tiles have the same height at 320 px | Stop it drifting | `test/layout_test.dart` |
 
-## 7. Effects on the study record
+## 7. 3–4 December, uncommitted: DreamStill style, Figma wireframes, item stages, onboarding, borderless cards
+
+Not committed yet. In [changelog.md](changelog.md) these are `CH-147` to `CH-178`. The DreamStill palette and language are in [dreamstill-brand.md](../design/dreamstill-brand.md); the wireframes in [figma-wireframe-features.md](../design/figma-wireframe-features.md).
+
+### 7.1 DreamStill palette and language (3 December)
+
+| Change | Why | Main files |
+|---|---|---|
+| The purple and lilac palette was replaced by the website's: forest green `#064D3B` for buttons and links, ink `#17342A` for text, cream `#FFF9ED` page, lime `#D7EF70` highlights, plus coral, gold, pink, sky, mint and lavender. Each pastel has a darker text shade (`leafText`, `skyText`, `goldText`, `coralText`, `pinkText`, `lavenderText`) | Your request: the app is based on dreamstill.ca (S10-2, P6 branding) | `lib/theme/figma.dart`, `app_colors.dart` |
+| About 40 screens had hard-coded colours (`#4C8059`, `#4376BA`, `lavenderDark`, `orangeText`, `greenText`) replaced by the tokens | One source for every colour | `lib/screens/…` |
+| Each option has one colour everywhere: Resell leaf, Donate sky, Recycle gold, Repair coral, Keep lavender | White text on each is above 5:1 | `Figma.decision()`, `sort_result.dart` |
+| The contrast test checks the new pairs. Pastels are backgrounds only | WCAG AA for all text. The `inkSoft`-on-pink pair failed; nothing used it, so the test now checks ink on pink | `test/contrast_test.dart` |
+| Start screen: "Every garment deserves a next best life." and "Sort better, waste less." "Second life" became "next best life" on the Home hero, Community intro and share text | Your request to reuse the site's language | `start.dart`, `home.dart`, `community_hub.dart`, `share_screen.dart` |
+| New brand document: colour mapping and rules, tone, phrases to reuse, and the site's figures, which disagree between pages | Don't copy unchecked numbers | `docs/dreamstill-brand.md` |
+
+### 7.2 The website's cards and UI elements (3 December; outlines replaced on 4 December)
+
+| Change | Why | Main files |
+|---|---|---|
+| Pill buttons; secondary buttons in lime; selected chips in lime; white fields; group labels with a small coral dot; a lime pill behind the current tab; a raised forest Sort button | Your request to follow the site's cards and UI | `figma.dart`, `soft_ui.dart`, `app_theme.dart`, `main_navigation.dart` |
+| New widgets: `StatusPill` (lime pill with a coral dot), `CornerBlob` (the site's pink corner circle), `PressableCard` (sinks while pressed; still under reduced motion) | The site's badge, mission card and card hover | `soft_ui.dart` |
+| At first, cards had dark ink outlines and a hard offset shadow, like the site. **Replaced on 4 December (7.6)** | | |
+| Home's green sort card: the pink circle, the "Give it a next best life" pill, the heading and the cream button now sit flush inside the card | Your request: the elements weren't flush | `home.dart` `_SortHero` |
+| Tests load font weight 800 | Font loading timed out | `test/flutter_test_config.dart`, `accessibility_test.dart` |
+
+### 7.3 The Figma wireframes, documented and the ready changes applied (3–4 December)
+
+The Figma site refuses automated access, so the file was read from its `.fig` export (`docs/design/wireframes/Sorty app screens.fig`, untracked). All 15 screens are written up with the interview codes they cite, a comparison with the app, new features, decisions needed and the visual spec. At your request nothing was built at first; then the changes that need no decision were applied:
+
+| Change | Wireframe | Why | Main files |
+|---|---|---|---|
+| "Wanted" → **"Needed"** (Community segment; "Needed by N sample organizations" on the result) | 3, 8 | P7 and P8 misread "Wanted". Not "Needed nearby": Community isn't sorted by distance, and a test forbids "nearby" there | `community.dart`, `demo_wishlists.dart` |
+| "My clothes" → **"My closet"** (tab, Home tile, title, messages) | 9 | Wireframe name | `main_navigation.dart`, `home.dart`, `my_sorts.dart`, `sort_result.dart` |
+| Accept button → **"Go with Donate"**, and "I’ll keep it" for Keep. "Not quite right" stays, because it opens the feedback form | 3 | Gentler wording (P5) | `sort_result.dart` |
+| Home sort card: "Tell us about something you’re done with and we’ll suggest what to do with it. Takes about a minute." | 1 | Say how long it takes. The wireframe's "Snap a photo" was used briefly and replaced: photos aren't assessed (review A2) | `home.dart` |
+| Sort: "Step 1 of 2 · Photos of both sides, then a few details." | 2 | Say how long the form is | `sort_clothes.dart` |
+| Clear-out plan: "+50 pts for each item you check in." | 4 | Say what checking in earns | `clear_out_bag.dart` |
+| Water saved also shows "≈ N showers" (65 L each, US EPA WaterSense; source added) | 6 | Make litres easy to picture (P5, P8); finishes to-do #14 | `impact_service.dart`, `stats_screen.dart` |
+| My closet opens with "N hangers freed up · from M items you sorted" | 9 | Wireframe | `my_sorts.dart` |
+| Not applied: damage chips with sizes (changes the decision inputs), +10 points per sort (contradicts QR-only points), Impact tab, closet filters, tokens, friends, wallet card, smarter trip planning, 48-hour claims | — | Each needs a decision or a backend; listed in the wireframe document | — |
+
+### 7.4 Each item is in one stage, so flows can't collide (4 December)
+
+Your request: a sold item could still be edited and changed, and accepting one option didn't close the others.
+
+| Change | Why | Main files |
+|---|---|---|
+| New `ItemFlow`: every item is in exactly one stage (undecided, decide later, planned, handover, kept, done, deleted), and screens ask it what's allowed | One rule, in one place, for every screen | new `lib/services/item_flow.dart`; `item_change.dart` |
+| A **done** item (sold, donated, recycled, repaired) can only go back with **"Not done yet?"**; it can't become a different option. Checked-in and handed-over items can't change at all | It left the house, or it didn't | `item_change.dart`, `my_sorts.dart` |
+| Item page: "I dropped it off" only for planned items in the bag; Up for grabs only for planned items; type, size and colour freeze once done or claimed, with a note saying why; the name can always change | Details set the item's impact and what a claimer expects | `my_sorts.dart` |
+| A **claimed** item leaves the clear-out bag, so it can't be dropped off elsewhere or checked in for points | Two flows acting on one item | `sort_record.dart` `inBag` |
+| Kept, done or deleted items with an old "listed" flag no longer appear in Up for grabs; a claim is refused unless the item is listed, planned and not your own | Same | `sort_record.dart` `onBoard`, `claim_service.dart` |
+| Result: after "Decide later", the other options, offering and "Not quite right" close, with "offering it is paused"; after accepting, the option is fixed; a done item can't be offered; Keep clears a wishlist offer. Each handler re-checks | Accepting one option closes the others | `sort_result.dart` |
+| 16 new tests | | `test/item_flow_test.dart` |
+
+### 7.5 Onboarding and clear-out reminders (4 December)
+
+Your choices: show it **after sign-up, first run only**, and let step 3 **drive the Home nudge**.
+
+| Change | Why | Main files |
+|---|---|---|
+| Three steps, once, right after a new account is created: "Tell us about it. Sorty suggests its next best life." (Sorty is for anyone who wants to clear out slowly), "Get a plan you can actually follow." and "Make it yours." Skip on every step; "Start sorting" opens Sort; Skip lands on Home | Wireframes 13–15 (P5, P6, P7, P8); plan section 10 onboarding need (P5). Step 1 avoids the wireframe's "Snap it", because photos aren't assessed | new `lib/screens/welcome/onboarding.dart`, `main_navigation.dart` |
+| Shown in place of the tabs, not as a pushed page; if the app closes part-way it shows again (`needsOnboarding` on the user document). Signing in never shows it | Sign-up pops pages back to the first, which would close a pushed page | `auth_service.dart` (`justSignedUp`), `user_service.dart` (`markNeedsOnboarding`, `finishOnboarding`) |
+| Step 3: how often to be nudged, **Seasonal** (default), Quarterly, Monthly or Off, saved as `nudgeFrequency` | Wireframe 15: nudges feel personal and can be changed (P5, P6, P7, P8) | `app_user.dart` (`NudgeFrequency`) |
+| Home: after "Not now" or a goal, the prompt waits until the next month, quarter or season (spring from March, summer from June, moving season from August, fall from October, new-year season from December), and at least until a running goal ends. **Off** removes it, though a running goal still shows. No saved choice keeps the 7-day rule. The small card says "No clear-out goal right now" | Your choice; T5e only relevant prompts (P4) | `app_user.dart` (`ClearOutGoal.hidesNudgeFor`), `home.dart` |
+| Settings → **"Clear-out reminders"** shows the current choice and opens a sheet to change it; Home updates straight away | Wireframe 10: change it later | `settings_screen.dart`, new `lib/widgets/nudge_frequency_sheet.dart` |
+| 13 new tests | | `test/onboarding_test.dart` |
+
+### 7.6 Borderless cards (4 December)
+
+Your request: remove hard background borders and use proper spacing, light elevation and subtle background fills.
+
+| Change | Why | Main files |
+|---|---|---|
+| Cards have **no outline**: a rounded fill and a light two-layer blurred shadow (`Figma.lift`). `Figma.sticker` became `Figma.surface`; `hardShadow` became `lift` and `liftSmall`; `inkSide`, `softSide` and `stroke` were removed | Your request | `figma.dart`, `soft_ui.dart` |
+| Tiles inside cards are flat tinted fills. Buttons, pills, tags and the status pill have no outline. Material cards use elevation 2 | Same | `figma.dart` `card()`, `pill`; `app_theme.dart` |
+| Tab bar: white with a soft shadow above it, instead of cream with an ink line. Active tab: lime pill, no outline | Same | `main_navigation.dart` |
+| Result options: unselected tiles are white with a light shadow; the selected one is a flat lime tile with a filled radio. Its size no longer changes | Same; the radio means selection isn't shown by colour alone | `sort_result.dart` |
+| Info boxes (spot address, info pills), chat rows and bubbles, earned badges, My closet option tiles and empty photo slots use a subtle fill or a small shadow instead of an outline | Same | `sort_result.dart`, `chat.dart`, `rewards_screen.dart`, `my_sorts.dart`, `sort_clothes.dart` |
+| Pressed cards sink 1 px and their shadow shrinks | Feedback without moving sideways | `soft_ui.dart` `PressableCard` |
+| **Controls keep a thin edge:** text fields, unselected chips and outlined buttons use `Figma.edge` `#7F8D85`, 1 px. Selected chips: lime fill, no edge | WCAG 1.4.11 asks for 3:1 around controls; a white field on the cream page is only 1.05:1. `#7F8D85` is at least 3:1 on white, the page, paper, pale lime and mint | `figma.dart` (`fieldSide`, `chipSide`), `app_theme.dart`, `soft_ui.dart`; 5 new pairs in `test/contrast_test.dart` |
+| More space between stacked cards: Settings and Profile rows and the Rewards badge grid, 10 → 12 px | Gaps separate cards once outlines are gone | `settings_screen.dart`, `profile_page.dart`, `rewards_screen.dart` |
+| Kept on purpose: rings around profile photos and avatars, the white ring on unread badges, the hairline under section tabs, red on invalid fields. Older unused screens are unchanged | They mark a photo, a badge or an error, not a background | — |
+| Brand and wireframe documents updated | | `docs/dreamstill-brand.md` §1b, `docs/figma-wireframe-features.md` |
+
+### 7.7 Documents organised into folders (4 December)
+
+| Change | Why | Main files |
+|---|---|---|
+| `docs/` grouped into `research/` (plan, transcripts, coding, thematic analyses, evidence log), `planning/` (to-do list and its screenshots, review and change plan, roadmap), `reviews/` (audits and comparisons), `changelog/` and `design/` (brand, wireframe write-up, original Figma frames in `figma/`, new wireframes in `wireframes/`). File names are unchanged | Your request. Participant data now sits together in `research/` | `git mv`; `docs/README.md` |
+| New `docs/README.md`: what each file is, which thematic analysis and audit are current, and where to start | Find things | `docs/README.md` |
+| About 70 relative links rewritten so they still work; the code comment pointing to the brand document updated. Paths inside older changelog entries are left as they were then | Nothing breaks | `docs/**`, `lib/theme/figma.dart` |
+
+**Checks:** `flutter analyze` shows no new warnings; `sh tool/test_all.sh` passes (all Flutter tests including the 29 new ones, the study export tests and the web build).
+
+## 8. Effects on the study record
 
 Report these when comparing data or builds.
 
-- Participants did not use any of sections 3, 4 and 6.
+- Participants did not use any of sections 3, 4, 6 and 7.
 - Damage rules changed, so the same answers can now give different advice.
 - Reject reasons are a new list, one per rejection, so they don't compare directly with earlier ones.
 - A rejection can now carry a new label: `they_chose` may be filled and `status` may not be "rejected". Use `said_not_quite_right`. "Followed advice" is still "no".
@@ -264,9 +360,13 @@ Report these when comparing data or builds.
 - Items can now be finished by a handover (`finished_via` is "handover"), and claims can lapse.
 - Goals can now be 1, and can last a season (90 days). Goals saved earlier have no `period` and are read as a week. A goal of 1 earns 25 points, not 100. In `goals.csv`, `checked_in_that_week` is now `checked_in_in_period`.
 - The step after Scan now is shorter and worded differently from the build participants used (which had no such step at all).
+- New accounts see onboarding (7.5); the study build had none.
+- The Home clear-out prompt now follows each person's chosen frequency (7.5). Monthly, Quarterly and Seasonal show it less often than the old weekly rule; Off hides it. The user document gains `nudgeFrequency`, `needsOnboarding` and `onboardedAt`; the export doesn't read them yet.
+- Labels changed: "Go with Donate" / "I’ll keep it", "Needed", "My closet" (7.3). Stored values are unchanged.
+- A done item can now only go back to To do (7.4), so `optionChanges` no longer holds a switch from a done item to a different option. Claimed items can't be checked in from the bag.
 - Chats, reports and public profiles are new data. The export doesn't include them. Check consent and ethics terms before collecting or analysing messages.
 
-## 8. Limits and what is not done
+## 9. Limits and what is not done
 
 - **Not checked on a phone or in a browser.** Location permission, the keyboard behaviour, the back gesture with the new tab navigation and the pop-up most need a real device.
 - Distances are straight lines to approximate coordinates. There are **no opening hours**.
@@ -283,3 +383,12 @@ Report these when comparing data or builds.
 - Still to do: points for confirmed handovers (M), repair tutorials, opening hours. On hold: AI descriptions and the Marketplace button.
 - **Warning:** `7b94586` pushed interview transcripts and coding files to the private repo. Check consent and ethics terms.
 - The scraping key is still in git history; revoke it.
+- **Item stages are enforced only in the app** (7.4). The Firestore rules don't check them, so a modified client could still change a done or claimed item.
+- Onboarding relies on a second write after sign-up; if it fails, a later launch won't show onboarding (the first session still does).
+- Clear-out reminders only change the Home prompt. Nothing is sent by push or email; time of day and channels (wireframe 10) aren't built.
+- The onboarding pictures are placeholders (an icon on a coloured card).
+- The app keeps Alegreya; the website and wireframes use Inter. The wireframes have no shadows; the app keeps a light one.
+- Older unused screens (`challenges`, `avatar_setup`, `contact_page`, `chatbot`, `profile.dart`, `online_resellers`, `my_bundles`, `events_list`) still have outlines and blurred shadows.
+- The DreamStill site's figures disagree between pages; confirm before using any.
+- `docs/design/wireframes/Sorty app screens.fig` isn't tracked; decide whether to commit it.
+- None of section 7 has been checked on a phone.

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/home.dart';
@@ -6,6 +7,8 @@ import 'package:sorty/screens/sort_clothes.dart';
 import 'package:sorty/screens/profile_page.dart';
 import 'package:sorty/screens/my_sorts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:sorty/screens/welcome/onboarding.dart';
+import 'package:sorty/services/auth_service.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
 
@@ -18,7 +21,7 @@ class MainNavigation extends StatefulWidget {
 }
 
 class MainNavigationState extends State<MainNavigation> {
-  // Tab order: 0=Home, 1=Sort, 2=My clothes, 3=Community, 4=Profile
+  // Tab order: 0=Home, 1=Sort, 2=My closet, 3=Community, 4=Profile
   static const int homeTab = 0, sortTab = 1, closetTab = 2, communityTab = 3, profileTab = 4;
 
   int _selectedIndex = homeTab;
@@ -37,6 +40,22 @@ class MainNavigationState extends State<MainNavigation> {
     // The sign-in step has just read the profile, so there's no need to read
     // it again (a second read re-drew every tab straight after launch).
     _user = ValueNotifier(widget.user);
+    // A brand-new account sees the three intro steps once, before the tabs.
+    _onboarding = AuthService.justSignedUp || widget.user.needsOnboarding;
+  }
+
+  bool _onboarding = false;
+
+  void _finishOnboarding(OnboardingResult result) {
+    AuthService.justSignedUp = false;
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? _currentUser.uid;
+    UserService.finishOnboarding(uid, frequency: result.frequency); // logs its own errors
+    _currentUser = _currentUser.copyWith(
+      nudgeFrequency: result.frequency ?? _currentUser.nudgeFrequency,
+      needsOnboarding: false,
+    );
+    setState(() => _onboarding = false);
+    if (result.startSorting) _show(sortTab);
   }
 
   @override
@@ -47,6 +66,9 @@ class MainNavigationState extends State<MainNavigation> {
 
   AppUser get currentUser => _currentUser;
 
+  /// For pages that show a profile value and should update when it changes.
+  ValueListenable<AppUser> get userListenable => _user;
+
   static bool _sameProfile(AppUser a, AppUser b) {
     final ga = a.clearOutGoal, gb = b.clearOutGoal;
     return a.name == b.name &&
@@ -54,6 +76,7 @@ class MainNavigationState extends State<MainNavigation> {
         a.profileType == b.profileType &&
         a.location == b.location &&
         a.wishlist.join('|') == b.wishlist.join('|') &&
+        a.nudgeFrequency == b.nudgeFrequency &&
         ga?.target == gb?.target &&
         ga?.status == gb?.status &&
         ga?.startedAt == gb?.startedAt;
@@ -122,12 +145,14 @@ class MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    if (_onboarding) return OnboardingScreen(onDone: _finishOnboarding);
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: [for (var i = 0; i < 5; i++) _tab(i)]),
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(
+        // White, lifted off the page by a soft shadow above it.
+        decoration: const BoxDecoration(
           color: Colors.white,
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, -4))],
+          boxShadow: [BoxShadow(color: Color(0x1417342A), blurRadius: 16, offset: Offset(0, -4))],
         ),
         child: SafeArea(
           child: Padding(
@@ -137,7 +162,7 @@ class MainNavigationState extends State<MainNavigation> {
               children: [
                 _navItem(homeTab, Icons.home_outlined, Icons.home_rounded, 'Home'),
                 _navItem(sortTab, Icons.photo_camera_outlined, Icons.photo_camera_rounded, 'Sort'),
-                _navItem(closetTab, Icons.checkroom_outlined, Icons.checkroom, 'My clothes'),
+                _navItem(closetTab, Icons.checkroom_outlined, Icons.checkroom, 'My closet'),
                 _navItem(communityTab, Icons.people_outline, Icons.people_rounded, 'Community'),
                 _navItem(profileTab, Icons.person_outline, Icons.person_rounded, 'Profile'),
               ],
@@ -150,30 +175,30 @@ class MainNavigationState extends State<MainNavigation> {
 
   Widget _navItem(int index, IconData icon, IconData activeIcon, String label) {
     final selected = _selectedIndex == index;
-    // Sort is the raised purple button, as on `main`.
+    // Sort is the raised button: forest, or lime like the other tabs while open.
     final isSort = index == sortTab;
     const idle = Figma.muted;
-    const active = Figma.lavenderDark;
+    const active = Figma.ink;
     final Widget iconBox = isSort
         ? AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             width: 52,
             height: 44,
             decoration: BoxDecoration(
-              gradient: selected ? Figma.heroGradient : null,
-              color: selected ? null : Figma.lilac,
+              color: selected ? Figma.lime : Figma.forest,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: selected ? [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))] : null,
+              boxShadow: selected ? null : Figma.liftSmall,
             ),
-            child: Icon(selected ? activeIcon : icon, size: 26, color: selected ? Colors.white : Figma.lavenderDark),
+            child: Icon(selected ? activeIcon : icon, size: 26, color: selected ? Figma.ink : Colors.white),
           )
-        // U4: a pill behind the current tab marks where you are.
+        // U4: a lime pill behind the current tab marks where you are, like
+        // the site's active nav link.
         : AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             decoration: BoxDecoration(
-              color: selected ? Figma.lavenderDark.withValues(alpha: 0.12) : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              color: selected ? Figma.lime : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
             ),
             child: Icon(selected ? activeIcon : icon, size: 26, color: selected ? active : idle),
           );

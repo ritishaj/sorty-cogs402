@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -344,9 +345,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: Figma.pill,
                 ),
               ),
             ),

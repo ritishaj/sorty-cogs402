@@ -28,7 +28,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+            style: FilledButton.styleFrom(backgroundColor: Figma.forest),
             child: const Text('Get coupon'),
           ),
         ],
@@ -56,7 +56,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
           if (snapshot.hasError) {
             return ListView(padding: const EdgeInsets.symmetric(horizontal: 20), children: [header, Text('Couldn’t load your rewards.', style: Figma.body(15))]);
           }
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Figma.lavenderDark));
+          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Figma.forest));
           final s = snapshot.data!;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
@@ -100,7 +100,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
         decoration: BoxDecoration(
           gradient: Figma.heroGradient,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
+          boxShadow: Figma.lift,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -168,7 +168,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       padding: const EdgeInsets.all(14),
       decoration: softCardDecoration(radius: 16),
       child: Row(children: [
-        const IconBadge(Icons.local_offer_outlined, color: Figma.orangeText),
+        const IconBadge(Icons.local_offer_outlined, color: Figma.goldText),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -180,7 +180,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
         const SizedBox(width: 8),
         FilledButton(
           onPressed: canAfford && _redeeming == null ? () => _redeem(r) : null,
-          style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          style: FilledButton.styleFrom(backgroundColor: Figma.forest, shape: Figma.pill),
           child: _redeeming == r.id
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : Text('${r.cost} pts'),
@@ -193,9 +193,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: Figma.card(Figma.cream, radius: 16),
+      decoration: Figma.card(Figma.paper, radius: 16),
       child: Row(children: [
-        const IconBadge(Icons.confirmation_number_outlined, color: Figma.orangeText),
+        const IconBadge(Icons.confirmation_number_outlined, color: Figma.goldText),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -222,8 +222,8 @@ class _RewardsScreenState extends State<RewardsScreen> {
       crossAxisCount: 3,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
       childAspectRatio: 0.8,
       children: [
         for (final b in badges)
@@ -232,8 +232,8 @@ class _RewardsScreenState extends State<RewardsScreen> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: b.earned
-                  ? BoxDecoration(color: Figma.lilac, borderRadius: BorderRadius.circular(16), border: Border.all(color: Figma.lavender))
-                  : BoxDecoration(color: const Color(0xFFF1EEF4), borderRadius: BorderRadius.circular(16)),
+                  ? BoxDecoration(color: Figma.limeSoft, borderRadius: BorderRadius.circular(16))
+                  : BoxDecoration(color: Figma.field, borderRadius: BorderRadius.circular(16)),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 b.earned ? IconBadge(b.icon, size: 42) : const Icon(Icons.lock_outline, size: 32, color: Figma.muted),
                 const SizedBox(height: 6),
@@ -253,7 +253,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       padding: const EdgeInsets.all(14),
       decoration: softCardDecoration(radius: 16),
       child: Row(children: [
-        IconBadge(g.met ? Icons.emoji_events : Icons.emoji_events_outlined, color: g.met ? Figma.orangeText : Figma.muted),
+        IconBadge(g.met ? Icons.emoji_events : Icons.emoji_events_outlined, color: g.met ? Figma.goldText : Figma.muted),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -262,7 +262,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
             const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: (g.done / g.goal.target).clamp(0, 1).toDouble(), minHeight: 6, color: Figma.lavenderDark, backgroundColor: Figma.lilac),
+              child: LinearProgressIndicator(value: (g.done / g.goal.target).clamp(0, 1).toDouble(), minHeight: 6, color: Figma.forest, backgroundColor: Figma.limeSoft),
             ),
           ]),
         ),

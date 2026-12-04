@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sorty/theme/app_colors.dart';
 
-const Color _dreamstillOrange = Color(0xFFD4762C);
+const Color _dreamstillOrange = Figma.coralText;
 
 class ContactPage extends StatefulWidget {
   const ContactPage({super.key});
@@ -113,12 +114,12 @@ class _ContactPageState extends State<ContactPage> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFD4762C), Color(0xFFE8994D)],
+          colors: [Figma.forest, Color(0xFF0C4435)],
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: _dreamstillOrange.withValues(alpha: 0.3),
+            color: Figma.shadow,
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -271,9 +272,7 @@ class _ContactPageState extends State<ContactPage> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: Figma.pill,
                 ),
                 child: Text(
                   'Subscribe',

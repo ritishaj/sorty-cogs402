@@ -58,7 +58,7 @@ class _MessagesButtonState extends State<MessagesButton> {
                   child: Container(
                     constraints: const BoxConstraints(minWidth: 20),
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                    decoration: BoxDecoration(color: Figma.orangeText, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 2)),
+                    decoration: BoxDecoration(color: Figma.goldText, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 2)),
                     child: Text('$unread', textAlign: TextAlign.center, style: Figma.body(11, color: Colors.white, weight: FontWeight.w700)),
                   ),
                 ),
@@ -91,7 +91,7 @@ class InboxScreen extends StatelessWidget {
             children: [
               const PageHeader('Messages', subtitle: 'About items up for grabs', icon: Icons.chat_bubble_outline_rounded),
               if (snap.connectionState == ConnectionState.waiting && list.isEmpty)
-                const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: Figma.lavenderDark)))
+                const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: Figma.forest)))
               else if (list.isEmpty)
                 Text('No messages yet. Message someone from their post in Up for grabs.', style: Figma.body(15), textAlign: TextAlign.center),
               for (final c in list) _ChatRow(chat: c, me: me, chats: chats, profiles: profiles),
@@ -136,7 +136,7 @@ class _ChatRow extends StatelessWidget {
                 onTap: () => _open(context),
                 child: Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: Figma.outline)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: Figma.liftSmall),
                   child: Row(children: [
                     PersonAvatar(profile: snap.data, size: 44),
                     const SizedBox(width: 12),
@@ -149,13 +149,13 @@ class _ChatRow extends StatelessWidget {
                           Text(_when(chat.lastAt), style: Figma.body(12, color: Figma.muted)),
                         ]),
                         if (chat.itemTitle != null)
-                          Text(chat.itemTitle!, style: Figma.body(12, color: Figma.lavenderDark, weight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(chat.itemTitle!, style: Figma.body(12, color: Figma.forest, weight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
                         Text(preview, style: Figma.body(14, color: unread ? Figma.ink : Figma.inkSoft), maxLines: 1, overflow: TextOverflow.ellipsis),
                       ]),
                     ),
                     if (unread) ...[
                       const SizedBox(width: 8),
-                      Container(width: 10, height: 10, decoration: const BoxDecoration(color: Figma.lavenderDark, shape: BoxShape.circle)),
+                      Container(width: 10, height: 10, decoration: const BoxDecoration(color: Figma.forest, shape: BoxShape.circle)),
                     ],
                   ]),
                 ),
@@ -327,9 +327,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Figma.lilac, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: Figma.limeSoft, borderRadius: BorderRadius.circular(14)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.shield_outlined, size: 20, color: Figma.lavenderDark),
+                    const Icon(Icons.shield_outlined, size: 20, color: Figma.forest),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -379,7 +379,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             if (blockedByMe)
                               TextButton(
                                 onPressed: () => _block(false),
-                                child: Text('Unblock', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                                child: Text('Unblock', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w700)),
                               ),
                           ]),
                         )
@@ -402,7 +402,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             IconButton(
                               tooltip: 'Send',
                               onPressed: _sending ? null : _send,
-                              icon: const Icon(Icons.send_rounded, color: Figma.lavenderDark),
+                              icon: const Icon(Icons.send_rounded, color: Figma.forest),
                             ),
                           ]),
                         ),
@@ -427,14 +427,14 @@ class _ChatScreenState extends State<ChatScreen> {
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
           decoration: BoxDecoration(
-            color: mine ? Figma.lavenderDark : Colors.white,
+            color: mine ? Figma.forest : Colors.white,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
               topRight: const Radius.circular(18),
               bottomLeft: Radius.circular(mine ? 18 : 4),
               bottomRight: Radius.circular(mine ? 4 : 18),
             ),
-            border: mine ? null : Border.all(color: Figma.outline),
+            boxShadow: mine ? null : Figma.liftSmall,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(m.text, style: Figma.body(15, color: mine ? Colors.white : Figma.ink)),
@@ -485,7 +485,7 @@ class _ReportSheetState extends State<ReportSheet> {
                   RadioListTile<String>(
                     value: r,
                     contentPadding: EdgeInsets.zero,
-                    activeColor: Figma.lavenderDark,
+                    activeColor: Figma.forest,
                     title: Text(r, style: Figma.body(15, color: Figma.ink)),
                   ),
               ]),
@@ -497,7 +497,7 @@ class _ReportSheetState extends State<ReportSheet> {
                 onChanged: (v) => setState(() => _block = v ?? false),
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
-                activeColor: Figma.lavenderDark,
+                activeColor: Figma.forest,
                 title: Text('Also block them', style: Figma.body(15, color: Figma.ink)),
               ),
             const SizedBox(height: 8),

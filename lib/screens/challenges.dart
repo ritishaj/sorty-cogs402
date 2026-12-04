@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/theme/app_colors.dart';
 
@@ -10,7 +11,7 @@ class ChallengesScreen extends StatefulWidget {
 }
 
 class _ChallengesScreenState extends State<ChallengesScreen> {
-  static const Color _brandOrange = Color(0xFFD4762C);
+  static const Color _brandOrange = Figma.coralText;
 
   int _totalPoints = 1350;
   int _weeklyPoints = 280;
@@ -177,12 +178,12 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF9A44), _brandOrange],
+                colors: [Figma.forest, Color(0xFF0C4435)],
               ),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: _brandOrange.withValues(alpha: 0.3),
+                  color: Figma.shadow,
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/services/item_flow.dart';
 
 /// Where an Up for grabs handover has got to.
 enum HandoverStage {
@@ -69,7 +70,8 @@ class ClaimService {
         final snap = await tx.get(ref);
         if (!snap.exists) return false;
         final r = SortRecord.fromDoc(snap);
-        if (r.isClaimed || r.isCompleted || r.userId == uid) return false;
+        // Only a listed, planned item that no one holds can be claimed.
+        if (r.isClaimed || !ItemFlow.canBeClaimed(r, uid)) return false;
         final now = DateTime.now();
         tx.update(ref, {
           'claimedBy': uid,

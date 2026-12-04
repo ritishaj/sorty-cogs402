@@ -43,7 +43,7 @@ class _SignUpFormState extends State<SignUpForm> {
             width: double.infinity, height: 52,
             child: ElevatedButton(
               onPressed: _signUp,
-              style: ElevatedButton.styleFrom(backgroundColor: Figma.lavenderDark, foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              style: ElevatedButton.styleFrom(backgroundColor: Figma.forest, foregroundColor: Colors.white, elevation: 0, shape: Figma.pill),
               child: Text('Sign Up', style: Figma.body(17, color: Colors.white, weight: FontWeight.w700)),
             ),
           ),

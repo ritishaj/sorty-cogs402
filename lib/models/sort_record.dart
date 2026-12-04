@@ -114,8 +114,9 @@ class SortRecord {
   /// Still waiting on the owner: to drop off, or to decide.
   bool get isOpen => isToDo || isRejected || isLater;
   String get title => name ?? itemType ?? 'Item';
-  /// Items waiting in the clear-out bag.
-  bool get inBag => isToDo && finalDecision != 'Keep';
+  /// Items waiting in the clear-out bag. A claimed item goes to the hub
+  /// instead, so it leaves the bag (see ItemFlow).
+  bool get inBag => isToDo && !isClaimed && !deleted && finalDecision != 'Keep';
   String get finalDecision => chosenDecision ?? recommendation;
   /// Someone has claimed it, and the claim hasn't lapsed. Claims from before
   /// expiry dates were added never lapse.
@@ -123,8 +124,9 @@ class SortRecord {
   /// The claim ran past its 7 days without a pick-up.
   bool get claimExpired =>
       claimedBy != null && claimPickedUpAt == null && claimExpiresAt != null && DateTime.now().isAfter(claimExpiresAt!);
-  /// Shown on the Up for grabs board: listed and not finished yet.
-  bool get onBoard => listed && !isCompleted;
+  /// Shown on the Up for grabs board: listed and still planned. Kept,
+  /// undecided, finished or deleted items never show, even if the flag lingers.
+  bool get onBoard => listed && isToDo && !deleted;
 
   /// A copy with some fields changed. Pass null to clear a nullable field.
   SortRecord copyWith({

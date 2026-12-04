@@ -61,6 +61,24 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   bool get _keeping => _choice == 'Keep';
 
+  // ── Flow gates ───────────────────────────────────────────────────────────
+  // One answer per item: once it's accepted, put off or done, the other ways
+  // of answering close, so two flows can't both act on it.
+
+  /// An answer was given: accepted (or kept), put off, or done.
+  bool get _decided => _accepted || _deferred || _completed;
+
+  /// The option can still be picked: nothing decided and nothing saving.
+  bool get _canPickOption => !_decided && !_rejecting;
+
+  /// Offering to an organization, a hub or the usual drop-off is a way of
+  /// going ahead with a give-away option. Not after "Decide later", once it's
+  /// done, while "Not quite right" saves, for Keep, or after it's offered.
+  bool get _canOffer => !_deferred && !_completed && !_rejecting && !_keeping && _wishlistChoice != 'offer';
+
+  /// "Mark as done" from here: only after accepting a drop-off option.
+  bool get _canComplete => _accepted && !_keeping && !_completed;
+
   Map<String, dynamic> get _choiceFields => {
         'chosenDecision': _choice,
         'followedRecommendation': _choice == _sort.decision,
@@ -81,7 +99,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   /// Tell them even if they've already left this screen.
   void _warnAfterLeaving() => _messenger.showSnackBar(
-        const SnackBar(content: Text('We couldn’t confirm your last sort was saved. Check it in My clothes.')),
+        const SnackBar(content: Text('We couldn’t confirm your last sort was saved. Check it in My closet.')),
       );
 
   Future<void> _saveItem() async {
@@ -136,19 +154,24 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   static Color _colorFor(String decision) {
     switch (decision) {
-      case 'Resell': return const Color(0xFF4C8059);
-      case 'Donate': return const Color(0xFF4376BA);
-      case 'Recycle': return const Color(0xFF946E18);
-      case 'Repair': return const Color(0xFFB65B2C);
-      case 'Keep': return const Color(0xFF7A5BA6);
+      case 'Resell': return Figma.leafText;
+      case 'Donate': return Figma.skyText;
+      case 'Recycle': return Figma.goldText;
+      case 'Repair': return Figma.coralText;
+      case 'Keep': return Figma.lavenderText;
       default: return Figma.ink;
     }
   }
 
   Future<void> _accept() async {
-    setState(() => _accepted = true);
+    if (!_canPickOption) return;
+    setState(() {
+      _accepted = true;
+      // A drop-off picked earlier doesn't apply to an item being kept.
+      if (_keeping) _wishlistChoice = null;
+    });
     // Keeping: nothing to drop off, so it skips the bag and earns no impact.
-    _saveChoice(_keeping ? 'kept' : 'accepted', {..._choiceFields, if (_keeping) 'keepsake': _keepsake});
+    _saveChoice(_keeping ? 'kept' : 'accepted', {..._choiceFields, if (_keeping) ...{'keepsake': _keepsake, 'wishlistChoice': null}});
     if (!_keeping) await _showDropOff();
   }
 
@@ -192,7 +215,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: Figma.page, borderRadius: BorderRadius.circular(18), border: Border.all(color: Figma.outline)),
+                    decoration: BoxDecoration(color: Figma.field, borderRadius: BorderRadius.circular(18)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(spot.name, style: Figma.body(18, color: Figma.ink, weight: FontWeight.w700)),
                       const SizedBox(height: 2),
@@ -215,18 +238,18 @@ class _SortResultScreenState extends State<SortResultScreen> {
                   icon: const Icon(Icons.shopping_bag_rounded, size: 22),
                   label: Text('Save to my bag for later', style: Figma.body(17, color: Colors.white, weight: FontWeight.w700)),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Figma.lavenderDark,
+                    backgroundColor: Figma.forest,
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(56),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: Figma.pill,
                   ),
                 ),
                 if (spot != null) ...[
                   const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: () => Navigator.pop(ctx, true),
-                    icon: const Icon(Icons.directions_rounded, size: 20, color: Figma.lavenderDark),
-                    label: Text('Get directions', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                    icon: const Icon(Icons.directions_rounded, size: 20, color: Figma.forest),
+                    label: Text('Get directions', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
                     style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   ),
                 ],
@@ -282,7 +305,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   Widget _infoPill(IconData icon, String text, Color color) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Figma.outline)),
+        decoration: BoxDecoration(color: Figma.field, borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 6),
@@ -291,17 +314,20 @@ class _SortResultScreenState extends State<SortResultScreen> {
       );
 
   void _decideLater() {
+    if (!_canPickOption) return;
     setState(() => _deferred = true);
     _saveChoice('later', {'decideBy': DateTime.now().add(const Duration(days: 30))});
   }
 
   /// Impact only counts once the participant confirms the item left the house.
   Future<void> _complete() async {
+    if (!_canComplete) return;
     setState(() => _completed = true);
     _saveChoice('completed', {'completedVia': 'self-report'});
   }
 
   Future<void> _reject() async {
+    if (!_canPickOption) return;
     final feedback = await showRejectReasonSheet(context);
     if (feedback == null || !mounted) return;
     // Only say it saved, and leave, once it really has.
@@ -322,7 +348,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
     MainNavigation.navigationKey.currentState?.updateIndex(tab);
   }
 
-  String get _acceptLabel => 'Yes, ${_choice.toLowerCase()} it';
+  // Wording from the wireframes (screen 3): "Go with Donate" (P5 wanted gentler words).
+  String get _acceptLabel => _choice == 'Keep' ? 'I’ll keep it' : 'Go with $_choice';
 
   Widget _saveBanner() {
     final message = _itemSave == SaveResult.failed
@@ -334,7 +361,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
-      decoration: Figma.card(Figma.peach, radius: 14),
+      decoration: Figma.card(Figma.goldSoft, radius: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(message, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
         const SizedBox(height: 8),
@@ -348,6 +375,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
   }
 
   Future<void> _offerToWishlist(List<WishlistEntry> matches) async {
+    if (!_canOffer) return;
     // Listing shows the item and photo to other people, so it's off unless chosen.
     var listPublicly = false;
     final hub = await showModalBottomSheet<String>(
@@ -368,7 +396,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: listPublicly,
                 onChanged: (v) => setSheet(() => listPublicly = v),
-                activeThumbColor: Figma.lavenderDark,
+                activeThumbColor: Figma.forest,
                 title: Text('Also show in Up for grabs', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
                 subtitle: Text('Other signed-in users will see this item and its photo, and can claim it.', style: Figma.body(13)),
               ),
@@ -384,7 +412,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         ),
       ),
     );
-    if (hub == null || !mounted) return;
+    if (hub == null || !mounted || !_canOffer) return;
     setState(() {
       _wishlistChoice = 'offer';
       _hub = hub;
@@ -402,6 +430,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   /// Reserve the item for one organization and take it to them yourself.
   void _offerDirect(WishlistEntry org) {
+    if (!_canOffer) return;
     final place = orgLocation(org.who);
     setState(() {
       _wishlistChoice = 'offer';
@@ -429,6 +458,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
   }
 
   void _usualDropOff() {
+    if (!_canOffer) return;
     setState(() => _wishlistChoice = 'dropoff');
     _saveChoice(_accepted ? 'accepted' : 'suggested', {'wishlistChoice': 'dropoff'});
     Navigator.push(context, MaterialPageRoute(builder: (_) => MapScreen(decision: _choice)));
@@ -480,8 +510,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
                       showCheckmark: false,
                       onSelected: (_) => setState(() => _keepsake = keepsake),
                       labelStyle: Figma.body(14, color: Figma.ink),
-                      selectedColor: Figma.pink,
+                      selectedColor: Figma.lime,
                       backgroundColor: Colors.white,
+                      side: Figma.chipSide(_keepsake == keepsake),
                     ),
                 ]),
                 const SizedBox(height: 12),
@@ -489,26 +520,26 @@ class _SortResultScreenState extends State<SortResultScreen> {
               _bigButton(
                 _accepted ? (_keeping ? 'Keeping it ✓' : 'Accepted ✓') : _deferred ? 'Saved to decide later ✓' : _acceptLabel,
                 _accepted || _deferred ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
-                _accepted || _deferred || _rejecting ? null : _accept,
+                _canPickOption ? _accept : null,
               ),
               if (_accepted) ...[
                 const SizedBox(height: 12),
                 _keeping ? _keepNote() : _impactNote(),
               ],
-              if (!_accepted && !_deferred) ...[
+              if (!_decided) ...[
                 const SizedBox(height: 10),
                 _plainButton(_rejecting ? 'Saving…' : 'Not quite right', Icons.close_rounded, _rejecting ? null : _reject),
                 const SizedBox(height: 4),
                 Center(
                   child: TextButton(
                     onPressed: _rejecting ? null : _decideLater,
-                    child: Text('Decide later', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                    child: Text('Decide later', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
                   ),
                 ),
               ],
               if (_deferred) ...[
                 const SizedBox(height: 8),
-                Text('It’s under To do in My clothes. We suggest looking again in 30 days; Sorty won’t send a reminder.', style: Figma.body(14), textAlign: TextAlign.center),
+                Text('It’s under To do in My closet. We suggest looking again in 30 days; Sorty won’t send a reminder.', style: Figma.body(14), textAlign: TextAlign.center),
               ],
               const SizedBox(height: 16),
               _shareRow(),
@@ -541,7 +572,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         // Darkens towards the corner, never lighter, so white text stays readable.
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color, Color.lerp(color, Figma.ink, 0.3)!]),
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
+        boxShadow: Figma.lift,
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
@@ -603,7 +634,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(padding: EdgeInsets.only(top: 7), child: Icon(Icons.circle, size: 7, color: Figma.lavenderDark)),
+              const Padding(padding: EdgeInsets.only(top: 7), child: Icon(Icons.circle, size: 7, color: Figma.forest)),
               const SizedBox(width: 10),
               Expanded(child: Text(point, style: Figma.body(17, color: Figma.ink))),
             ]),
@@ -625,7 +656,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
   Widget _keepNote() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: Figma.card(Figma.lilac, radius: 16),
+      decoration: Figma.surface(Figma.limeSoft, radius: 16),
       child: Text(
         _keepsake
             ? 'Kept as a keepsake. We won’t prompt you to wear it or give it away.'
@@ -646,9 +677,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
     final done = ImpactService.doneLabel(_choice, offered: _wishlistChoice == 'offer');
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: Figma.card(Figma.mint, radius: 16),
+      decoration: Figma.surface(Figma.mint, radius: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.eco_outlined, color: Figma.greenText, size: 22),
+        const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
         const SizedBox(height: 6),
         Text(
           _completed ? 'Added to your impact: $what.' : 'Once it’s done, this adds $what to your impact.',
@@ -658,7 +689,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         Text(ImpactService.estimateNote(_choice), style: Figma.body(12, color: Figma.inkSoft)),
         const SizedBox(height: 10),
         if (_completed)
-          Text('Done ✓', style: Figma.body(15, color: Figma.greenText, weight: FontWeight.w700))
+          Text('Done ✓', style: Figma.body(15, color: Figma.leafText, weight: FontWeight.w700))
         else ...[
           Text('Not yet? It’s waiting in your clear-out bag, where you can plan one trip for everything.', style: Figma.body(13)),
           const SizedBox(height: 8),
@@ -719,16 +750,16 @@ class _SortResultScreenState extends State<SortResultScreen> {
         label: '$option${recommended ? ', recommended' : ''}',
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: _accepted || _deferred ? null : () => setState(() => _choice = option),
+          onTap: _canPickOption ? () => setState(() => _choice = option) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            // 1 px less padding when selected makes up for the thicker border,
-            // so selecting a tile doesn't change its size.
-            padding: EdgeInsets.all(selected ? 13 : 14),
+            // Selected: a lime fill, flat, with a filled radio. Others are
+            // white cards with a light shadow. No outlines, so the size
+            // never changes.
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: selected ? Figma.lilac : Colors.white,
+              color: selected ? Figma.limeSoft : Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: selected ? Figma.lavenderDark : Figma.outline, width: selected ? 2 : 1),
               boxShadow: selected ? null : softShadow,
             ),
             child: Row(children: [
@@ -742,7 +773,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: Figma.card(Figma.lavenderDark, radius: 10),
+                        decoration: Figma.card(Figma.forest, radius: 10),
                         child: Text('Recommended', style: Figma.body(12, color: Colors.white, weight: FontWeight.w700)),
                       ),
                     ],
@@ -753,7 +784,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
                   LinesText(impact, style: Figma.body(12, color: Figma.muted), lines: 1),
                 ]),
               ),
-              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.lavenderDark : Figma.muted),
+              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.forest : Figma.muted),
             ]),
           ),
         ),
@@ -767,7 +798,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
       decoration: softCardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.favorite_rounded, color: Figma.lavenderDark, size: 20),
+          const Icon(Icons.favorite_rounded, color: Figma.forest, size: 20),
           const SizedBox(width: 6),
           Expanded(child: Text(wantedLabel(matches.length), style: Figma.heading(19))),
         ]),
@@ -783,10 +814,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
                   Text(m.wants, style: Figma.body(13)),
                 ]),
               ),
-              if (_wishlistChoice != 'offer' && orgLocation(m.who) != null)
+              if (_canOffer && orgLocation(m.who) != null)
                 FilledButton(
                   onPressed: () => _offerDirect(m),
-                  style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, minimumSize: const Size(48, 44)),
+                  style: FilledButton.styleFrom(backgroundColor: Figma.forest, minimumSize: const Size(48, 44)),
                   child: Text('Offer', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
                 ),
             ]),
@@ -794,7 +825,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         const SizedBox(height: 6),
         if (_offeredTo != null) ...[
           Text('Reserved for $_offeredTo! Take it to: ${orgLocation(_offeredTo!)?.address ?? _offeredTo}',
-              style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600)),
+              style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text('It’s in your clear-out bag as its own stop. Check in there with their code.', style: Figma.body(13)),
           const SizedBox(height: 8),
@@ -802,15 +833,24 @@ class _SortResultScreenState extends State<SortResultScreen> {
             onPressed: () => _directions(_offeredTo!),
             icon: const Icon(Icons.directions, size: 18),
             label: Text('Get directions', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
-            style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+            style: FilledButton.styleFrom(backgroundColor: Figma.forest),
           ),
         ] else if (_wishlistChoice == 'offer')
-          Text('Reserved! Drop it at: $_hub', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600))
+          Text('Reserved! Drop it at: $_hub', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600))
+        else if (_deferred || _completed)
+          Text(
+            _deferred
+                ? 'You’ve put this off, so offering it is paused. Pick an option in My closet first.'
+                : 'This is already done, so it can’t be offered.',
+            style: Figma.body(13, color: Figma.inkSoft),
+          )
+        else if (!_canOffer)
+          const SizedBox.shrink()
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton(
               onPressed: () => _offerToWishlist(matches),
-              style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, foregroundColor: Colors.white),
+              style: FilledButton.styleFrom(backgroundColor: Figma.forest, foregroundColor: Colors.white),
               child: Text('Leave it at a hub', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
             ),
             FilledButton(
@@ -832,12 +872,12 @@ class _SortResultScreenState extends State<SortResultScreen> {
         icon: Icon(icon, size: 22),
         label: Text(label, style: Figma.body(17, color: Colors.white, weight: FontWeight.w700)),
         style: FilledButton.styleFrom(
-          backgroundColor: Figma.lavenderDark,
-          disabledBackgroundColor: Figma.lavenderDark.withValues(alpha: 0.75),
+          backgroundColor: Figma.forest,
+          disabledBackgroundColor: Figma.forest.withValues(alpha: 0.75),
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: Figma.pill,
         ),
       ),
     );
@@ -853,8 +893,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
         label: Text(label, style: Figma.body(17, color: Figma.ink, weight: FontWeight.w700)),
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
-          side: const BorderSide(color: Figma.outline, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          side: BorderSide.none,
+          elevation: 1,
+          shadowColor: const Color(0x3317342A),
+          shape: Figma.pill,
         ),
       ),
     );
@@ -885,7 +927,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 ? BoxDecoration(
                     gradient: Figma.heroGradient,
                     borderRadius: radius,
-                    boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6))],
+                    boxShadow: Figma.lift,
                   )
                 : softCardDecoration(radius: 14),
             child: InkWell(
@@ -896,8 +938,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Container(
                     padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(color: primary ? Colors.white.withValues(alpha: 0.2) : Figma.lilac, shape: BoxShape.circle),
-                    child: Icon(icon, size: 18, color: primary ? Colors.white : Figma.lavenderDark),
+                    decoration: BoxDecoration(color: primary ? Colors.white.withValues(alpha: 0.2) : Figma.limeSoft, shape: BoxShape.circle),
+                    child: Icon(icon, size: 18, color: primary ? Colors.white : Figma.forest),
                   ),
                   const SizedBox(height: 4),
                   Text(label, textAlign: TextAlign.center, style: Figma.body(12, color: primary ? Colors.white : Figma.ink, weight: FontWeight.w700)),
@@ -915,7 +957,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
       icon: Icons.ios_share_rounded,
       title: 'Share on your socials',
       subtitle: 'Tag @dreamstill',
-      color: const Color(0xFFC2416B),
+      color: Figma.pinkText,
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => ShareScreen(photo: widget.photo, decision: _choice, itemType: _sort.itemType)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/services/auth_service.dart';
 import 'package:geolocator/geolocator.dart';
@@ -200,7 +201,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                         style: TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D2D2D),
+                          color: Figma.ink,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -333,7 +334,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                 IconButton(
                                   icon: Icon(
                                     _isEditing ? Icons.close : Icons.edit,
-                                    color: const Color(0xFF2D2D2D),
+                                    color: Figma.ink,
                                   ),
                                   onPressed: _toggleEdit,
                                 ),
@@ -349,9 +350,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(vertical: 12),
                                     minimumSize: const Size(double.infinity, 50),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
+                                    shape: Figma.pill,
                                   ),
                                   child: const Text('Save Changes'),
                                 ),

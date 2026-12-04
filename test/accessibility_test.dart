@@ -37,7 +37,7 @@ Future<void> _loadFonts() async {
     await (FontLoader(family)..addFont(Future.value(ByteData.view(bytes.buffer)))).load();
   }
 
-  const weights = {'regular': 'Regular', '500': 'Medium', '600': 'Medium', '700': 'Bold'};
+  const weights = {'regular': 'Regular', '500': 'Medium', '600': 'Medium', '700': 'Bold', '800': 'Bold'};
   for (final family in ['Alegreya', 'AlegreyaSans']) {
     for (final w in weights.entries) {
       await load('${family}_${w.key}', 'Roboto-${w.value}.ttf');
@@ -95,7 +95,7 @@ void main() {
   testWidgets('Sort', (t) => check(t, const Scaffold(body: SortClothesScreen())));
   testWidgets('result', (t) => check(t, SortResultScreen(sortData: sampleSort(), gateway: FakeGateway())));
   testWidgets('result after accepting', (t) => check(t, SortResultScreen(sortData: sampleSort(), gateway: FakeGateway()), then: () async {
-        await t.tap(find.text('Yes, donate it'));
+        await t.tap(find.text('Go with Donate'));
         await t.pump(const Duration(milliseconds: 500));
       }));
   testWidgets('community', (t) => check(t, CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([record('a', listed: true, claimedBy: 'me')]), posts: FakePosts(tips: [tip('a', likedBy: ['x'])]))));

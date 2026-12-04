@@ -1,6 +1,6 @@
 # To-do list (corrected)
 
-Text version of the four screenshots dated 2026-11-29, with evidence corrections E3 to E7 applied. Corrected passages are marked with their ID. Details are in [evidence-change-log.md](evidence-change-log.md). The changes themselves are as in the screenshots, apart from "Not doing" (E6).
+Text version of the four screenshots dated 2026-11-29, with evidence corrections E3 to E7 applied. Corrected passages are marked with their ID. Details are in [evidence-change-log.md](../research/evidence-change-log.md). The changes themselves are as in the screenshots, apart from "Not doing" (E6).
 
 Theme numbers follow the five-theme analysis.
 

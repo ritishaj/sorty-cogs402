@@ -15,7 +15,7 @@ class ShareScreen extends StatelessWidget {
   String get _caption {
     final item = (itemType ?? 'piece of clothing').toLowerCase();
     final verb = switch (decision) {
-      'Resell' => 'giving my $item a second life by reselling it',
+      'Resell' => 'giving my $item a next best life by reselling it',
       'Donate' => 'donating my $item so someone else can wear it',
       'Recycle' => 'recycling my $item instead of binning it',
       'Repair' => 'repairing my $item instead of replacing it',
@@ -36,14 +36,14 @@ class ShareScreen extends StatelessWidget {
         child: Column(children: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: PageHeader('Share it', subtitle: 'Show friends what you gave a second life', icon: Icons.ios_share_rounded),
+            child: PageHeader('Share it', subtitle: 'Show friends what you gave a next best life', icon: Icons.ios_share_rounded),
           ),
           Expanded(
             child: Container(
               width: double.infinity,
               margin: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
-                color: Figma.lilac,
+                color: Figma.limeSoft,
                 boxShadow: softShadow,
                 borderRadius: BorderRadius.circular(24),
                 image: photo != null ? DecorationImage(image: localPhoto(photo!), fit: BoxFit.cover) : null,
@@ -61,7 +61,7 @@ class ShareScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: Figma.heroGradient,
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
+                    boxShadow: Figma.lift,
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),

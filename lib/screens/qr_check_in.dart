@@ -55,7 +55,7 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
                   if (value != null) _try(value);
                 },
                 errorBuilder: (context, error) => Container(
-                  color: Figma.lilac,
+                  color: Figma.limeSoft,
                   alignment: Alignment.center,
                   padding: const EdgeInsets.all(24),
                   child: Text('Camera not available. Type the code under the QR instead.', style: Figma.body(15), textAlign: TextAlign.center),
@@ -65,7 +65,7 @@ class _QrCheckInScreenState extends State<QrCheckInScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
-            Text(_error!, style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)),
+            Text(_error!, style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)),
           ],
           const SizedBox(height: 20),
           Container(

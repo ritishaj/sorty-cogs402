@@ -204,7 +204,7 @@ void main() {
       await tester.tap(find.text('No damage'));
       await tester.pump();
       await scan(tester);
-      await tester.tap(find.text('Yes, donate it'));
+      await tester.tap(find.text('Go with Donate'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save to my bag for later'));
       await tester.pumpAndSettle();
@@ -250,7 +250,7 @@ void main() {
       for (final o in ['Resell', 'Donate', 'Recycle', 'Repair', 'Keep']) {
         expect(find.text(o), findsWidgets);
       }
-      expect(find.text('Yes, donate it'), findsOneWidget);
+      expect(find.text('Go with Donate'), findsOneWidget);
       expect(find.text('Not quite right'), findsOneWidget);
       expect(find.text('Recommended'), findsOneWidget);
     });
@@ -270,12 +270,12 @@ void main() {
       await open(tester);
       await tester.tap(find.text('Repair'));
       await tester.pump();
-      expect(find.text('Yes, repair it'), findsOneWidget);
+      expect(find.text('Go with Repair'), findsOneWidget);
     });
 
     flowTest('accepting removes Not quite right and locks the choice', (tester) async {
       await open(tester);
-      await tester.tap(find.text('Yes, donate it'));
+      await tester.tap(find.text('Go with Donate'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save to my bag for later'));
       await tester.pumpAndSettle();
@@ -292,7 +292,7 @@ void main() {
       await open(tester);
       await tester.tap(find.text('Keep'));
       await tester.pump();
-      await tester.tap(find.text('Yes, keep it'));
+      await tester.tap(find.text('I’ll keep it'));
       await tester.pumpAndSettle();
       expect(find.text('Keeping it ✓'), findsOneWidget);
       expect(find.text('Open my clear-out bag'), findsNothing);
@@ -311,7 +311,7 @@ void main() {
       for (final way in ['Home', 'Sort another item', 'See all items']) {
         expect(find.text(way), findsOneWidget);
       }
-      await tapAndSettle(tester, 'Yes, donate it');
+      await tapAndSettle(tester, 'Go with Donate');
       await tapAndSettle(tester, 'Save to my bag for later');
       await tapAndSettle(tester, 'Home');
       expect(find.byType(SortResultScreen), findsNothing);
@@ -418,7 +418,7 @@ void main() {
     flowTest('a failed save shows, and Retry saves the item before the choice', (tester) async {
       final g = await open(tester, FakeGateway(saves: [SaveResult.failed], outcomes: [false]));
       expect(find.textContaining('couldn’t confirm this sort was saved'), findsOneWidget);
-      await tapAndSettle(tester, 'Yes, donate it');
+      await tapAndSettle(tester, 'Go with Donate');
       await tapAndSettle(tester, 'Save to my bag for later');
       await tapAndSettle(tester, 'Retry');
       expect(g.saves.length, 2);
@@ -439,7 +439,7 @@ void main() {
 
     flowTest('retrying photos doesn’t save a choice again (that would move its time)', (tester) async {
       final g = await open(tester, FakeGateway(saves: [SaveResult.photosMissing]));
-      await tapAndSettle(tester, 'Yes, donate it');
+      await tapAndSettle(tester, 'Go with Donate');
       await tapAndSettle(tester, 'Save to my bag for later');
       await tapAndSettle(tester, 'Retry');
       expect(g.photoRetryCount, 1);

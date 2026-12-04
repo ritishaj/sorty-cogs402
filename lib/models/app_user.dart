@@ -1,6 +1,8 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+const Object _keep = Object();
+
 class AppUser {
   AppUser({
     required this.uid,
@@ -14,6 +16,8 @@ class AppUser {
     this.location,
     this.wishlist = const [],
     this.clearOutGoal,
+    this.nudgeFrequency,
+    this.needsOnboarding = false,
   });
 
   final String uid;
@@ -30,6 +34,28 @@ class AppUser {
   final List<String> wishlist;
   /// Weekly clear-out goal from the seasonal nudge.
   final ClearOutGoal? clearOutGoal;
+  /// How often the clear-out prompt shows on Home: one of [NudgeFrequency.all].
+  /// Null for accounts from before onboarding asked, which keep the old rule.
+  final String? nudgeFrequency;
+  /// A new account that hasn't seen the 3-step onboarding yet.
+  final bool needsOnboarding;
+
+  /// A copy with the onboarding answers changed.
+  AppUser copyWith({Object? nudgeFrequency = _keep, bool? needsOnboarding}) => AppUser(
+        uid: uid,
+        email: email,
+        name: name,
+        pfp: pfp,
+        profileImageUrl: profileImageUrl,
+        sids: sids,
+        updatedAt: updatedAt,
+        profileType: profileType,
+        location: location,
+        wishlist: wishlist,
+        clearOutGoal: clearOutGoal,
+        nudgeFrequency: identical(nudgeFrequency, _keep) ? this.nudgeFrequency : nudgeFrequency as String?,
+        needsOnboarding: needsOnboarding ?? this.needsOnboarding,
+      );
 
   bool get isOrganization => profileType != null && profileType != 'Individual';
 
@@ -50,6 +76,8 @@ class AppUser {
       location: data['location'],
       wishlist: data['wishlist'] != null ? List<String>.from(data['wishlist']) : const [],
       clearOutGoal: ClearOutGoal.fromMap(data['clearOutGoal']),
+      nudgeFrequency: NudgeFrequency.all.contains(data['nudgeFrequency']) ? data['nudgeFrequency'] as String : null,
+      needsOnboarding: data['needsOnboarding'] == true,
     );
   }
 }
@@ -82,6 +110,19 @@ class ClearOutGoal {
   /// week. A stopped goal brings the full nudge back.
   bool get hidesNudge => status != 'cancelled' && DateTime.now().isBefore(status == 'dismissed' ? startedAt.add(const Duration(days: 7)) : endsAt);
 
+  /// [hidesNudge] for someone who chose how often to be nudged in onboarding
+  /// or Settings. After they answer, the prompt stays away until the next
+  /// month, quarter or season (and at least until an accepted goal ends).
+  /// A stopped goal still brings it back. Null keeps the old 7-day rule.
+  bool hidesNudgeFor(String? frequency, {DateTime? now}) {
+    if (frequency == null) return hidesNudge;
+    if (frequency == NudgeFrequency.off) return true;
+    if (status == 'cancelled') return false;
+    var until = NudgeFrequency.nextAfter(frequency, startedAt);
+    if (status == 'accepted' && endsAt.isAfter(until)) until = endsAt;
+    return (now ?? DateTime.now()).isBefore(until);
+  }
+
   ClearOutGoal copyWith({int? target, String? status}) =>
       ClearOutGoal(target: target ?? this.target, startedAt: startedAt, status: status ?? this.status, period: period);
 
@@ -93,5 +134,49 @@ class ClearOutGoal {
       status: m['status'] as String? ?? 'accepted',
       period: m['period'] == season ? season : week,
     );
+  }
+}
+
+/// How often Sorty prompts a clear-out on Home (onboarding step 3 and
+/// Settings). Participants wanted seasonal or quarterly, not weekly
+/// (wireframe notes: P6, P7, P8). Phone notifications can use it later.
+class NudgeFrequency {
+  NudgeFrequency._();
+
+  static const String seasonal = 'seasonal';
+  static const String quarterly = 'quarterly';
+  static const String monthly = 'monthly';
+  static const String off = 'off';
+  static const List<String> all = [seasonal, quarterly, monthly, off];
+
+  static String label(String f) => switch (f) {
+        seasonal => 'Seasonal',
+        quarterly => 'Quarterly',
+        monthly => 'Monthly',
+        _ => 'Off',
+      };
+
+  static String describe(String f) => switch (f) {
+        seasonal => 'Once a season, when it changes',
+        quarterly => 'Once every 3 months',
+        monthly => 'Once a month',
+        _ => 'No clear-out prompt on Home',
+      };
+
+  /// When the prompt may show again after an answer at [from].
+  static DateTime nextAfter(String f, DateTime from) => switch (f) {
+        monthly => from.add(const Duration(days: 30)),
+        quarterly => from.add(const Duration(days: 91)),
+        _ => nextSeasonStart(from),
+      };
+
+  /// The first day of the next season, matching the Home prompt's seasons:
+  /// spring from March, summer from June, moving season from August, fall
+  /// from October and the new-year season from December.
+  static DateTime nextSeasonStart(DateTime d) {
+    for (final m in const [3, 6, 8, 10, 12]) {
+      if (m > d.month) return DateTime(d.year, m);
+    }
+    return DateTime(d.year + 1, 3);
   }
 }

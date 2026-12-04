@@ -154,10 +154,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       selected: _profileType == t,
                       showCheckmark: false,
                       onSelected: _isLoading ? null : (_) => setState(() => _profileType = t),
-                      labelStyle: Figma.body(14, color: _profileType == t ? Colors.white : Figma.ink, weight: FontWeight.w600),
-                      selectedColor: Figma.lavenderDark,
+                      labelStyle: Figma.body(14, color: Figma.ink, weight: FontWeight.w600),
+                      selectedColor: Figma.lime,
                       backgroundColor: Colors.white,
-                      side: BorderSide(color: _profileType == t ? Figma.lavenderDark : Figma.outline),
+                      side: Figma.chipSide(_profileType == t),
                     )).toList(),
                   ),
                 ]),
@@ -211,16 +211,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               child: Container(
                 width: 110, height: 110,
                 decoration: BoxDecoration(
-                  color: Figma.lilac,
+                  color: Figma.limeSoft,
                   borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Figma.lavender, width: 3),
+                  border: Border.all(color: Figma.leaf, width: 3),
                   image: _profileImage != null ? DecorationImage(image: localPhoto(_profileImage!), fit: BoxFit.cover) : null,
                 ),
                 child: _profileImage == null
                     ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const Icon(Icons.camera_alt_outlined, size: 28, color: Figma.lavenderDark),
+                        const Icon(Icons.camera_alt_outlined, size: 28, color: Figma.forest),
                         const SizedBox(height: 4),
-                        Text('Add photo', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                        Text('Add photo', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
                       ])
                     : null,
               ),
@@ -231,7 +231,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 4),
           TextButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AvatarSetupScreen())),
-            child: Text('Or create an avatar →', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+            child: Text('Or create an avatar →', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
           ),
         ],
       ),

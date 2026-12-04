@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sorty/theme/figma.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -119,10 +120,8 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
                 selectedColor: colors[index],
                 backgroundColor: AppColors.surfaceVariant,
                 showCheckmark: false,
-                side: BorderSide.none,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                side: Figma.chipSide(isSelected),
+                shape: const StadiumBorder(),
                 onSelected: (_) {
                   setState(() => _filterDecision = filters[index]);
                 },

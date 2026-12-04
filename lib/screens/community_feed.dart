@@ -12,8 +12,8 @@ const _months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 
 
 Widget _pendingChip() => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: Figma.card(Figma.cream, radius: 10),
-      child: Text('Waiting for review', style: Figma.body(12, color: Figma.orangeText, weight: FontWeight.w600)),
+      decoration: Figma.card(Figma.paper, radius: 10),
+      child: Text('Waiting for review', style: Figma.body(12, color: Figma.goldText, weight: FontWeight.w600)),
     );
 
 Future<bool> _confirmDelete(BuildContext context, String what) async {
@@ -57,7 +57,7 @@ InputDecoration _input(String hint) => InputDecoration(
       hintText: hint,
       hintStyle: Figma.body(15, color: Figma.muted),
       filled: true,
-      fillColor: const Color(0xFFF6F3F7),
+      fillColor: Figma.field,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
@@ -81,7 +81,7 @@ class TipsSection extends StatelessWidget {
           return Padding(padding: const EdgeInsets.only(top: 24), child: Text('Couldn’t load tips. Check your connection.', style: Figma.body(15), textAlign: TextAlign.center));
         }
         if (!snapshot.hasData) {
-          return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: Figma.lavenderDark)));
+          return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: Figma.forest)));
         }
         final tips = snapshot.data!;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -114,10 +114,10 @@ class TipsSection extends StatelessWidget {
 /// Pastel card colours and matching icon colours, used in turn for events
 /// and initiatives (as on `main`).
 const List<(Color, Color)> communityTints = [
-  (Figma.lilac, Figma.lavenderDark),
-  (Figma.mint, Color(0xFF4C8059)),
-  (Figma.cream, Figma.orangeText),
-  (Figma.sky, Color(0xFF4376BA)),
+  (Figma.limeSoft, Figma.forest),
+  (Figma.mint, Figma.leafText),
+  (Figma.paper, Figma.goldText),
+  (Figma.sky, Figma.skyText),
 ];
 
 /// An icon that fits what the event is about.
@@ -211,7 +211,7 @@ class _TipCardState extends State<TipCard> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 20, color: liked ? const Color(0xFFC2416B) : Figma.inkSoft),
+                        Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 20, color: liked ? Figma.pinkText : Figma.inkSoft),
                         const SizedBox(width: 4),
                         Text('$likes', style: Figma.body(14, color: Figma.inkSoft, weight: FontWeight.w600)),
                       ]),
@@ -223,7 +223,7 @@ class _TipCardState extends State<TipCard> {
                 IconButton(
                   tooltip: 'Delete your tip',
                   onPressed: widget.onDelete,
-                  icon: const Icon(Icons.delete_outline, color: Figma.orangeText),
+                  icon: const Icon(Icons.delete_outline, color: Figma.goldText),
                 ),
             ]),
           ]),
@@ -295,14 +295,14 @@ class _ShareTipSheetState extends State<_ShareTipSheet> {
         style: Figma.body(16, color: Figma.ink),
         decoration: _input('e.g. Wash dark jeans inside out in cold water…'),
       ),
-      if (length > 0 && length < PostLimits.tipMin) Text('Write at least ${PostLimits.tipMin} characters.', style: Figma.body(13, color: Figma.orangeText)),
+      if (length > 0 && length < PostLimits.tipMin) Text('Write at least ${PostLimits.tipMin} characters.', style: Figma.body(13, color: Figma.goldText)),
       const SizedBox(height: 8),
       SizedBox(
         width: double.infinity,
         height: 50,
         child: FilledButton(
           onPressed: ready ? _share : null,
-          style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          style: FilledButton.styleFrom(backgroundColor: Figma.forest, shape: Figma.pill),
           child: Text(_sending ? 'Sharing…' : 'Share', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
         ),
       ),
@@ -345,7 +345,7 @@ class EventsSection extends StatelessWidget {
           if (snapshot.hasError)
             Text('Couldn’t load posted events. Check your connection.', style: Figma.body(14), textAlign: TextAlign.center),
           if (!snapshot.hasData && !snapshot.hasError)
-            const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(color: Figma.lavenderDark))),
+            const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(color: Figma.forest))),
           const SizedBox(height: 72), // room for the Submit event button
         ]);
       },
@@ -410,7 +410,7 @@ class _EventCard extends StatelessWidget {
             Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
               if (event.sample) const TagChip('Sample event'),
               if (event.pending) _pendingChip(),
-              if (link != null) Text('Tap for details', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w600)),
+              if (link != null) Text('Tap for details', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w600)),
             ]),
           ]),
         ),
@@ -424,7 +424,7 @@ class _EventCard extends StatelessWidget {
             IconButton(
               tooltip: 'Delete your event',
               onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline, color: Figma.orangeText),
+              icon: const Icon(Icons.delete_outline, color: Figma.goldText),
             ),
         ]),
       ]),
@@ -558,7 +558,7 @@ class _SubmitEventSheetState extends State<_SubmitEventSheet> {
       ),
       if (_error != null) ...[
         const SizedBox(height: 8),
-        Text(_error!, style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)),
+        Text(_error!, style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)),
       ],
       const SizedBox(height: 12),
       SizedBox(
@@ -566,7 +566,7 @@ class _SubmitEventSheetState extends State<_SubmitEventSheet> {
         height: 50,
         child: FilledButton(
           onPressed: _sending ? null : _submit,
-          style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          style: FilledButton.styleFrom(backgroundColor: Figma.forest, shape: Figma.pill),
           child: Text(_sending ? 'Sending…' : 'Submit for review', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
         ),
       ),

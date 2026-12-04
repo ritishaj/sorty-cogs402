@@ -108,10 +108,23 @@ class ImpactService {
     return sum;
   }
 
+  /// Litres in one shower, to make water easy to picture (wireframe screen 6:
+  /// "comparisons so kg and litres are easy to picture", P5, P8). US EPA
+  /// WaterSense: the average shower is 8.2 minutes at 2.1 gallons a minute,
+  /// about 17.2 US gallons or 65 L.
+  static const double litresPerShower = 65;
+
+  /// "≈ 3 showers" for [litres], or empty when it's less than one shower.
+  static String showersLabel(double litres) {
+    final n = (litres / litresPerShower).round();
+    return n < 1 ? '' : '≈ $n shower${n == 1 ? '' : 's'}';
+  }
+
   static const String sourcesText =
       'Weights: EU JRC, Environmental Improvement Potential of Textiles (IMPRO-Textiles), Beton et al., 2014, Annex 1. '
       'Carbon and water savings for re-used, resold or repaired items: WRAP, Valuing Our Clothes: the cost of UK fashion, 2017 '
       '(4 t donated ≈ 21 t CO₂e and 6,399 m³ water saved). Recycled items count toward weight only. '
+      'Showers: US EPA WaterSense, an average 8.2-minute shower at 2.1 gallons a minute (about 65 L). '
       'Kids’ clothing and shoes use Sorty’s own 0.5 kg estimate. Figures are estimates, not measurements.';
 }
 

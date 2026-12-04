@@ -127,7 +127,7 @@ class MapScreenState extends State<MapScreen> {
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
               final l = visible[i];
-              final color = l.category == 'Hub' ? Figma.lavenderDark : decisionColor(l.category);
+              final color = l.category == 'Hub' ? Figma.forest : decisionColor(l.category);
               return Material(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
@@ -148,7 +148,7 @@ class MapScreenState extends State<MapScreen> {
                               TextSpan(children: [
                                 TextSpan(text: l.category),
                                 if (LocationService.away(_here, l.position) case final away? when !l.address.contains('rotating'))
-                                  TextSpan(text: ' · $away', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                                  TextSpan(text: ' · $away', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
                               ]),
                               style: Figma.body(13),
                               maxLines: 1,
@@ -159,7 +159,7 @@ class MapScreenState extends State<MapScreen> {
                         ),
                         IconButton(
                           tooltip: 'Directions to ${l.name}',
-                          icon: const Icon(Icons.directions_outlined, color: Figma.lavenderDark),
+                          icon: const Icon(Icons.directions_outlined, color: Figma.forest),
                           onPressed: () => _directions(l),
                         ),
                       ]),
@@ -183,11 +183,11 @@ class MapScreenState extends State<MapScreen> {
         selected: selected,
         showCheckmark: false,
         onSelected: (_) => setState(() => _category = value),
-        labelStyle: Figma.body(14, color: selected ? Colors.white : Figma.ink, weight: FontWeight.w600),
-        selectedColor: Figma.lavenderDark,
+        labelStyle: Figma.body(14, color: Figma.ink, weight: FontWeight.w600),
+        selectedColor: Figma.lime,
         backgroundColor: Colors.white,
-        side: BorderSide(color: selected ? Figma.lavenderDark : Figma.outline),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        side: Figma.chipSide(selected),
+        shape: const StadiumBorder(),
       ),
     );
   }

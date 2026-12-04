@@ -15,7 +15,7 @@ Audit date: 2026-11-30. Code at commit `4241c4e` (branch `main`).
 
 ## Summary
 
-**Sorty looks much more finished than it is. It can't currently give a real sorting recommendation.** In the Sort tab, every analyzed photo gets **Donate, condition 3, "Minor wear detected."** The app waits 1.5 seconds without examining the image ([sort_clothes.dart](../lib/screens/sort_clothes.dart), lines 69-110). Only damage markers could change the result, and the screen can't add them.
+**Sorty looks much more finished than it is. It can't currently give a real sorting recommendation.** In the Sort tab, every analyzed photo gets **Donate, condition 3, "Minor wear detected."** The app waits 1.5 seconds without examining the image ([sort_clothes.dart](../../lib/screens/sort_clothes.dart), lines 69-110). Only damage markers could change the result, and the screen can't add them.
 
 **This is a regression.** Version `b4eab6a` had damage marking, a survey and a link to the results screen. The redesign in `4241c4e` removed those connections. The marking and results code is still in the repo; the survey screen is in git history.
 
@@ -27,10 +27,10 @@ Audit date: 2026-11-30. Code at commit `4241c4e` (branch `main`).
 |---|---|---|
 | Sign-up, sign-in, logout | Built, gaps | No password reset or account deletion |
 | Garment photos | Built for phones | Front, back and tag; video is treated as a photo; web support is doubtful |
-| Damage marking and severity | Disconnected | [Dialog](../lib/widgets/damage_marker_dialog.dart) is never opened |
+| Damage marking and severity | Disconnected | [Dialog](../../lib/widgets/damage_marker_dialog.dart) is never opened |
 | Survey | Removed from screen | Saves placeholder values; `thrifted` is always false |
 | Recommendation | Placeholder | Always Donate |
-| AI image assessment | Prototype only | Unreachable [test screen](../lib/screens/ml_connect.dart) using sample photos |
+| AI image assessment | Prototype only | Unreachable [test screen](../../lib/screens/ml_connect.dart) using sample photos |
 | Price estimate | Missing | Decision rules always get 0; a separate prototype is unreachable |
 | Saving results | Built, unreliable | See bugs 4-6 |
 | History and impact stats | Partial | Uses saved records; impact is based on fixed multipliers |
@@ -58,17 +58,17 @@ Audit date: 2026-11-30. Code at commit `4241c4e` (branch `main`).
 
 ### Security
 
-1. **Open data:** under the repo's rules, any signed-in user can read, change or delete all [database records](../firestore.rules) and [photos](../storage.rules). Deployed rules haven't been checked.
-2. **Open admin screen:** Admin Console has no role check ([settings_screen.dart](../lib/screens/settings/settings_screen.dart), lines 77-86).
-3. **Committed keys:** restrict or remove the Maps key in the Android manifest. Revoke or replace the scraping-service key in [price_estimation.dart](../lib/screens/price_estimation.dart).
+1. **Open data:** under the repo's rules, any signed-in user can read, change or delete all [database records](../../firestore.rules) and [photos](../../storage.rules). Deployed rules haven't been checked.
+2. **Open admin screen:** Admin Console has no role check ([settings_screen.dart](../../lib/screens/settings/settings_screen.dart), lines 77-86).
+3. **Committed keys:** restrict or remove the Maps key in the Android manifest. Revoke or replace the scraping-service key in [price_estimation.dart](../../lib/screens/price_estimation.dart).
 
 ### Bugs evident from the code
 
-4. **Photo mix-ups:** parallel uploads share one temporary filename in [storage_service.dart](../lib/services/storage_service.dart) (lines 59-64), so photos can overwrite each other.
+4. **Photo mix-ups:** parallel uploads share one temporary filename in [storage_service.dart](../../lib/services/storage_service.dart) (lines 59-64), so photos can overwrite each other.
 5. **False save confirmation:** "Decision saved!" appears before uploading finishes, and records can save with images missing.
 6. **Lost feedback:** "Not Right" replaces the recommendation with "Rejected" and doesn't ask why.
 7. **Chatbot misfires:** it finds "hi" inside "clothing", so two of four starter questions return a greeting.
-8. **Faulty decision rules:** even if reconnected, [the rules](../lib/screens/result_screen.dart) can't recommend Resell. They also use scores up to 5, while other screens use 4.
+8. **Faulty decision rules:** even if reconnected, [the rules](../../lib/screens/result_screen.dart) can't recommend Resell. They also use scores up to 5, while other screens use 4.
 
 ### Still to test on phones
 
@@ -84,7 +84,7 @@ The app was written for phones. Photo previews and profile photo uploads will pr
 ## Engineering readiness
 
 - **Tests:** the only test is an outdated Flutter counter template. No CI configuration was found.
-- **Android:** a hardcoded Linux Java path in [gradle.properties](../android/gradle.properties) will likely break builds on macOS.
+- **Android:** a hardcoded Linux Java path in [gradle.properties](../../android/gradle.properties) will likely break builds on macOS.
 - **Store setup:** app IDs still use `com.example.sorty`, and Android releases use the debug signing key.
 - **Repo:** build output is committed, `android/app/` is both tracked and ignored, and `pubspec.lock` is ignored. `http` isn't declared directly, and the README is boilerplate.
 - **Outdated project notes:** `AGENTS.md` says `android/app/` isn't tracked and web builds fail. Both are outdated; the web build succeeded with Flutter 3.50.1.

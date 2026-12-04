@@ -91,7 +91,7 @@ class CommunityHub extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () => onOpenSection(2),
-                      child: Text('See all ${allTips.length} tips', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                      child: Text('See all ${allTips.length} tips', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
                     ),
                   ),
               ],
@@ -122,7 +122,7 @@ class CommunityHub extends StatelessWidget {
         child: Row(children: [
           Expanded(child: Semantics(header: true, child: Text(text, style: Figma.heading(22, weight: FontWeight.w700)))),
           if (onSeeAll != null)
-            TextButton(onPressed: onSeeAll, child: Text('See all', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700))),
+            TextButton(onPressed: onSeeAll, child: Text('See all', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700))),
           if (action != null) action,
         ]),
       );
@@ -139,11 +139,11 @@ class CommunityHub extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(color: Figma.lavenderDark.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: Figma.forest.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.add, size: 18, color: Figma.lavenderDark),
+              const Icon(Icons.add, size: 18, color: Figma.forest),
               const SizedBox(width: 4),
-              Text('Share', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+              Text('Share', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
             ]),
           ),
         ),
@@ -232,7 +232,6 @@ class CommunityHub extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: [BoxShadow(color: tint.$2.withValues(alpha: 0.15), blurRadius: 8, offset: const Offset(0, 2))],
                 ),
                 child: Icon(icon, color: tint.$2, size: 24),
               ),
@@ -276,12 +275,12 @@ class CommunityHub extends StatelessWidget {
               onPressed: onTap,
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: Figma.lavenderDark,
+                foregroundColor: Figma.forest,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: Figma.pill,
               ),
               icon: Icon(icon, size: 18),
-              label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700))),
+              label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700))),
             ),
           ),
         );
@@ -290,7 +289,7 @@ class CommunityHub extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: Figma.heroGradient,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [BoxShadow(color: Figma.lavenderDark.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
+        boxShadow: Figma.lift,
       ),
       child: Column(children: [
         Container(
@@ -302,7 +301,7 @@ class CommunityHub extends StatelessWidget {
         Text('Join the movement', style: Figma.heading(26, color: Colors.white, weight: FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'Share what you know, bring people together, and give clothes a second life. Every small action counts!',
+          'Share what you know, bring people together, and give clothes their next best life. Every small action counts!',
           textAlign: TextAlign.center,
           style: Figma.body(15, color: Colors.white).copyWith(height: 1.4),
         ),

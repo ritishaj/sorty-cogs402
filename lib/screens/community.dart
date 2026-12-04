@@ -60,7 +60,7 @@ class CommunityScreen extends StatefulWidget {
 }
 
 class _CommunityScreenState extends State<CommunityScreen> {
-  int _tab = 0; // 0 = wanted, 1 = up for grabs, 2 = my claims
+  int _tab = 0; // 0 = needed ("Wanted" was misread, P7), 1 = up for grabs, 2 = my claims
   int _section = 0; // 0 = hub, 1 = items (the three tabs above), 2 = tips, 3 = events
   /// Opened the first time each section is shown.
   Stream<List<Tip>>? _tips;
@@ -177,8 +177,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 PersonAvatar(profile: p, size: 28),
                 const SizedBox(width: 8),
                 Expanded(child: Text(name, style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                Text('Their items', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
-                const Icon(Icons.chevron_right_rounded, size: 18, color: Figma.lavenderDark),
+                Text('Their items', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
+                const Icon(Icons.chevron_right_rounded, size: 18, color: Figma.forest),
               ]),
             ),
           ),
@@ -226,10 +226,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     selected: on,
                     onSelected: (_) => setSheet(() => on ? selected.remove(t) : selected.add(t)),
                     labelStyle: Figma.body(14, color: Figma.ink),
-                    selectedColor: Figma.pink,
+                    selectedColor: Figma.lime,
                     backgroundColor: Colors.white,
-                    side: BorderSide(color: on ? Figma.lavenderDark : const Color(0xFFE2DDE6)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    side: Figma.chipSide(on),
+                    shape: const StadiumBorder(),
                   );
                 }).toList(),
               ),
@@ -238,7 +238,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx, itemTypes.where(selected.contains).toList()),
-                  style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  style: FilledButton.styleFrom(backgroundColor: Figma.forest, padding: const EdgeInsets.symmetric(vertical: 14)),
                   child: Text('Save wishlist', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
                 ),
               ),
@@ -353,7 +353,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   Widget _messageOwner(SortRecord r) => TextButton(
         onPressed: () => _message(r.userId, itemId: r.id, itemTitle: r.itemType),
-        child: Text('Message owner', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w600)),
+        child: Text('Message owner', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
       );
 
   /// The code for one claim, looked up once.
@@ -375,9 +375,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
         excludeSemantics: true,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(color: Figma.lilac, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: Figma.limeSoft, borderRadius: BorderRadius.circular(12)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('Code', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w600)),
+            Text('Code', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w600)),
             const SizedBox(width: 8),
             Text(code, style: Figma.heading(20, color: Figma.ink, weight: FontWeight.w700).copyWith(letterSpacing: 2)),
           ]),
@@ -419,7 +419,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           ]),
         );
     Widget cancel(VoidCallback onTap) =>
-        TextButton(onPressed: onTap, child: Text('Cancel claim', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600)));
+        TextButton(onPressed: onTap, child: Text('Cancel claim', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final r in mine)
         switch (ClaimService.stage(r)) {
@@ -428,13 +428,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
               title: r.title,
               hub: r.claimHub ?? 'a partner hub',
               status: 'Ready at the hub. Give your code, then tell us you have it.',
-              statusColor: Figma.greenText,
+              statusColor: Figma.leafText,
               code: _code(r.id),
               actions: [
                 _messageOwner(r),
                 FilledButton(
                   onPressed: () => _pickedUp(r),
-                  style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+                  style: FilledButton.styleFrom(backgroundColor: Figma.forest),
                   child: Text('I picked it up', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
                 ),
               ],
@@ -444,7 +444,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               title: r.title,
               hub: r.claimHub ?? 'a partner hub',
               status: 'Picked up ✓',
-              statusColor: Figma.greenText,
+              statusColor: Figma.leafText,
             ),
           HandoverStage.expired => card(
               photo: GarmentPhoto(url: r.frontUrl, radius: 12),
@@ -486,14 +486,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
       floatingActionButton: switch (_section) {
         2 => FloatingActionButton.extended(
             onPressed: shareTip,
-            backgroundColor: Figma.lavenderDark,
+            backgroundColor: Figma.forest,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.edit_outlined),
             label: Text('Share a tip', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
           ),
         3 => FloatingActionButton.extended(
             onPressed: submitEvent,
-            backgroundColor: Figma.lavenderDark,
+            backgroundColor: Figma.forest,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add),
             label: Text('Submit event', style: Figma.body(16, color: Colors.white, weight: FontWeight.w600)),
@@ -544,7 +544,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               const SizedBox(height: 20),
               SegmentedButton<int>(
                 segments: const [
-                  ButtonSegment(value: 0, label: Text('Wanted')),
+                  ButtonSegment(value: 0, label: Text('Needed')),
                   ButtonSegment(value: 1, label: Text('Up for grabs')),
                   ButtonSegment(value: 2, label: Text('My claims')),
                 ],
@@ -553,10 +553,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 onSelectionChanged: (s) => setState(() => _tab = s.first),
                 style: SegmentedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  selectedBackgroundColor: Figma.lavenderDark,
+                  selectedBackgroundColor: Figma.forest,
                   selectedForegroundColor: Colors.white,
                   foregroundColor: Figma.inkSoft,
-                  side: const BorderSide(color: Figma.outline),
+                  side: Figma.fieldSide,
                   textStyle: Figma.body(15, weight: FontWeight.w600),
                 ),
               ),
@@ -583,7 +583,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   Widget _myWishlist() {
     return Material(
-      color: Figma.peach,
+      color: Figma.goldSoft,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -669,7 +669,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 child: Text.rich(
                   TextSpan(children: [
                     TextSpan(text: place.address),
-                    if (away != null) TextSpan(text: ' · $away', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                    if (away != null) TextSpan(text: ' · $away', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
                   ]),
                   style: Figma.body(13),
                   maxLines: 2,
@@ -683,10 +683,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 backgroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 minimumSize: const Size(48, 40),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: Figma.pill,
               ),
-              icon: const Icon(Icons.directions_outlined, size: 18, color: Figma.lavenderDark),
-              label: Text('Get directions', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+              icon: const Icon(Icons.directions_outlined, size: 18, color: Figma.forest),
+              label: Text('Get directions', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
             );
             // Side by side when there's room; on narrow phones the button
             // goes underneath so the address and distance aren't cut short.
@@ -728,7 +728,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           if (snapshot.connectionState == ConnectionState.waiting && real.isEmpty)
             const Padding(
               padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator(color: Figma.lavenderDark)),
+              child: Center(child: CircularProgressIndicator(color: Figma.forest)),
             ),
           for (final r in real)
             _grabCard(
@@ -821,7 +821,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 const SizedBox(height: 10),
                 if (wantedBy > 0) ...[
                   Row(children: [
-                    const Icon(Icons.favorite_rounded, size: 16, color: Figma.lavenderDark),
+                    const Icon(Icons.favorite_rounded, size: 16, color: Figma.forest),
                     const SizedBox(width: 4),
                     Expanded(child: Text(wantedLabel(wantedBy), style: Figma.body(13, color: Figma.ink))),
                   ]),
@@ -831,20 +831,20 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   if (onMessage != null)
                     TextButton.icon(
                       onPressed: onMessage,
-                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Figma.lavenderDark),
-                      label: Text('Message', style: Figma.body(14, color: Figma.lavenderDark, weight: FontWeight.w600)),
+                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Figma.forest),
+                      label: Text('Message', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
                     ),
                   if (claimed && onCancel != null) ...[
-                    Text('Claimed by you ✓', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600)),
-                    TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.orangeText, weight: FontWeight.w600))),
+                    Text('Claimed by you ✓', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600)),
+                    TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600))),
                   ] else if (claimed)
-                    Text('Claimed ✓', style: Figma.body(14, color: Figma.greenText, weight: FontWeight.w600))
+                    Text('Claimed ✓', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600))
                   else if (mine)
                     Text('Your item', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600))
                   else
                     FilledButton(
                       onPressed: onClaim,
-                      style: FilledButton.styleFrom(backgroundColor: Figma.lavenderDark),
+                      style: FilledButton.styleFrom(backgroundColor: Figma.forest),
                       child: Text('Claim', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
                     ),
                 ]),

@@ -128,7 +128,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
                 ],
               );
           if (snapshot.hasError) return message('Couldn’t load your bag.');
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Figma.lavenderDark));
+          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Figma.forest));
           final bag = snapshot.data!.where((r) => r.inBag).toList();
           if (bag.isEmpty) {
             return message('Your bag is empty. When you accept a recommendation, the item goes in here until you drop it off.');
@@ -151,13 +151,13 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
               FilledButton.icon(
                 onPressed: () => launchUrl(TripService.directionsUrl(stops), mode: LaunchMode.externalApplication),
                 icon: const Icon(Icons.directions_outlined),
-                label: Text('Open the trip in Google Maps', style: Figma.body(15, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                label: Text('Open the trip in Google Maps', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: Figma.lavenderDark,
+                  foregroundColor: Figma.forest,
                   minimumSize: const Size.fromHeight(52),
-                  side: const BorderSide(color: Figma.lavender, width: 1.5),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  side: Figma.fieldSide,
+                  shape: Figma.pill,
                 ),
               ),
               const SizedBox(height: 14),
@@ -174,13 +174,13 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
     final overdue = planned != null && planned.isBefore(DateTime(now.year, now.month, now.day));
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: Figma.card(planned == null ? Figma.lilac : Figma.cream, radius: 18),
+      decoration: Figma.surface(planned == null ? Figma.limeSoft : Figma.paper, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.event_outlined, color: Figma.lavenderDark, size: 22),
+            child: const Icon(Icons.event_outlined, color: Figma.forest, size: 22),
           ),
           const SizedBox(width: 10),
           Expanded(child: Text('Plan your drop-off', style: Figma.heading(21))),
@@ -188,7 +188,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
         const SizedBox(height: 6),
         const SizedBox(height: 4),
         if (planned == null)
-          Text('Bags by the door tend to stay there. Pick a day and we’ll help you remember.', style: Figma.body(14))
+          Text('Bags by the door tend to stay there. Pick a day and we’ll help you remember. +${RewardsService.pointsCheckIn} pts for each item you check in.', style: Figma.body(14))
         else
           Text(
             overdue
@@ -238,7 +238,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
               Text(l.name, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
               Text('$what · ${l.address}', style: Figma.body(13)),
                 if (LocationService.away(_here, l.position) case final away?)
-                  Text('$away (straight line)', style: Figma.body(13, color: Figma.lavenderDark, weight: FontWeight.w700)),
+                  Text('$away (straight line)', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
             ]),
           ),
         ]),

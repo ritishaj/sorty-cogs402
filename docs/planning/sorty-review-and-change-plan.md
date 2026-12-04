@@ -69,42 +69,42 @@ The to-do list is a good base. Most of its 23 items point at real problems. It s
 
 | ID | Problem | Where |
 |---|---|---|
-| A1 | If no damage chip is tapped, the app treats the item as undamaged: 4 of 4, "Excellent", "No damage". It can't tell "none" from "skipped". P5 saw this on a torn item: "that's wrong, because there is some damage." | [sort_clothes.dart:131](../lib/screens/sort_clothes.dart#L131), [decision_service.dart:106](../lib/services/decision_service.dart#L106) |
-| A2 | Photos don't affect the result. Neither do item type or materials, although the screen says details are "Optional, but it helps the decision". Only brand and damage are used. Item type does affect wishlist matching and impact. | [decision_service.dart:93](../lib/services/decision_service.dart#L93), [sort_clothes.dart:233](../lib/screens/sort_clothes.dart#L233) |
-| A3 | With exactly two damage types, one of each kind (cosmetic and structural), the result is forced to Donate whatever the severity. A severe stain plus a small tear gives **Donate** at 1 of 4. More than two tears plus a minor stain does too. Severe shrinkage alone also gives Donate at 1 of 4. | [decision_service.dart:119](../lib/services/decision_service.dart#L119), [lines 175-186](../lib/services/decision_service.dart#L175-L186) |
-| A4 | Wishlist distances are fixed text ("2.6 km"), not calculated. | [demo_wishlists.dart](../lib/data/demo_wishlists.dart) |
-| A5 | Wishlist matching ignores material, condition and size. A 35% cotton tee matches "100% cotton"; a Repair item matches an organisation asking for "good condition". | [demo_wishlists.dart](../lib/data/demo_wishlists.dart) (`matchWishlists`) |
-| A6 | The impact page says the fashion industry is about 10% of global emissions, with no source. | [stats_screen.dart](../lib/screens/settings/stats_screen.dart) |
+| A1 | If no damage chip is tapped, the app treats the item as undamaged: 4 of 4, "Excellent", "No damage". It can't tell "none" from "skipped". P5 saw this on a torn item: "that's wrong, because there is some damage." | [sort_clothes.dart:131](../../lib/screens/sort_clothes.dart#L131), [decision_service.dart:106](../../lib/services/decision_service.dart#L106) |
+| A2 | Photos don't affect the result. Neither do item type or materials, although the screen says details are "Optional, but it helps the decision". Only brand and damage are used. Item type does affect wishlist matching and impact. | [decision_service.dart:93](../../lib/services/decision_service.dart#L93), [sort_clothes.dart:233](../../lib/screens/sort_clothes.dart#L233) |
+| A3 | With exactly two damage types, one of each kind (cosmetic and structural), the result is forced to Donate whatever the severity. A severe stain plus a small tear gives **Donate** at 1 of 4. More than two tears plus a minor stain does too. Severe shrinkage alone also gives Donate at 1 of 4. | [decision_service.dart:119](../../lib/services/decision_service.dart#L119), [lines 175-186](../../lib/services/decision_service.dart#L175-L186) |
+| A4 | Wishlist distances are fixed text ("2.6 km"), not calculated. | [demo_wishlists.dart](../../lib/data/demo_wishlists.dart) |
+| A5 | Wishlist matching ignores material, condition and size. A 35% cotton tee matches "100% cotton"; a Repair item matches an organisation asking for "good condition". | [demo_wishlists.dart](../../lib/data/demo_wishlists.dart) (`matchWishlists`) |
+| A6 | The impact page says the fashion industry is about 10% of global emissions, with no source. | [stats_screen.dart](../../lib/screens/settings/stats_screen.dart) |
 
 **Flow and data**
 
 | ID | Problem | Where |
 |---|---|---|
-| B1 | Reject closes the result. Choosing "What would you do instead? Resell" is recorded but doesn't move the item into that route or the bag. | [sort_result.dart:85](../lib/screens/sort_result.dart#L85) |
-| B2 | The chosen option can't be changed after accepting. The item page has no edit control. | [sort_result.dart:374](../lib/screens/sort_result.dart#L374), [my_sorts.dart](../lib/screens/my_sorts.dart) |
-| B3 | A resale price is worked out only when Resell is recommended. Choosing Resell yourself gives no price. | [decision_service.dart:198](../lib/services/decision_service.dart#L198) |
-| B4 | Each scan saves a new record as soon as the result opens. Going back and rescanning leaves extra "suggested" records, which can inflate item counts in your data. | [sort_clothes.dart:163](../lib/screens/sort_clothes.dart#L163), [sort_result.dart:50](../lib/screens/sort_result.dart#L50) |
-| B5 | "Leave it at a hub" also sets `listed: true`, putting the item and photo on Up for grabs. The sheet doesn't say so. | [sort_result.dart:128](../lib/screens/sort_result.dart#L128) |
-| B6 | A claim saves a pick-up hub, but the owner's trip uses a different field. The owner isn't prompted, and their route doesn't go to that hub. | [sort_service.dart](../lib/services/sort_service.dart) (`claimListing`), [trip_service.dart:21](../lib/services/trip_service.dart#L21) |
-| B7 | Marking an item done doesn't remove it from Up for grabs. | [sort_service.dart](../lib/services/sort_service.dart) (`completeItems`) |
-| B8 | Claims on sample posts are held in memory only and are lost on reload. | [community.dart:91](../lib/screens/community.dart#L91) |
-| B9 | The calendar title always says "items", giving "1 items" (P5 noticed). | [clear_out_bag.dart](../lib/screens/clear_out_bag.dart) (`_addReminder`) |
+| B1 | Reject closes the result. Choosing "What would you do instead? Resell" is recorded but doesn't move the item into that route or the bag. | [sort_result.dart:85](../../lib/screens/sort_result.dart#L85) |
+| B2 | The chosen option can't be changed after accepting. The item page has no edit control. | [sort_result.dart:374](../../lib/screens/sort_result.dart#L374), [my_sorts.dart](../../lib/screens/my_sorts.dart) |
+| B3 | A resale price is worked out only when Resell is recommended. Choosing Resell yourself gives no price. | [decision_service.dart:198](../../lib/services/decision_service.dart#L198) |
+| B4 | Each scan saves a new record as soon as the result opens. Going back and rescanning leaves extra "suggested" records, which can inflate item counts in your data. | [sort_clothes.dart:163](../../lib/screens/sort_clothes.dart#L163), [sort_result.dart:50](../../lib/screens/sort_result.dart#L50) |
+| B5 | "Leave it at a hub" also sets `listed: true`, putting the item and photo on Up for grabs. The sheet doesn't say so. | [sort_result.dart:128](../../lib/screens/sort_result.dart#L128) |
+| B6 | A claim saves a pick-up hub, but the owner's trip uses a different field. The owner isn't prompted, and their route doesn't go to that hub. | [sort_service.dart](../../lib/services/sort_service.dart) (`claimListing`), [trip_service.dart:21](../../lib/services/trip_service.dart#L21) |
+| B7 | Marking an item done doesn't remove it from Up for grabs. | [sort_service.dart](../../lib/services/sort_service.dart) (`completeItems`) |
+| B8 | Claims on sample posts are held in memory only and are lost on reload. | [community.dart:91](../../lib/screens/community.dart#L91) |
+| B9 | The calendar title always says "items", giving "1 items" (P5 noticed). | [clear_out_bag.dart](../../lib/screens/clear_out_bag.dart) (`_addReminder`) |
 
 **Location**
 
 | ID | Problem | Where |
 |---|---|---|
-| C1 | The map centres on a fixed Vancouver point and the trip is ordered from it. Real location isn't requested. | [map.dart](../lib/screens/map.dart), [trip_service.dart:21](../lib/services/trip_service.dart#L21) |
-| C2 | Stops have no hours or accepted-item rules. Some addresses are only a street ("Victoria Dr", "Robson St"). P1 reported Value Village as permanently closed; it's still listed. Check this externally. | [demo_locations.dart](../lib/data/demo_locations.dart) |
-| C3 | P4 and P5 saw "This page can't load Google Maps", and P6 saw it load incorrectly. Not re-tested. Check the Maps key, billing and allowed websites. | [web/index.html](../web/index.html) |
+| C1 | The map centres on a fixed Vancouver point and the trip is ordered from it. Real location isn't requested. | [map.dart](../../lib/screens/map.dart), [trip_service.dart:21](../../lib/services/trip_service.dart#L21) |
+| C2 | Stops have no hours or accepted-item rules. Some addresses are only a street ("Victoria Dr", "Robson St"). P1 reported Value Village as permanently closed; it's still listed. Check this externally. | [demo_locations.dart](../../lib/data/demo_locations.dart) |
+| C3 | P4 and P5 saw "This page can't load Google Maps", and P6 saw it load incorrectly. Not re-tested. Check the Maps key, billing and allowed websites. | [web/index.html](../../web/index.html) |
 
 **Engineering, privacy and leftovers**
 
-- **Listed items expose whole records.** Any signed-in user can read every field of a listed sort, including brand and any rejection note on it. Any signed-in user can also read stored sort photos ([firestore.rules](../firestore.rules), [storage.rules](../storage.rules)).
+- **Listed items expose whole records.** Any signed-in user can read every field of a listed sort, including brand and any rejection note on it. Any signed-in user can also read stored sort photos ([firestore.rules](../../firestore.rules), [storage.rules](../../storage.rules)).
 - **Points can be forged** by an owner editing their own record, and check-in codes are single guessable words. Acceptable for a supervised demo, not for release.
-- **Mobile photo uploads can overwrite each other:** parallel uploads still share one temporary filename ([storage_service.dart](../lib/services/storage_service.dart)). The web path avoids it.
+- **Mobile photo uploads can overwrite each other:** parallel uploads still share one temporary filename ([storage_service.dart](../../lib/services/storage_service.dart)). The web path avoids it.
 - **Profile setup** still has a pronouns field that isn't saved, and links to the avatar screen.
-- **Older screens** (challenges, chatbot, contact, events, ML test, bundles, resellers, price estimate, old profile, history) appear disconnected from the study flow. [price_estimation.dart](../lib/screens/price_estimation.dart) still mentions an API key; confirm it was revoked.
+- **Older screens** (challenges, chatbot, contact, events, ML test, bundles, resellers, price estimate, old profile, history) appear disconnected from the study flow. [price_estimation.dart](../../lib/screens/price_estimation.dart) still mentions an API key; confirm it was revoked.
 - **Participant data:** the transcripts and coding files in `docs/` contain participant names. `docs/` files that are new are untracked but **not git-ignored**, so `git add -A` would commit them. The analysis says P2, P4 and P6 withdrew some passages before coding; I couldn't check that those are also gone from the transcript file.
 - **`AGENTS.md`** still describes a stale test and web build failure; the tests pass now.
 

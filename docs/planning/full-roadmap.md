@@ -1,8 +1,8 @@
 # Sorty: full technical roadmap (wishlist matching + COGS 402 findings)
 
-> This is the detailed developer version. For a plain-language summary of what was built for the study and how it links to the research, see [research-feature-plan.md](research-feature-plan.md).
+> This is the detailed developer version. For a plain-language summary of what was built for the study and how it links to the research, see [research-feature-plan.md](../research/research-feature-plan.md).
 
-> **Current scope (Oct 29, 2026): user-testing demo.** We're building a walkthrough prototype that matches the Figma frames in `docs/figma/`, with basic backend features only. The full roadmap below is kept as the design proposal for DreamStill.
+> **Current scope (Oct 29, 2026): user-testing demo.** We're building a walkthrough prototype that matches the Figma frames in `docs/design/figma/`, with basic backend features only. The full roadmap below is kept as the design proposal for DreamStill.
 >
 > **In the demo:**
 > - Figma restyle with 4 tabs: Home, Sort, Community, Profile.
