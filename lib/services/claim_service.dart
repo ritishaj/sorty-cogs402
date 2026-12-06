@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/models/swap_request.dart';
 import 'package:sorty/services/item_flow.dart';
 
 /// Where an Up for grabs handover has got to.
@@ -58,11 +59,58 @@ class ClaimService {
   static List<SortRecord> needsDropOff(List<SortRecord> mine) =>
       mine.where((r) => !r.deleted && stage(r) == HandoverStage.waitingDropOff).toList();
 
+  // ── Swap requests ─────────────────────────────────────────────────────────
+  // Asking first: the owner picks who gets it. Accepting a request makes the
+  // usual hub handover, with a code, for the person who asked.
+
+  /// Ask the owner for a swap. One request per person per item.
+  Future<bool> requestSwap(String sortId, SwapRequest request) async {
+    try {
+      await _sorts.doc(sortId).update({'swapRequests.${request.from}': request.toMap()});
+      return true;
+    } catch (e) {
+      debugPrint('Error requesting swap: $e');
+      return false;
+    }
+  }
+
+  /// Take back your own request.
+  Future<bool> withdrawRequest(String sortId) async {
+    final uid = _uid;
+    if (uid == null) return false;
+    try {
+      await _sorts.doc(sortId).update({'swapRequests.$uid': FieldValue.delete()});
+      return true;
+    } catch (e) {
+      debugPrint('Error withdrawing swap request: $e');
+      return false;
+    }
+  }
+
+  /// The owner says yes: it becomes a handover for [request.from] at their hub.
+  Future<String?> acceptRequest(String sortId, SwapRequest request) =>
+      _claimFor(sortId, request.from, request.hub, extra: {'swapRequests.${request.from}.status': SwapRequest.accepted});
+
+  /// The owner says no thanks.
+  Future<bool> declineRequest(String sortId, String fromUid) async {
+    try {
+      await _sorts.doc(sortId).update({'swapRequests.$fromUid.status': SwapRequest.declined});
+      return true;
+    } catch (e) {
+      debugPrint('Error declining swap request: $e');
+      return false;
+    }
+  }
+
   /// Claim a listed item for pick-up at [hub]. The first claim wins; a lapsed
   /// claim can be taken over. Returns the handover code, or null.
   Future<String?> claim(String sortId, String hub) async {
     final uid = _uid;
     if (uid == null) return null;
+    return _claimFor(sortId, uid, hub);
+  }
+
+  Future<String?> _claimFor(String sortId, String uid, String hub, {Map<String, dynamic> extra = const {}}) async {
     final code = newCode();
     try {
       final ok = await _db.runTransaction((tx) async {
@@ -80,6 +128,7 @@ class ClaimService {
           'claimExpiresAt': Timestamp.fromDate(now.add(const Duration(days: claimDays))),
           'claimDroppedOffAt': FieldValue.delete(),
           'claimPickedUpAt': FieldValue.delete(),
+          ...extra,
         });
         tx.set(ref.collection('handover').doc('code'), {'code': code, 'claimedBy': uid, 'at': FieldValue.serverTimestamp()});
         return true;
@@ -102,7 +151,7 @@ class ClaimService {
     }
   }
 
-  /// The claimer gives it back. It goes back up for grabs.
+  /// The claimer gives it back. It goes back to being open to swap.
   Future<bool> cancel(String sortId) => _clear(sortId, by: 'claimer');
 
   /// The owner ends a claim (for example, the claimer never came).

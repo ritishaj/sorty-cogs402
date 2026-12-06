@@ -89,11 +89,11 @@ class InboxScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
-              const PageHeader('Messages', subtitle: 'About items up for grabs', icon: Icons.chat_bubble_outline_rounded),
+              const PageHeader('Messages', subtitle: 'About swaps', icon: Icons.chat_bubble_outline_rounded),
               if (snap.connectionState == ConnectionState.waiting && list.isEmpty)
                 const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: Figma.forest)))
               else if (list.isEmpty)
-                Text('No messages yet. Message someone from their post in Up for grabs.', style: Figma.body(15), textAlign: TextAlign.center),
+                Text('No messages yet. Message someone from their post in Swaps.', style: Figma.body(15), textAlign: TextAlign.center),
               for (final c in list) _ChatRow(chat: c, me: me, chats: chats, profiles: profiles),
             ],
           );
@@ -240,7 +240,7 @@ class _ChatScreenState extends State<ChatScreen> {
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text('Block them?', style: Figma.heading(22)),
-          content: Text('Neither of you can send messages, and you won’t see their posts in Up for grabs. They aren’t told. You can unblock later.',
+          content: Text('Neither of you can send messages, and you won’t see their posts in Swaps. They aren’t told. You can unblock later.',
               style: Figma.body(15, color: Figma.ink)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: Figma.body(15, color: Figma.ink))),

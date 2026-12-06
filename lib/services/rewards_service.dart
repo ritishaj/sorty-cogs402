@@ -19,17 +19,23 @@ class RewardsService {
 
   static const String pointsHelp =
       'For every item you drop off and check in, you get points. Clear-out goals reached with check-ins '
-      'earn a bonus. Points can be used to claim rewards.';
+      'earn a bonus, and bigger goals earn a bigger bonus. Points can be used to claim rewards.';
 
   /// Checked in with the QR code at the drop-off spot (verified).
   static const int pointsCheckIn = 50;
-  /// Reached a clear-out goal (counting QR check-ins only).
-  static const int pointsGoal = 100;
-  /// A goal of 1 earns less, so one check-in isn't worth three.
-  static const int pointsGoalOfOne = 25;
+  /// Bonus for reaching a clear-out goal (QR check-ins only). Bigger goals
+  /// earn more per item, so a goal of 10 is worth far more than a goal of 1.
+  static const Map<int, int> goalBonus = {1: 25, 3: 100, 5: 200, 10: 500};
 
-  /// The bonus for reaching a goal of [target] things.
-  static int goalPoints(int target) => target <= 1 ? pointsGoalOfOne : pointsGoal;
+  /// The bonus for reaching a goal of [target] things. Other sizes (older
+  /// goals) get the rate of the next size down.
+  static int goalPoints(int target) {
+    if (target <= 0) return 0;
+    if (goalBonus[target] case final p?) return p;
+    final size = goalBonus.keys.where((k) => k <= target).fold(1, (a, b) => b > a ? b : a);
+    final perItem = goalBonus[size]! / size;
+    return ((perItem * target) / 5).round() * 5;
+  }
 
   static int itemPoints(SortRecord r) {
     return isCheckedIn(r) ? pointsCheckIn : 0;

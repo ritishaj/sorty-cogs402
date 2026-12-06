@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/everyday_impact.dart';
+import 'package:sorty/widgets/impact_summary.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/my_sorts.dart' show decisionColor;
 import 'package:sorty/widgets/soft_ui.dart';
@@ -18,6 +19,7 @@ class StatsScreen extends StatefulWidget {
 class _StatsScreenState extends State<StatsScreen> {
   bool _isLoading = true;
   int _totalSorts = 0;
+  List<SortRecord> _done = const [];
   int _resellCount = 0;
   int _donateCount = 0;
   int _recycleCount = 0;
@@ -43,6 +45,7 @@ class _StatsScreenState extends State<StatsScreen> {
 
       // Only items the user has dropped off / sold / repaired count (same rule as Profile).
       final done = snapshot.docs.map(SortRecord.fromDoc).where(ImpactService.countsTowardImpact).toList();
+      _done = done;
 
       int resell = 0, donate = 0, recycle = 0, repair = 0;
       for (final r in done) {
@@ -92,6 +95,12 @@ class _StatsScreenState extends State<StatsScreen> {
               children: [
                 const PageHeader('Your impact', subtitle: 'What your finished items add up to', icon: Icons.eco_outlined),
                 _totalCard(),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: Figma.surface(Figma.mint, radius: 18),
+                  child: ImpactSummary(records: _done),
+                ),
                 _section('In everyday terms'),
                 _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet', Figma.forest),
                 _row(Icons.shower_outlined, EverydayImpact.showersFor(_impact.waterLitres),

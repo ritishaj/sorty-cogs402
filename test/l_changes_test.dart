@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sorty/models/swap_request.dart';
 import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
@@ -166,7 +167,7 @@ void main() {
       }
     });
 
-    Future<void> openClaims(WidgetTester tester, List<SortRecord> list, FakeClaims claims, {String tab = 'My claims', ProfileService profiles = const ProfileService()}) async {
+    Future<void> openClaims(WidgetTester tester, List<SortRecord> list, FakeClaims claims, {String tab = 'My swaps', ProfileService profiles = const ProfileService()}) async {
       await tester.pumpWidget(MaterialApp(
         home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records(list), posts: FakePosts(), claims: claims, profiles: profiles),
       ));
@@ -177,22 +178,41 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    flowTest('claiming gives a handover code', (tester) async {
+    flowTest('requesting a swap asks the owner first, with a hub and an optional offer', (tester) async {
       final claims = FakeClaims();
-      await openClaims(tester, [record('open', listed: true)], claims, tab: 'Up for grabs');
-      await tester.tap(find.widgetWithText(FilledButton, 'Claim').first);
+      await openClaims(tester, [record('open', listed: true), record('mine', listed: true, userId: 'me', itemType: 'Shoes')], claims, tab: 'Swaps', profiles: FakeProfiles());
+      await tester.tap(find.text('Request swap').first);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Collect it within 7 days'), findsOneWidget);
+      expect(find.text('Request a swap'), findsOneWidget);
+      // Offer one of your own items back, and pick a hub.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Shoes'));
+      await tester.pumpAndSettle();
       await tester.tap(find.textContaining('FabCycle'));
       await tester.pumpAndSettle();
-      expect(claims.calls.single, startsWith('claim open'));
-      expect(find.textContaining('Your handover code is K7M2QX'), findsOneWidget);
+      await tester.ensureVisible(find.text('Send request'));
+      await tester.tap(find.text('Send request'));
+      await tester.pumpAndSettle();
+      expect(claims.calls.single, 'request open FabCycle drop-off bin · 312 Main St offer mine');
+      expect(find.textContaining('Request sent'), findsOneWidget);
+    });
+
+    flowTest('a pending request shows as Requested, and can be withdrawn', (tester) async {
+      final claims = FakeClaims();
+      final asked = record('open', listed: true).copyWith(swapRequests: {'me': const SwapRequest(from: 'me', hub: 'FabCycle drop-off bin')});
+      await openClaims(tester, [asked], claims, tab: 'Swaps');
+      expect(find.text('Requested ✓'), findsOneWidget);
+      await tester.tap(find.text('My swaps').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Waiting for the owner to say yes'), findsOneWidget);
+      await tester.tap(find.text('Withdraw'));
+      await tester.pumpAndSettle();
+      expect(claims.calls, ['withdraw open']);
     });
 
     flowTest('a lapsed claim by someone else can be claimed again', (tester) async {
-      await openClaims(tester, [claimed(by: 'someone else', expires: now.subtract(const Duration(days: 1)))], FakeClaims(), tab: 'Up for grabs');
+      await openClaims(tester, [claimed(by: 'someone else', expires: now.subtract(const Duration(days: 1)))], FakeClaims(), tab: 'Swaps');
       // One for each sample post, plus this one.
-      expect(find.widgetWithText(FilledButton, 'Claim'), findsNWidgets(demoListings.length + 1));
+      expect(find.text('Request swap'), findsNWidgets(demoListings.length + 1));
       expect(find.text('Claimed ✓'), findsNothing);
     });
 
@@ -201,7 +221,7 @@ void main() {
       await openClaims(tester, [claimed(), claimed(droppedOff: now).copyWith(id: 'c2', itemType: 'Shoes')], claims);
       expect(find.textContaining('Waiting for the owner to drop it off'), findsOneWidget);
       expect(find.text('K7M2QX'), findsNWidgets(2));
-      expect(find.text('Cancel claim'), findsOneWidget);
+      expect(find.text('Cancel swap'), findsOneWidget);
       await tester.tap(find.text('I picked it up'));
       await tester.pumpAndSettle();
       expect(claims.calls, ['pickedUp c2']);
@@ -224,12 +244,14 @@ void main() {
     });
 
     flowTest('a sample claim shows its sample owner and says messages are not real', (tester) async {
-      await openClaims(tester, const [], FakeClaims(), tab: 'Up for grabs');
-      await tester.tap(find.widgetWithText(FilledButton, 'Claim').first);
+      await openClaims(tester, const [], FakeClaims(), tab: 'Swaps');
+      await tester.tap(find.text('Request swap').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('FabCycle'));
+      await tester.ensureVisible(find.text('Send request'));
+      await tester.tap(find.text('Send request'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('My claims').first);
+      expect(find.textContaining('said yes to your swap'), findsOneWidget);
+      await tester.tap(find.text('My swaps').first);
       await tester.pumpAndSettle();
       final owner = demoListings.first.owner;
       expect(find.text('$owner · sample member'), findsOneWidget);
@@ -241,7 +263,7 @@ void main() {
     flowTest('My claims says when a claim lapsed', (tester) async {
       await openClaims(tester, [claimed(expires: now.subtract(const Duration(days: 1)))], FakeClaims());
       expect(find.textContaining('Expired'), findsOneWidget);
-      expect(find.text('Cancel claim'), findsNothing);
+      expect(find.text('Cancel swap'), findsNothing);
     });
 
     flowTest('the owner sees the code, drops it off, and can end the claim', (tester) async {
@@ -290,7 +312,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Items'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Up for grabs').first);
+      await tester.tap(find.text('Swaps').first);
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Listed by Alex. See their profile and items.'), findsOneWidget);
       expect(find.bySemanticsLabel('Listed by A Sorty member. See their profile and items.'), findsOneWidget);
@@ -303,7 +325,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Mostly denim.'), findsOneWidget);
       expect(find.text('On Sorty since November 2026'), findsOneWidget);
-      expect(find.text('Up for grabs from Alex'), findsOneWidget);
+      expect(find.text('Open to swap from Alex'), findsOneWidget);
       expect(find.text('Pants / Jeans'), findsOneWidget);
       expect(find.text('Shoes'), findsNothing, reason: 'only Alex’s items');
       expect(find.text('Jacket / Coat'), findsNothing, reason: 'handed over, so counted but not listed');
@@ -363,7 +385,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Items'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Up for grabs').first);
+      await tester.tap(find.text('Swaps').first);
       await tester.pumpAndSettle();
     }
 

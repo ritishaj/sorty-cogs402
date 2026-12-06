@@ -93,6 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final records = snapshot.data ?? const <SortRecord>[];
             final bag = records.where((r) => r.inBag).toList();
             final claimed = ClaimService.needsDropOff(records);
+            final asked = records.where((r) => r.onBoard && !r.isClaimed && r.pendingRequests.isNotEmpty).toList();
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,10 +107,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 20),
                         ..._reminder(bag),
                         // Someone is waiting on them, so this goes first.
+                        for (final r in asked) ...[
+                          _ActionCard(
+                            color: Figma.limeSoft,
+                            title: r.pendingRequests.length == 1
+                                ? 'Someone wants to swap for your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}'
+                                : '${r.pendingRequests.length} people want to swap for your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}',
+                            body: 'Tap to see who asked and say yes or no thanks.',
+                            icon: Icons.swap_horiz_rounded,
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         for (final r in claimed) ...[
                           _ActionCard(
                             color: Figma.sky,
-                            title: 'Someone claimed your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}',
+                            title: 'You agreed to swap your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}',
                             body: 'Leave it at ${r.claimHub ?? 'a partner hub'}'
                                 '${r.claimExpiresAt == null ? '' : ' by ${shortDate(r.claimExpiresAt!)}'}. Tap for the handover code.',
                             icon: Icons.handshake_outlined,
@@ -353,7 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Wrap(spacing: 8, children: [
           for (final n in ClearOutGoal.targets)
             ChoiceChip(
-              label: Text('$n'),
+              label: Text('$n · +${RewardsService.goalPoints(n)} pts'),
               selected: _target == n,
               showCheckmark: false,
               onSelected: (_) => setState(() => _target = n),
@@ -389,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Wrap(spacing: 8, children: [
           for (final n in ClearOutGoal.targets)
             ChoiceChip(
-              label: Text('$n'),
+              label: Text('$n · +${RewardsService.goalPoints(n)}'),
               selected: goal.target == n,
               showCheckmark: false,
               // Can't drop the goal to what's already done and claim the bonus.
@@ -580,6 +593,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Impact in everyday terms; tap for the full page (also in Settings).
   Widget _impactCard(List<SortRecord> records) {
     return TapCard(
       color: Figma.mint,

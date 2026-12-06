@@ -130,8 +130,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
           Text('How to earn', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
           const SizedBox(height: 6),
           _earnRow(Icons.qr_code_scanner, 'Check in at a drop-off spot', '+${RewardsService.pointsCheckIn} per item'),
-          _earnRow(Icons.emoji_events_outlined, 'Reach your clear-out goal in QR check-ins', '+${RewardsService.pointsGoal}'),
-          _earnRow(Icons.flag_outlined, 'Reach a goal of 1', '+${RewardsService.pointsGoalOfOne}'),
+          for (final e in RewardsService.goalBonus.entries)
+            _earnRow(e.key == 1 ? Icons.flag_outlined : Icons.emoji_events_outlined,
+                'Reach a goal of ${e.key} ${e.key == 1 ? 'item' : 'items'}', '+${e.value}'),
           const SizedBox(height: 6),
           Text(
             'For every item you drop off and check in, you get points. Points can be used to claim the rewards below. '

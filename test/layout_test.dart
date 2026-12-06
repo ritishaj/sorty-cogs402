@@ -121,7 +121,7 @@ void main() {
         ));
   }
 
-  for (final (i, name) in ['Needed', 'Up for grabs', 'My claims'].indexed) {
+  for (final (i, name) in ['Needed', 'Swaps', 'My swaps'].indexed) {
     testWidgets('community: $name', (t) => check(
           t,
           'community-$i',
@@ -226,13 +226,13 @@ void main() {
         CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([claim]), posts: FakePosts(), claims: FakeClaims(), chats: FakeChats(), profiles: FakeProfiles(longName)),
         height: 1400, then: () async {
           await tap(t, find.bySemanticsLabel('Items'));
-          await tap(t, find.text('My claims').first);
+          await tap(t, find.text('My swaps').first);
         }));
   }
   testWidgets('Up for grabs with a lister and Message', (t) => check(t, 'grabs-lister',
       CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records([record('s1', listed: true, userId: 'sam')]), posts: FakePosts(), chats: FakeChats(), profiles: FakeProfiles(longName)),
       height: 1400, then: () async {
         await tap(t, find.bySemanticsLabel('Items'));
-        await tap(t, find.text('Up for grabs').first);
+        await tap(t, find.text('Swaps').first);
       }));
 }

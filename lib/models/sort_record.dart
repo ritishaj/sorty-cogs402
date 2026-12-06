@@ -1,3 +1,4 @@
+import 'package:sorty/models/swap_request.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 const Object _keep = Object();
@@ -41,6 +42,7 @@ class SortRecord {
     this.completedAt,
     this.plannedDropoffAt,
     this.plannedStop,
+    this.swapRequests = const {},
     this.completedVia,
     this.checkInLocation,
     this.deleted = false,
@@ -97,6 +99,9 @@ class SortRecord {
   final DateTime? plannedDropoffAt;
   /// Drop-off spot for this item, when the participant picked one in the clear-out bag.
   final String? plannedStop;
+  /// Swap requests from other people, by their uid.
+  final Map<String, SwapRequest> swapRequests;
+  List<SwapRequest> get pendingRequests => swapRequests.values.where((q) => q.isPending).toList();
   /// 'qr' (checked in at the location) or 'self-report'.
   final String? completedVia;
   final String? checkInLocation;
@@ -169,6 +174,7 @@ class SortRecord {
     Object? completedAt = _keep,
     Object? plannedDropoffAt = _keep,
     Object? plannedStop = _keep,
+    Map<String, SwapRequest>? swapRequests,
     Object? completedVia = _keep,
     Object? checkInLocation = _keep,
     bool? deleted,
@@ -212,6 +218,7 @@ class SortRecord {
       completedAt: identical(completedAt, _keep) ? this.completedAt : completedAt as DateTime?,
       plannedDropoffAt: identical(plannedDropoffAt, _keep) ? this.plannedDropoffAt : plannedDropoffAt as DateTime?,
       plannedStop: identical(plannedStop, _keep) ? this.plannedStop : plannedStop as String?,
+      swapRequests: swapRequests ?? this.swapRequests,
       completedVia: identical(completedVia, _keep) ? this.completedVia : completedVia as String?,
       checkInLocation: identical(checkInLocation, _keep) ? this.checkInLocation : checkInLocation as String?,
       deleted: deleted ?? this.deleted,
@@ -273,6 +280,7 @@ class SortRecord {
       completedAt: (d['completedAt'] as Timestamp?)?.toDate(),
       plannedDropoffAt: (d['plannedDropoffAt'] as Timestamp?)?.toDate(),
       plannedStop: d['plannedStop'] as String?,
+      swapRequests: SwapRequest.allFrom(d['swapRequests']),
       completedVia: d['completedVia'] as String?,
       checkInLocation: d['checkInLocation'] as String?,
       deleted: d['deleted'] == true,

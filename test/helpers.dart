@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:sorty/models/swap_request.dart';
 import 'package:sorty/models/manual_input_data.dart';
 import 'package:sorty/models/sort_data.dart';
 import 'package:sorty/models/sort_record.dart';
@@ -43,6 +44,14 @@ void phone(WidgetTester tester, {double width = 600, double height = 2600}) {
 
 /// Saving that does what the test says, and remembers what it was asked.
 class FakeGateway extends SortGateway {
+  final List<String?> names = [];
+
+  @override
+  Future<bool> rename(String sortId, String? name) async {
+    names.add(name);
+    return true;
+  }
+
   FakeGateway({List<SaveResult>? saves, List<bool>? outcomes, List<SaveResult>? photoRetries})
       : saveResults = saves ?? [],
         outcomeResults = outcomes ?? [],
@@ -209,6 +218,22 @@ class FakeClaims extends ClaimService {
 
   @override
   Future<String?> code(String sortId) async => handoverCode;
+
+  @override
+  Future<bool> requestSwap(String sortId, SwapRequest request) async =>
+      _call('request $sortId ${request.hub}${request.offerId == null ? '' : ' offer ${request.offerId}'}');
+
+  @override
+  Future<bool> withdrawRequest(String sortId) async => _call('withdraw $sortId');
+
+  @override
+  Future<String?> acceptRequest(String sortId, SwapRequest request) async {
+    calls.add('accept $sortId ${request.from}');
+    return succeed ? handoverCode : null;
+  }
+
+  @override
+  Future<bool> declineRequest(String sortId, String fromUid) async => _call('decline $sortId $fromUid');
 
   @override
   Future<bool> cancel(String sortId) async => _call('cancel $sortId');

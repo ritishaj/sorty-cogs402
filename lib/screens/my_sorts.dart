@@ -6,6 +6,8 @@ import 'package:sorty/data/clear_out.dart';
 import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/services/profile_service.dart';
+import 'package:sorty/models/swap_request.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/screens/chat.dart';
@@ -19,6 +21,7 @@ import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/soft_ui.dart';
+import 'package:sorty/widgets/celebration.dart';
 
 Color decisionColor(String decision) {
   switch (decision) {
@@ -107,7 +110,7 @@ class MySortsScreen extends StatefulWidget {
 }
 
 class _MySortsScreenState extends State<MySortsScreen> {
-  static const _filters = ['All', 'To do', 'Done', 'Up for grabs'];
+  static const _filters = ['All', 'To do', 'Done', 'Open to swap'];
   String _filter = 'All';
   late final Stream<List<SortRecord>>? _stream = widget.records ??
       (FirebaseAuth.instance.currentUser == null ? null : SortService.userSortRecords(FirebaseAuth.instance.currentUser!.uid));
@@ -115,7 +118,7 @@ class _MySortsScreenState extends State<MySortsScreen> {
   static bool _inFilter(String filter, SortRecord r) => switch (filter) {
         'To do' => r.isOpen,
         'Done' => r.isCompleted || r.isKept,
-        'Up for grabs' => r.listed,
+        'Open to swap' => r.onBoard,
         _ => true,
       };
 
@@ -284,11 +287,11 @@ class _MySortsScreenState extends State<MySortsScreen> {
               Expanded(
                 child: Stack(fit: StackFit.expand, children: [
                   GarmentPhoto(url: r.frontUrl),
-                  if (r.listed)
+                  if (r.onBoard)
                     Positioned(
                       top: 8,
                       left: 8,
-                      child: _badge(r.isClaimed ? 'Claimed' : 'Up for grabs', Figma.lime),
+                      child: _badge(r.isClaimed ? 'Swapping' : r.pendingRequests.isNotEmpty ? '${r.pendingRequests.length} swap request${r.pendingRequests.length == 1 ? '' : 's'}' : 'Open to swap', Figma.lime),
                     ),
                   if (RewardsService.isCheckedIn(r))
                     Positioned(
@@ -331,7 +334,7 @@ class _MySortsScreenState extends State<MySortsScreen> {
 
 /// Full details of one sorted item.
 class SortDetailScreen extends StatefulWidget {
-  const SortDetailScreen({super.key, required this.record, this.update = SortService.updateSortData, this.claims = const ClaimService(), this.chats = const ChatService()});
+  const SortDetailScreen({super.key, required this.record, this.update = SortService.updateSortData, this.claims = const ClaimService(), this.chats = const ChatService(), this.profiles = const ProfileService()});
   final SortRecord record;
 
   /// Handover steps for a claimed item. Tests pass a fake.
@@ -339,6 +342,9 @@ class SortDetailScreen extends StatefulWidget {
 
   /// Messages with the claimer. Tests pass a fake.
   final ChatService chats;
+
+  /// Requesters' public profiles. Tests pass a fake.
+  final ProfileService profiles;
 
   /// Saves changed fields; tests pass their own.
   final Future<bool> Function(String sortId, Map<String, dynamic> fields) update;
@@ -408,7 +414,9 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
         _r = before;
       });
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t update. Check your connection.')));
+      return;
     }
+    celebrate(context, [finishedFrom(r)]);
   }
 
   /// The item as last saved from this screen.
@@ -431,7 +439,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('End this claim?', style: Figma.heading(22)),
-        content: Text('It goes back up for grabs. If you left it at the hub, you may want to collect it.', style: Figma.body(15, color: Figma.ink)),
+        content: Text('It goes back to being open to swap. If you left it at the hub, you may want to collect it.', style: Figma.body(15, color: Figma.ink)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep the claim', style: Figma.body(15, color: Figma.ink))),
           FilledButton(
@@ -449,11 +457,115 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
       setState(() => _r = r.copyWith(claimedBy: null, claimHub: null, claimedAt: null, claimExpiresAt: null, claimDroppedOffAt: null));
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(ok ? 'Claim ended. It’s back up for grabs.' : 'Couldn’t save. Check your connection.'),
+      content: Text(ok ? 'Claim ended. It’s open to swap again.' : 'Couldn’t save. Check your connection.'),
     ));
   }
 
   /// The owner's side of an Up for grabs handover.
+  /// Swap requests on this item: the owner picks who gets it.
+  Widget _requestsCard() {
+    final requests = r.pendingRequests;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: Figma.surface(Figma.limeSoft, radius: 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.swap_horiz_rounded, color: Figma.forest),
+          const SizedBox(width: 8),
+          Expanded(child: Text(requests.length == 1 ? '1 swap request' : '${requests.length} swap requests', style: Figma.heading(19))),
+        ]),
+        const SizedBox(height: 4),
+        Text('Pick who it goes to. The others are told no thanks.', style: Figma.body(13)),
+        for (final q in requests) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              FutureBuilder<PublicProfile?>(
+                future: _profiles[q.from] ??= widget.profiles.get(q.from),
+                builder: (context, snap) => InkWell(
+                  onTap: () => _openRequester(q.from),
+                  child: Row(children: [
+                    PersonAvatar(profile: snap.data, size: 28),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(snap.data?.name ?? PublicProfile.anonymous, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700))),
+                    Text('Profile', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
+                    const Icon(Icons.chevron_right_rounded, size: 18, color: Figma.forest),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(q.offerTitle != null ? 'Offers in return: ${q.offerTitle}' : 'Not offering anything back', style: Figma.body(14, color: Figma.ink)),
+              if (q.note != null) Text('“${q.note}”', style: Figma.body(14, color: Figma.inkSoft)),
+              Text('Hand over at ${q.hub}', style: Figma.body(13)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                FilledButton(
+                  onPressed: () => _accept(q),
+                  style: FilledButton.styleFrom(backgroundColor: Figma.forest),
+                  child: Text('Say yes', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
+                ),
+                TextButton(
+                  onPressed: () => _decline(q),
+                  child: Text('No thanks', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)),
+                ),
+                TextButton(
+                  onPressed: () => _messageRequester(q.from),
+                  child: Text('Message', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
+                ),
+              ]),
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  final Map<String, Future<PublicProfile?>> _profiles = {};
+
+  void _messageRequester(String uid) => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ChatScreen(me: r.userId, other: uid, itemId: r.id, itemTitle: r.itemType, chats: widget.chats)),
+      );
+
+  void _openRequester(String uid) => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => PublicProfileScreen(uid: uid, profiles: widget.profiles, onMessage: () => _messageRequester(uid))),
+      );
+
+  Future<void> _accept(SwapRequest q) async {
+    final code = await widget.claims.acceptRequest(r.id, q);
+    if (!mounted) return;
+    if (code == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t accept. Someone may already have it.')));
+      return;
+    }
+    // Everyone else is told no thanks.
+    for (final other in r.pendingRequests.where((o) => o.from != q.from)) {
+      widget.claims.declineRequest(r.id, other.from);
+    }
+    setState(() => _r = r.copyWith(
+          claimedBy: q.from,
+          claimHub: q.hub,
+          claimExpiresAt: DateTime.now().add(const Duration(days: ClaimService.claimDays)),
+          swapRequests: {
+            for (final e in r.swapRequests.entries)
+              e.key: e.key == q.from ? e.value.copyWith(status: SwapRequest.accepted) : e.value.copyWith(status: SwapRequest.declined),
+          },
+        ));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Swap agreed! Leave it at ${q.hub}, labelled with code $code.')));
+  }
+
+  Future<void> _decline(SwapRequest q) async {
+    final ok = await widget.claims.declineRequest(r.id, q.from);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _r = r.copyWith(swapRequests: {...r.swapRequests, q.from: q.copyWith(status: SwapRequest.declined)}));
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Told them no thanks.' : 'Couldn’t save. Check your connection.')));
+  }
+
   Widget _handoverCard() {
     final stage = ClaimService.stage(r)!;
     final hub = r.claimHub ?? 'a partner hub';
@@ -462,7 +574,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
       HandoverStage.waitingDropOff => ('Someone claimed this!', 'Leave it at $hub$by, labelled with this code. They give the same code to collect it.', Figma.goldSoft),
       HandoverStage.readyAtHub => ('Waiting for pick-up', 'You left it at $hub. They have until${by.isEmpty ? ' the claim ends' : by.replaceFirst(' by', '')} to collect it.', Figma.sky),
       HandoverStage.done => ('Handed over ✓', 'They collected it from $hub. It counts as done.', Figma.mint),
-      HandoverStage.expired => ('Claim lapsed', 'It wasn’t collected within ${ClaimService.claimDays} days, so it’s back up for grabs.', Figma.paper),
+      HandoverStage.expired => ('Claim lapsed', 'It wasn’t collected within ${ClaimService.claimDays} days, so it’s open to swap again.', Figma.paper),
     };
     return Container(
       padding: const EdgeInsets.all(16),
@@ -667,7 +779,12 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
           const SizedBox(height: 18),
           Row(children: [
             Expanded(child: Semantics(header: true, child: Text(_name ?? _itemType ?? 'Item', style: Figma.heading(30, weight: FontWeight.w700)))),
-            if (ItemFlow.canRename(r)) IconButton(tooltip: 'Edit item', icon: const Icon(Icons.edit_outlined, color: Figma.forest), onPressed: _edit),
+            if (ItemFlow.canRename(r))
+              TextButton.icon(
+                onPressed: _edit,
+                icon: const Icon(Icons.edit_outlined, size: 18, color: Figma.forest),
+                label: Text('Rename', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w700)),
+              ),
           ]),
           const SizedBox(height: 10),
           // The recommendation in its decision colour, like the result card.
@@ -695,6 +812,9 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
           if (ClaimService.stage(r) != null) ...[
             const SizedBox(height: 12),
             _handoverCard(),
+          ] else if (r.onBoard && r.pendingRequests.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _requestsCard(),
           ],
           const SizedBox(height: 12),
           _optionCard(),
@@ -733,7 +853,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
                   onChanged: _saving ? null : _toggleListed,
                   activeThumbColor: Figma.forest,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  title: Text('Up for grabs', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
+                  title: Text('Open to swap', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w600)),
                   subtitle: Text('Show this item in Community so others can claim it.', style: Figma.body(13)),
                 ),
               ),
@@ -794,21 +914,13 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
     );
   }
 
+  /// "I sold it" and the like. Impact itself lives in Settings > Your impact.
   Widget _impactCard() {
-    final i = ImpactService.forItem(_itemType, r.finalDecision);
-    final kg = ImpactEstimate.kg(i.kgDiverted);
-    final what = ImpactService.keepsInUse(r.finalDecision)
-        ? 'about $kg kg kept in use, saving about ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e and ${ImpactEstimate.litres(i.waterLitres)} L of water'
-        : 'about $kg kg kept out of landfill';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: Figma.surface(Figma.mint, radius: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
-        const SizedBox(height: 6),
-        Text(_completed ? 'Counted in your impact: $what.' : 'When it’s done, this adds $what.', style: Figma.body(15, color: Figma.ink)),
-        const SizedBox(height: 4),
-        Text(ImpactService.estimateNote(r.finalDecision), style: Figma.body(12, color: Figma.inkSoft)),
+        Text(_completed ? 'Done ✓' : 'Done with it? Let us know.', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
         if (!_completed && ItemFlow.canMarkDone(r)) ...[
           const SizedBox(height: 10),
           FilledButton(
@@ -877,9 +989,9 @@ class _EditSheetState extends State<_EditSheet> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Edit item', style: Figma.heading(24)),
+            Text('Rename or edit', style: Figma.heading(24)),
             const SizedBox(height: 12),
-            TextField(controller: _name, maxLength: 40, decoration: softInput('Give it a name, e.g. “Old faithful”')),
+            TextField(controller: _name, autofocus: true, maxLength: 40, decoration: softInput('Name it whatever you like, e.g. “Old faithful”')),
             if (widget.lockDetails)
               Text('Type, size and colour can’t change once an item is done or claimed: they set its impact and what the other person expects.',
                   style: Figma.body(13, color: Figma.inkSoft))

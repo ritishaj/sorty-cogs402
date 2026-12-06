@@ -43,7 +43,7 @@ void main() {
 
     flowTest('each tab has its own one-line explanation', (tester) async {
       await open(tester);
-      for (final (i, name) in ['Needed', 'Up for grabs', 'My claims'].indexed) {
+      for (final (i, name) in ['Needed', 'Swaps', 'My swaps'].indexed) {
         await tester.tap(find.text(name).first);
         await tester.pumpAndSettle();
         expect(find.text(communityTabHelp[i]), findsOneWidget, reason: name);
@@ -52,7 +52,7 @@ void main() {
 
     flowTest('no tab shows a distance or says anything is “nearby”', (tester) async {
       await open(tester);
-      for (final name in ['Needed', 'Up for grabs', 'My claims']) {
+      for (final name in ['Needed', 'Swaps', 'My swaps']) {
         await tester.tap(find.text(name).first);
         await tester.pumpAndSettle();
         final text = screenText(tester);
@@ -63,7 +63,7 @@ void main() {
 
     flowTest('finished items leave Up for grabs', (tester) async {
       await open(tester);
-      await tester.tap(find.text('Up for grabs').first);
+      await tester.tap(find.text('Swaps').first);
       await tester.pumpAndSettle();
       expect(find.text('Activewear'), findsWidgets);
       expect(find.text('Dress / Skirt'), findsNothing);
@@ -72,12 +72,12 @@ void main() {
 
     flowTest('but a finished item you claimed stays in My claims', (tester) async {
       await open(tester);
-      await tester.tap(find.text('My claims').first);
+      await tester.tap(find.text('My swaps').first);
       await tester.pumpAndSettle();
       expect(find.text('Accessory'), findsOneWidget);
       // Finished, so there's nothing left to cancel.
       expect(find.text('Picked up ✓'), findsOneWidget);
-      expect(find.text('Cancel claim'), findsNothing);
+      expect(find.text('Cancel swap'), findsNothing);
     });
 
     test('match labels count organisations without claiming they are close', () {
