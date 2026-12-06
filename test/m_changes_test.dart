@@ -6,6 +6,7 @@ import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show GoogleMap, LatLng;
+import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/community.dart';
 import 'package:sorty/screens/main_navigation.dart';
@@ -139,9 +140,9 @@ void main() {
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Items'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Up for grabs').first);
+    await tester.tap(find.text('Swaps').first);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Search up for grabs'), 'peacoat');
+    await tester.enterText(find.widgetWithText(TextField, 'Search swaps'), 'peacoat');
     await tester.pumpAndSettle();
     expect(find.text('Navy wool peacoat'), findsOneWidget);
     expect(find.text('Cotton band tee'), findsNothing);
@@ -152,15 +153,15 @@ void main() {
       home: MainNavigation(key: MainNavigation.navigationKey, user: AppUser(uid: 'test', email: 'test@example.com')),
     ));
     await tester.pump();
-    await tester.tap(find.text('Your impact'));
+    await tester.tap(find.text('My bag'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(StatsScreen), findsOneWidget);
+    expect(find.byType(ClearOutBagScreen), findsOneWidget);
     final homeTab = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Home' && w.properties.button == true);
     expect(homeTab, findsOneWidget);
     await tester.tap(homeTab);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(StatsScreen), findsNothing);
+    expect(find.byType(ClearOutBagScreen), findsNothing);
   });
 }

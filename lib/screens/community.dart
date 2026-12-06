@@ -7,6 +7,7 @@ import 'package:sorty/data/demo_locations.dart';
 import 'package:sorty/data/demo_wishlists.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
+import 'package:sorty/models/swap_request.dart';
 import 'package:sorty/screens/my_sorts.dart';
 import 'package:sorty/screens/chat.dart';
 import 'package:sorty/services/chat_service.dart';
@@ -193,6 +194,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
   /// Sample posts claimed this session: title → pick-up hub.
   final Map<String, String> _claimed = {};
   late final Stream<List<SortRecord>> _listings = widget.listings ?? SortService.listedSortRecords();
+  /// Your own items, to offer back in a swap. Tests pass their items as listings.
+  late final Stream<List<SortRecord>> _myItems = widget.listings ?? SortService.userSortRecords(widget.user.uid);
 
   @override
   void didUpdateWidget(CommunityScreen oldWidget) {
@@ -258,48 +261,124 @@ class _CommunityScreenState extends State<CommunityScreen> {
     }
   }
 
-  Future<String?> _pickHub() {
-    return showModalBottomSheet<String>(
+  /// "Request swap": what you'd offer back (optional), a note, and the hub.
+  Future<({String hub, SortRecord? offer, String note})?> _requestSheet(String title, String ownerName) {
+    final uid = widget.user.uid;
+    final note = TextEditingController();
+    SortRecord? offer;
+    var hub = demoHubs.first;
+    return showModalBottomSheet<({String hub, SortRecord? offer, String note})>(
       context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Pick it up at a hub', style: Figma.heading(22)),
-            const SizedBox(height: 4),
-            Text('The owner is told and leaves it here, labelled with your handover code. Collect it within ${ClaimService.claimDays} days. You never share an address.', style: Figma.body(14)),
-            const SizedBox(height: 8),
-            for (final h in demoHubs)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.storefront_outlined, color: Figma.ink),
-                title: Text(h, style: Figma.body(15, color: Figma.ink)),
-                onTap: () => Navigator.pop(ctx, h),
-              ),
-          ]),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Request a swap', style: Figma.heading(22)),
+                const SizedBox(height: 4),
+                Text('Ask $ownerName for “$title”. They choose who it goes to, and you’ll see their answer in My swaps.', style: Figma.body(14)),
+                const SizedBox(height: 14),
+                Text('Offer something back? (optional)', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                StreamBuilder<List<SortRecord>>(
+                  stream: _myItems,
+                  builder: (_, snap) {
+                    // Only your items marked Open to swap.
+                    final mine = (snap.data ?? const <SortRecord>[]).where((r) => r.userId == uid && r.onBoard && !r.isClaimed).toList();
+                    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      ChoiceChip(
+                        label: const Text('Nothing, just asking'),
+                        selected: offer == null,
+                        showCheckmark: false,
+                        onSelected: (_) => setSheet(() => offer = null),
+                        selectedColor: Figma.lime,
+                        backgroundColor: Colors.white,
+                        side: Figma.chipSide(offer == null),
+                      ),
+                      for (final m in mine)
+                        ChoiceChip(
+                          label: Text(m.title),
+                          selected: offer?.id == m.id,
+                          showCheckmark: false,
+                          onSelected: (_) => setSheet(() => offer = m),
+                          selectedColor: Figma.lime,
+                          backgroundColor: Colors.white,
+                          side: Figma.chipSide(offer?.id == m.id),
+                        ),
+                    ]),
+                    if (mine.isEmpty && snap.connectionState != ConnectionState.waiting)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text('Only items marked Open to swap can be offered. Turn it on from the item in My clothes.', style: Figma.body(13)),
+                      ),
+                    ]);
+                  },
+                ),
+                const SizedBox(height: 14),
+                TextField(controller: note, maxLength: 140, decoration: softInput('Say hi (optional)', icon: Icons.chat_bubble_outline_rounded)),
+                Text('Hand over at a hub', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+                Text('No addresses shared. Once they say yes you get a handover code.', style: Figma.body(13)),
+                for (final h in demoHubs)
+                  Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: Icon(hub == h ? Icons.radio_button_checked : Icons.radio_button_off, color: hub == h ? Figma.forest : Figma.muted),
+                      title: Text(h, style: Figma.body(15, color: Figma.ink)),
+                      onTap: () => setSheet(() => hub = h),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(ctx, (hub: hub, offer: offer, note: note.text.trim())),
+                    style: primaryButton(),
+                    child: Text('Send request', style: Figma.body(16, color: Colors.white, weight: FontWeight.w700)),
+                  ),
+                ),
+              ]),
+            ),
+          ),
         ),
       ),
     );
   }
 
+  /// Sample members always say yes, so the whole swap can be tried.
   Future<void> _claimSample(CommunityListing listing) async {
-    final hub = await _pickHub();
-    if (hub == null || !mounted) return;
-    setState(() => _claimed[listing.title] = hub);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Claimed! Pick it up at $hub')));
+    final asked = await _requestSheet(listing.title, listing.owner);
+    if (asked == null || !mounted) return;
+    setState(() => _claimed[listing.title] = asked.hub);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${listing.owner} said yes to your swap! (sample post) It’s in My swaps.')));
   }
 
   Future<void> _claimReal(SortRecord r) async {
-    final hub = await _pickHub();
-    if (hub == null || !mounted) return;
-    final code = await widget.claims.claim(r.id, hub);
+    final owner = (await _profileOf(r.userId).catchError((_) => null))?.name ?? 'the owner';
     if (!mounted) return;
-    if (code != null) _codes[r.id] = code;
+    final asked = await _requestSheet(r.title, PublicProfile.firstName(owner));
+    if (asked == null || !mounted) return;
+    final ok = await widget.claims.requestSwap(
+      r.id,
+      SwapRequest(from: widget.user.uid, hub: asked.hub, offerId: asked.offer?.id, offerTitle: asked.offer?.title, note: asked.note),
+    );
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(code != null ? 'Claimed! Your handover code is $code. It’s in My claims.' : 'Someone else already claimed this one.'),
+      content: Text(ok ? 'Request sent. You’ll see their answer in My swaps.' : 'Couldn’t send. Check your connection.'),
     ));
+  }
+
+  Future<void> _withdraw(SortRecord r) async {
+    final ok = await widget.claims.withdrawRequest(r.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Request withdrawn.' : 'Couldn’t withdraw. Check your connection.')));
   }
 
   Future<void> _cancelClaim({required String title, required String hub, required Future<bool> Function() cancel}) async {
@@ -308,14 +387,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Cancel this claim?', style: Figma.heading(22)),
-        content: Text('$title goes back up for grabs, and you won’t pick it up at $hub.', style: Figma.body(15, color: Figma.ink)),
+        title: Text('Cancel this swap?', style: Figma.heading(22)),
+        content: Text('$title goes back to being open to swap, and you won’t pick it up at $hub.', style: Figma.body(15, color: Figma.ink)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep it', style: Figma.body(15, color: Figma.ink))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Figma.ink),
-            child: Text('Cancel claim', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+            child: Text('Cancel swap', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
           ),
         ],
       ),
@@ -324,7 +403,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final ok = await cancel();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(ok ? 'Claim cancelled. It’s back up for grabs.' : 'Couldn’t cancel. Check your connection.'),
+      content: Text(ok ? 'Swap cancelled. It’s open to swap again.' : 'Couldn’t cancel. Check your connection.'),
     ));
   }
 
@@ -408,7 +487,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ),
               ]),
               const SizedBox(height: 14),
-              Text('Up for grabs: ${l.title}', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+              Text('Open to swap: ${l.title}', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(12),
@@ -464,11 +543,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
   /// "My claims": each claim with its handover code and next step.
   Widget _myClaims(List<SortRecord> real, String uid) {
     final mine = real.where((r) => r.claimedBy == uid).toList();
+    final asked = real.where((r) => r.claimedBy != uid && r.swapRequests[uid] != null && r.swapRequests[uid]!.status != SwapRequest.accepted).toList();
     final samples = demoListings.where((l) => _claimed.containsKey(l.title)).toList();
-    if (mine.isEmpty && samples.isEmpty) {
+    if (mine.isEmpty && samples.isEmpty && asked.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: 24),
-        child: Text('Nothing claimed yet. Claim something in Up for grabs and it shows up here.', style: Figma.body(15), textAlign: TextAlign.center),
+        child: Text('No swaps yet. Request one in Swaps and it shows up here.', style: Figma.body(15), textAlign: TextAlign.center),
       );
     }
     Widget card({required Widget photo, required String title, required String hub, required String status, Color statusColor = Figma.inkSoft, Widget? owner, Widget? code, List<Widget> actions = const []}) =>
@@ -497,8 +577,32 @@ class _CommunityScreenState extends State<CommunityScreen> {
           ]),
         );
     Widget cancel(VoidCallback onTap) =>
-        TextButton(onPressed: onTap, child: Text('Cancel claim', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)));
+        TextButton(onPressed: onTap, child: Text('Cancel swap', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final r in asked)
+        if (r.swapRequests[uid]!.isPending && !r.isClaimed)
+          card(
+            photo: GarmentPhoto(url: r.frontUrl, radius: 12),
+            title: r.title,
+            hub: r.swapRequests[uid]!.hub,
+            status: 'Requested. Waiting for the owner to say yes.',
+            owner: _lister(r),
+            actions: [
+              _messageOwner(r),
+              TextButton(onPressed: () => _withdraw(r), child: Text('Withdraw', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600))),
+            ],
+          )
+        else
+          card(
+            photo: GarmentPhoto(url: r.frontUrl, radius: 12),
+            title: r.title,
+            hub: r.swapRequests[uid]!.hub,
+            status: r.isClaimed ? 'They swapped with someone else this time.' : 'They said no thanks this time.',
+            owner: _lister(r),
+            actions: [
+              TextButton(onPressed: () => _withdraw(r), child: Text('Dismiss', style: Figma.body(14, color: Figma.inkSoft, weight: FontWeight.w600))),
+            ],
+          ),
       for (final r in mine)
         switch (ClaimService.stage(r)) {
           HandoverStage.readyAtHub => card(
@@ -531,7 +635,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               photo: GarmentPhoto(url: r.frontUrl, radius: 12),
               title: r.title,
               hub: r.claimHub ?? 'a partner hub',
-              status: 'Expired: not picked up within ${ClaimService.claimDays} days. It’s back up for grabs.',
+              status: 'Expired: not picked up within ${ClaimService.claimDays} days. It’s open to swap again.',
               owner: _lister(r),
               actions: [_messageOwner(r)],
             ),
@@ -630,8 +734,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               SegmentedButton<int>(
                 segments: const [
                   ButtonSegment(value: 0, label: Text('Needed')),
-                  ButtonSegment(value: 1, label: Text('Up for grabs')),
-                  ButtonSegment(value: 2, label: Text('My claims')),
+                  ButtonSegment(value: 1, label: Text('Swaps')),
+                  ButtonSegment(value: 2, label: Text('My swaps')),
                 ],
                 selected: {_tab},
                 showSelectedIcon: false,
@@ -797,7 +901,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextField(
             onChanged: (v) => setState(() => _search = v),
-            decoration: softInput('Search up for grabs', icon: Icons.search_rounded),
+            decoration: softInput('Search swaps', icon: Icons.search_rounded),
           ),
           const SizedBox(height: 8),
           Row(children: [
@@ -818,7 +922,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           for (final r in real)
             _grabCard(
               photo: GarmentPhoto(url: r.frontUrl),
-              title: r.itemType ?? 'Item',
+              title: r.title,
               tags: [
                 if (r.itemType != null) r.itemType!,
                 if (r.size != null) 'Size ${r.size}',
@@ -830,6 +934,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
               posted: SortRecord.ago(r.createdAt),
               claimed: r.isClaimed,
               mine: r.userId == uid,
+              requested: r.swapRequests[uid]?.isPending == true && !r.isClaimed,
+              requestCount: r.userId == uid ? r.pendingRequests.length : 0,
+              onWithdraw: () => _withdraw(r),
               onClaim: () => _claimReal(r),
               onCancel: r.claimedBy == uid && r.isClaimed ? () => _cancelReal(r) : null,
               onTap: r.userId == uid ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))) : null,
@@ -878,6 +985,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
     required bool claimed,
     required bool mine,
     required VoidCallback onClaim,
+    bool requested = false,
+    int requestCount = 0,
+    VoidCallback? onWithdraw,
     VoidCallback? onCancel,
     VoidCallback? onTap,
     Widget? lister,
@@ -922,17 +1032,23 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       label: Text('Message', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
                     ),
                   if (claimed && onCancel != null) ...[
-                    Text('Claimed by you ✓', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600)),
+                    Text('Swapping with you ✓', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600)),
                     TextButton(onPressed: onCancel, child: Text('Cancel', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600))),
                   ] else if (claimed)
-                    Text('Claimed ✓', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600))
+                    Text('Swapped ✓', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600))
                   else if (mine)
-                    Text('Your item', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600))
-                  else
-                    FilledButton(
+                    Text(requestCount > 0 ? 'Your item · ${requestCount == 1 ? '1 request' : '$requestCount requests'}' : 'Your item',
+                        style: Figma.body(14, color: requestCount > 0 ? Figma.forest : Figma.muted, weight: FontWeight.w600))
+                  else if (requested) ...[
+                    Text('Requested ✓', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600)),
+                    if (onWithdraw != null)
+                      TextButton(onPressed: onWithdraw, child: Text('Withdraw', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600))),
+                  ] else
+                    FilledButton.icon(
                       onPressed: onClaim,
                       style: FilledButton.styleFrom(backgroundColor: Figma.forest),
-                      child: Text('Claim', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      label: Text('Request swap', style: Figma.body(14, color: Colors.white, weight: FontWeight.w600)),
                     ),
                 ]),
               ]),

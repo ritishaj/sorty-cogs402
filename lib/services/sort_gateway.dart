@@ -30,4 +30,7 @@ class SortGateway {
 
   Future<bool> recordOutcome(String sortId, String status, Map<String, dynamic> extra) =>
       SortService.recordOutcome(sortId, status, extra);
+
+  /// The participant's own name for the item; null clears it.
+  Future<bool> rename(String sortId, String? name) => SortService.updateSortData(sortId, {'name': name});
 }

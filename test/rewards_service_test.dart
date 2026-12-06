@@ -47,17 +47,22 @@ void main() {
     final r = RewardsService.goalResults([goal], records).single;
     expect(r.done, 2);
     expect(r.met, isTrue);
-    expect(r.points, RewardsService.pointsGoal);
+    expect(r.points, RewardsService.goalPoints(2));
     // The same check-ins don't meet a week-long goal.
     final week = ClearOutGoal(target: 2, startedAt: start, status: 'accepted');
     expect(RewardsService.goalResults([week], records).single.met, isFalse);
   });
 
-  test('goals of 1 to 10, with a smaller bonus for a goal of 1', () {
+  test('bigger goals earn a bigger bonus, and more per item', () {
     expect(ClearOutGoal.targets, [1, 3, 5, 10]);
-    expect(RewardsService.goalPoints(1), RewardsService.pointsGoalOfOne);
-    expect(RewardsService.goalPoints(3), RewardsService.pointsGoal);
-    expect(RewardsService.pointsGoalOfOne, lessThan(RewardsService.pointsCheckIn));
+    final bonuses = [for (final t in ClearOutGoal.targets) RewardsService.goalPoints(t)];
+    expect(bonuses, [25, 100, 200, 500]);
+    final perItem = [for (final t in ClearOutGoal.targets) RewardsService.goalPoints(t) / t];
+    for (var i = 1; i < perItem.length; i++) {
+      expect(perItem[i], greaterThan(perItem[i - 1]));
+    }
+    expect(RewardsService.goalPoints(1), lessThan(RewardsService.pointsCheckIn));
+    expect(RewardsService.goalPoints(2), 50); // an older goal size uses the goal-of-1 rate
   });
 
   test('the period is saved, and older goals are a week', () {
@@ -91,7 +96,7 @@ void main() {
       redemptions: const [Redemption(store: 'X', title: 'Y', points: 30, code: 'DEMO-AAAAAA')],
     );
     // A goal of 1 earns the smaller bonus.
-    expect(s.earned, RewardsService.pointsCheckIn + RewardsService.pointsGoalOfOne);
+    expect(s.earned, RewardsService.pointsCheckIn + RewardsService.goalPoints(1));
     expect(s.balance, s.earned - 30);
   });
 

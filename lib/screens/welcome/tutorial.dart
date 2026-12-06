@@ -54,7 +54,7 @@ const List<TutorialStep> tutorialSteps = [
     'Earn points, see your impact',
     'Check in with the QR code where you drop it off to earn points.',
     [
-      'Your profile shows the clothes you kept out of landfill, and the CO₂ and water saved.',
+      'See what it all adds up to in Settings > Your impact.',
       'Set a weekly goal and collect badges as you go.',
     ],
   ),

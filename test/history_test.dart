@@ -53,6 +53,6 @@ void main() {
 
     expect(deleted, ['a']);
     expect(find.text('Sweater'), findsNothing);
-    expect(find.textContaining('1 item ·'), findsOneWidget);
+    expect(find.text('1 item finished'), findsOneWidget);
   });
 }

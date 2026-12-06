@@ -9,6 +9,7 @@ import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/share_screen.dart';
 import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/services/everyday_impact.dart';
+import 'package:sorty/widgets/celebration.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/location_service.dart';
 import 'package:sorty/screens/main_navigation.dart';
@@ -92,6 +93,36 @@ class _SortResultScreenState extends State<SortResultScreen> {
       : DecisionService.resaleRange(_sort.price, _sort.conditionScore);
 
   String get _resaleText => _resale.low == _resale.high ? '\$${_resale.low}' : '\$${_resale.low}–\$${_resale.high}';
+
+  /// A name the participant gave the item, e.g. "Old faithful".
+  String? _name;
+
+  Future<void> _rename() async {
+    final field = TextEditingController(text: _name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text('Rename it', style: Figma.heading(22)),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          maxLength: 40,
+          decoration: softInput('e.g. “Old faithful”'),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: Figma.body(15, color: Figma.ink))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, field.text), style: primaryButton(), child: const Text('Save')),
+        ],
+      ),
+    );
+    if (name == null || !mounted) return;
+    final trimmed = name.trim();
+    setState(() => _name = trimmed.isEmpty ? null : trimmed);
+    final ok = await widget.gateway.rename(_sort.sid, trimmed.isEmpty ? null : trimmed);
+    if (!ok && mounted) _messenger.showSnackBar(const SnackBar(content: Text('Couldn’t save the name. Check your connection.')));
+  }
 
   /// The drop-off spot picked in "Where to take it".
   DropOffLocation? _spot;
@@ -373,6 +404,14 @@ class _SortResultScreenState extends State<SortResultScreen> {
     if (!_canComplete) return;
     setState(() => _completed = true);
     _saveChoice('completed', {'completedVia': 'self-report'});
+    celebrate(context, [
+      Finished(
+        decision: _choice,
+        itemType: _sort.itemType,
+        resaleDollars: _choice == 'Resell' ? ((_resale.low + _resale.high) / 2).round() : 0,
+        offered: _wishlistChoice == 'offer',
+      ),
+    ]);
   }
 
   Future<void> _reject() async {
@@ -453,7 +492,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 value: listPublicly,
                 onChanged: (v) => setSheet(() => listPublicly = v),
                 activeThumbColor: Figma.forest,
-                title: Text('Also show in Up for grabs', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+                title: Text('Also offer it as a swap', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
                 subtitle: Text('Other signed-in users will see this item and its photo, and can claim it.', style: Figma.body(13)),
               ),
             ),
@@ -642,7 +681,15 @@ class _SortResultScreenState extends State<SortResultScreen> {
             const SizedBox(height: 10),
             Text('Sorty recommends', style: white),
             Text(_sort.decision, style: Figma.heading(34, color: Colors.white, weight: FontWeight.w700)),
-            Text(_sort.itemType ?? 'Your item', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
+            InkWell(
+              onTap: _rename,
+              borderRadius: BorderRadius.circular(8),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(child: Text(_name ?? _sort.itemType ?? 'Your item', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600))),
+                const SizedBox(width: 6),
+                Semantics(label: 'Rename', child: const Icon(Icons.edit_outlined, size: 16, color: Colors.white)),
+              ]),
+            ),
             const SizedBox(height: 8),
             Semantics(
               label: 'Condition score $score out of 5',
@@ -723,27 +770,13 @@ class _SortResultScreenState extends State<SortResultScreen> {
     );
   }
 
+  /// What's next once accepted. Impact itself lives in Settings > Your impact.
   Widget _impactNote() {
-    final i = ImpactService.forItem(_sort.itemType, _choice);
-    // Everyday pictures, not kg: showers for water, a car trip for CO₂.
-    final what = ImpactService.keepsInUse(_choice)
-        ? 'saves the water for ${EverydayImpact.showersFor(i.waterLitres)} and about as much CO₂ as '
-            'leaving the car at home for ${EverydayImpact.driveFor(i.co2Kg)}'
-        : 'keeps ${EverydayImpact.weightFor(i.kgDiverted)} out of landfill';
     final done = ImpactService.doneLabel(_choice, offered: _wishlistChoice == 'offer');
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: Figma.surface(Figma.mint, radius: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
-        const SizedBox(height: 6),
-        Text(
-          _completed ? 'Done! This $what.' : 'Once it’s done, this $what.',
-          style: Figma.body(15, color: Figma.ink),
-        ),
-        const SizedBox(height: 4),
-        Text(ImpactService.estimateNote(_choice), style: Figma.body(12, color: Figma.inkSoft)),
-        const SizedBox(height: 10),
         if (_completed)
           Text('Done ✓', style: Figma.body(15, color: Figma.leafText, weight: FontWeight.w700))
         else ...[
@@ -780,7 +813,6 @@ class _SortResultScreenState extends State<SortResultScreen> {
     final selected = _choice == option;
     final recommended = option == _sort.decision;
     final color = _colorFor(option);
-    final i = ImpactService.forItem(_sort.itemType, option);
     // Kept to about two lines each, so every tile is the same height. Tips
     // for a specific problem (such as a fabric shaver for pilling) are in
     // "Why this decision".
@@ -791,11 +823,6 @@ class _SortResultScreenState extends State<SortResultScreen> {
       'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin or collection spot.'),
       _ => (Icons.build_outlined, 'Mend it with a tailor, or at a repair café where volunteers help.'),
     };
-    final impact = option == 'Keep'
-        ? 'Stays in your closet, no drop-off needed'
-        : ImpactService.keepsInUse(option)
-            ? 'Saves the water for ${EverydayImpact.showersFor(i.waterLitres)}'
-            : 'Keeps it out of landfill';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
@@ -835,7 +862,6 @@ class _SortResultScreenState extends State<SortResultScreen> {
                   const SizedBox(height: 2),
                   // Fixed line counts keep all five tiles the same height.
                   LinesText(desc, style: Figma.body(13)),
-                  LinesText(impact, style: Figma.body(12, color: Figma.muted), lines: 1),
                 ]),
               ),
               Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? Figma.forest : Figma.muted),

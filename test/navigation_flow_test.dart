@@ -8,6 +8,7 @@ import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sorty/screens/settings/settings_screen.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/home.dart' show careTips;
 import 'package:sorty/screens/main_navigation.dart';
@@ -85,6 +86,14 @@ void main() {
 
   _flow('Home: the impact card opens Your impact', (tester) async {
     await openApp(tester);
+    await tester.tap(find.text('Your impact'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(StatsScreen), findsOneWidget);
+  });
+
+  _flow('Settings: Your impact opens the impact page', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.tap(find.text('Your impact'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

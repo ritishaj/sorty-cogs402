@@ -1,5 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:sorty/models/reminder_prefs.dart';
 
 const Object _keep = Object();
 
@@ -19,6 +20,7 @@ class AppUser {
     this.nudgeFrequency,
     this.needsOnboarding = false,
     this.seenTutorial = true,
+    this.reminders = const ReminderPrefs(),
   });
 
   final String uid;
@@ -42,9 +44,11 @@ class AppUser {
   final bool needsOnboarding;
   /// Has seen the 3-step "How Sorty works" tutorial (shown once, on first open).
   final bool seenTutorial;
+  /// How and what about to remind them (Settings > Reminders).
+  final ReminderPrefs reminders;
 
   /// A copy with the onboarding answers changed.
-  AppUser copyWith({Object? nudgeFrequency = _keep, bool? needsOnboarding, bool? seenTutorial}) => AppUser(
+  AppUser copyWith({Object? nudgeFrequency = _keep, bool? needsOnboarding, bool? seenTutorial, ReminderPrefs? reminders}) => AppUser(
         uid: uid,
         email: email,
         name: name,
@@ -59,6 +63,7 @@ class AppUser {
         nudgeFrequency: identical(nudgeFrequency, _keep) ? this.nudgeFrequency : nudgeFrequency as String?,
         needsOnboarding: needsOnboarding ?? this.needsOnboarding,
         seenTutorial: seenTutorial ?? this.seenTutorial,
+        reminders: reminders ?? this.reminders,
       );
 
   bool get isOrganization => profileType != null && profileType != 'Individual';
@@ -83,6 +88,7 @@ class AppUser {
       nudgeFrequency: NudgeFrequency.all.contains(data['nudgeFrequency']) ? data['nudgeFrequency'] as String : null,
       needsOnboarding: data['needsOnboarding'] == true,
       seenTutorial: data['tutorialSeenAt'] != null,
+      reminders: ReminderPrefs.fromMap(data['reminders'], accountEmail: data['email'] as String?),
     );
   }
 }

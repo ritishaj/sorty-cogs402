@@ -109,7 +109,7 @@ void main() {
       ));
       await tester.pump();
       expect(find.byType(OnboardingScreen), findsOneWidget);
-      expect(find.text('Your impact'), findsNothing);
+      expect(find.text('Your progress'), findsNothing);
       await tester.tap(find.text('Skip'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
@@ -135,7 +135,7 @@ void main() {
         ));
         await tester.pump();
         expect(find.text('This season'), shows ? findsOneWidget : findsNothing);
-        expect(find.text('Your impact'), findsOneWidget, reason: 'the rest of Home is still there');
+        expect(find.text('Your progress'), findsOneWidget, reason: 'the rest of Home is still there');
       });
     }
   });

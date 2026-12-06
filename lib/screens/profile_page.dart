@@ -187,8 +187,6 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 14),
               _header(user),
               const SizedBox(height: 18),
-              _impactCard(),
-              const SizedBox(height: 14),
               _breakdown(),
               const SectionHeading('About you'),
               _row(Icons.location_on_outlined, user.location?.isNotEmpty == true ? user.location! : 'Add your location', 'Tap to edit your profile', Figma.forest, _editProfile),
@@ -280,7 +278,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 divider,
                 _headerStat(snapshot.data == null ? '–' : '${snapshot.data!.balance}', 'Points', Icons.star_rounded),
                 divider,
-                _headerStat('${ImpactService.hangersFreed(_records)}', 'Hangers freed', Icons.eco_outlined),
+                _headerStat(snapshot.data == null ? '–' : '${snapshot.data!.badgesEarned}', 'Badges', Icons.military_tech_outlined),
               ]);
             },
           ),
@@ -297,35 +295,6 @@ class _ProfilePageState extends State<ProfilePage> {
           Text(label, style: Figma.body(13, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
         ]),
       );
-
-  /// `main`'s green "environmental impact" card, with Sorty's real estimates.
-  Widget _impactCard() {
-    return TapCard(
-      color: Figma.mint,
-      padding: const EdgeInsets.all(18),
-      onTap: _openStats,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
-          const SizedBox(width: 8),
-          Expanded(child: Text('Your impact', style: Figma.heading(20))),
-        ]),
-        const SizedBox(height: 12),
-        if (_acceptedCount == null && FirebaseAuth.instance.currentUser != null)
-          // Same height as the numbers, so the card doesn't change size when they arrive.
-          const LoadingBlock(
-            label: 'Loading your impact',
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Skeleton(height: 58, color: Colors.white),
-              SizedBox(height: 8),
-              Skeleton(height: 14, width: 220, color: Colors.white),
-            ]),
-          )
-        else
-          ImpactSummary(records: _records),
-      ]),
-    );
-  }
 
   /// How many finished items went each way, as `main`'s four small tiles.
   Widget _breakdown() {

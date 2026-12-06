@@ -378,7 +378,7 @@ void main() {
         await tester.tap(find.text('Leave it at a hub'));
         await tester.pumpAndSettle();
         if (share) {
-          await tester.tap(find.text('Also show in Up for grabs'));
+          await tester.tap(find.text('Also offer it as a swap'));
           await tester.pump();
         }
         await tester.tap(find.text(demoHubs.first));
@@ -493,5 +493,19 @@ void main() {
     expect(reasonPoints('No damage. Patagonia usually sells well secondhand.'), ['No damage.', 'Patagonia usually sells well secondhand.']);
     expect(reasonPoints('A missing button is one of the easiest fixes.'), ['A missing button is one of the easiest fixes.']);
     expect(reasonPoints(''), isEmpty);
+  });
+
+  flowTest('the item can be renamed right from the result screen', (tester) async {
+    final g = FakeGateway();
+    await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: g)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Old faithful');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Old faithful'), findsOneWidget);
+    expect(g.names, ['Old faithful']);
+    expect(g.outcomes.where((o) => o.extra.containsKey('name')), isEmpty);
   });
 }

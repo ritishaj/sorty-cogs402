@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:sorty/models/reminder_prefs.dart';
+import 'package:sorty/screens/settings/reminders_screen.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/settings/get_help_screen.dart';
@@ -29,7 +31,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           const PageHeader('Settings', subtitle: 'Your impact, help and your account'),
           const GroupLabel('General'),
-          _row(Icons.bar_chart_rounded, 'Your impact', 'Kg saved, hangers freed', Figma.leafText,
+          _row(Icons.bar_chart_rounded, 'Your impact', 'Pieces reused, water saved, milestones', Figma.leafText,
               () => _open(context, const StatsScreen())),
           _remindersRow(context),
           _row(Icons.auto_stories_outlined, 'Our story', 'Learn about DreamStill', Figma.forest, () => _open(context, const OurStoryScreen())),
@@ -51,8 +53,12 @@ class SettingsScreen extends StatelessWidget {
   static AppUser? get _user => MainNavigation.navigationKey.currentState?.currentUser;
 
   Widget _remindersRow(BuildContext context) {
-    Widget row(AppUser? u) => _row(Icons.notifications_active_outlined, 'Clear-out reminders',
-        NudgeFrequency.describe(u?.nudgeFrequency ?? NudgeFrequency.seasonal), Figma.coralText, () => _changeReminders(context));
+    Widget row(AppUser? u) => _row(
+        Icons.notifications_active_outlined,
+        'Reminders',
+        (u?.reminders ?? const ReminderPrefs()).summary(NudgeFrequency.label(u?.nudgeFrequency ?? NudgeFrequency.seasonal)),
+        Figma.coralText,
+        () => _changeReminders(context));
     final listenable = MainNavigation.navigationKey.currentState?.userListenable;
     if (listenable == null) return row(null);
     return ValueListenableBuilder<AppUser>(valueListenable: listenable, builder: (_, u, __) => row(u));
@@ -60,14 +66,24 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _changeReminders(BuildContext context) async {
     final user = _user;
-    final picked = await NudgeFrequencySheet.show(context, current: user?.nudgeFrequency);
+    final picked = await Navigator.push<({String frequency, ReminderPrefs prefs})>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RemindersScreen(
+          frequency: user?.nudgeFrequency ?? NudgeFrequency.seasonal,
+          prefs: user?.reminders.emailAddress == null ? ReminderPrefs(emailAddress: user?.email) : user!.reminders,
+        ),
+      ),
+    );
     if (picked == null || !context.mounted) return;
     final uid = FirebaseAuth.instance.currentUser?.uid ?? user?.uid;
-    final saved = uid != null && await UserService.saveNudgeFrequency(uid, picked);
-    if (user != null) MainNavigation.navigationKey.currentState?.forceRebuildAllScreens(user.copyWith(nudgeFrequency: picked));
+    final saved = uid != null && await UserService.saveReminders(uid, picked.frequency, picked.prefs);
+    if (user != null) {
+      MainNavigation.navigationKey.currentState?.forceRebuildAllScreens(user.copyWith(nudgeFrequency: picked.frequency, reminders: picked.prefs));
+    }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(saved ? 'Clear-out reminders: ${NudgeFrequency.label(picked)}' : 'Couldn’t save that. Try again in a moment.'),
+      content: Text(saved ? 'Reminders saved.' : 'Couldn’t save that. Try again in a moment.'),
     ));
   }
 

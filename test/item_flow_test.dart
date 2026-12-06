@@ -108,7 +108,7 @@ void main() {
     flowTest('a sold item offers only “Not done yet?”, with no Up for grabs or mark-done', (tester) async {
       await tester.pumpWidget(MaterialApp(home: SortDetailScreen(record: item('completed', decision: 'Resell', via: 'self-report'))));
       expect(find.text('Change'), findsNothing);
-      expect(find.text('Up for grabs'), findsNothing);
+      expect(find.text('Swaps'), findsNothing);
       expect(find.text('I sold it'), findsNothing);
       await tester.tap(find.text('Not done yet?'));
       await tester.pumpAndSettle();
@@ -121,7 +121,7 @@ void main() {
 
     flowTest('a sold item’s type, size and colour can’t be edited, but its name can', (tester) async {
       await tester.pumpWidget(MaterialApp(home: SortDetailScreen(record: item('completed', decision: 'Resell', via: 'self-report'))));
-      await tester.tap(find.byTooltip('Edit item'));
+      await tester.tap(find.text('Rename'));
       await tester.pumpAndSettle();
       expect(find.textContaining('can’t change once an item is done or claimed'), findsOneWidget);
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
@@ -133,12 +133,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Change'), findsNothing);
       expect(find.text('I dropped it off'), findsNothing);
-      expect(find.widgetWithText(SwitchListTile, 'Up for grabs'), findsNothing);
+      expect(find.widgetWithText(SwitchListTile, 'Open to swap'), findsNothing);
     });
 
     flowTest('a kept item can’t be listed', (tester) async {
       await tester.pumpWidget(MaterialApp(home: SortDetailScreen(record: item('kept', decision: 'Keep'))));
-      expect(find.widgetWithText(SwitchListTile, 'Up for grabs'), findsNothing);
+      expect(find.widgetWithText(SwitchListTile, 'Open to swap'), findsNothing);
       expect(find.text('Change'), findsOneWidget);
     });
 
@@ -146,7 +146,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: SortDetailScreen(record: item('accepted'))));
       expect(find.text('Change'), findsOneWidget);
       expect(find.text('I dropped it off'), findsOneWidget);
-      expect(find.widgetWithText(SwitchListTile, 'Up for grabs'), findsOneWidget);
+      expect(find.widgetWithText(SwitchListTile, 'Open to swap'), findsOneWidget);
     });
   });
 

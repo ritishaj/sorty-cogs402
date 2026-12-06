@@ -109,7 +109,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       ],
                       const SizedBox(height: 14),
                       Row(children: [
-                        _stat('${open.length}', 'Up for grabs'),
+                        _stat('${open.length}', 'Open to swap'),
                         const SizedBox(width: 10),
                         _stat('$handedOver', 'Handed over'),
                       ]),
@@ -127,8 +127,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       ],
                     ]),
                   ),
-                  SectionHeading(open.isEmpty ? 'Up for grabs' : 'Up for grabs from ${PublicProfile.firstName(name)}'),
-                  if (open.isEmpty) Text('Nothing up for grabs right now.', style: Figma.body(15)),
+                  SectionHeading(open.isEmpty ? 'Open to swap' : 'Open to swap from ${PublicProfile.firstName(name)}'),
+                  if (open.isEmpty) Text('Nothing open to swap right now.', style: Figma.body(15)),
                   for (final r in open) _itemRow(r),
                 ],
               );
@@ -170,7 +170,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.itemType ?? 'Item', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
             Text(tags.join(' · '), style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(r.isClaimed ? 'Claimed' : 'Posted ${SortRecord.ago(r.createdAt)}', style: Figma.body(12, color: Figma.muted)),
+            Text(r.isClaimed ? 'Swapping' : 'Posted ${SortRecord.ago(r.createdAt)}', style: Figma.body(12, color: Figma.muted)),
           ]),
         ),
       ]),
@@ -210,7 +210,7 @@ class _PublicProfileSheetState extends State<PublicProfileSheet> {
             Text('Your public profile', style: Figma.heading(24)),
             const SizedBox(height: 4),
             Text(
-              'People who see your Up for grabs items can see this name, your photo and profile type, and your other items. '
+              'People who see your swap items can see this name, your photo and profile type, and your other items. '
               'Never your email or location.',
               style: Figma.body(14),
             ),

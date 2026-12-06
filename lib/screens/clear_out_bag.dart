@@ -13,6 +13,7 @@ import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/services/trip_service.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/soft_ui.dart';
+import 'package:sorty/widgets/celebration.dart';
 
 /// The calendar event's title.
 String dropOffTitle(int items) => 'Sorty drop-off: $items item${items == 1 ? '' : 's'}';
@@ -97,6 +98,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
     _snack(saved
         ? 'Checked in at ${stop.location.name}. +${stop.items.length * RewardsService.pointsCheckIn} points!'
         : 'Couldn’t save. Check your connection.');
+    if (saved) celebrate(context, stop.items.map(finishedFrom).toList());
   }
 
   Future<void> _doneWithoutCode(TripStop stop) async {
@@ -105,6 +107,7 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
     _snack(saved
         ? 'Marked as done. No points, since points only come from QR check-ins (${RewardsService.pointsCheckIn} each).'
         : 'Couldn’t save. Check your connection.');
+    if (saved) celebrate(context, stop.items.map(finishedFrom).toList());
   }
 
   Future<void> _changePlace(TripStop stop) async {

@@ -33,7 +33,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
   final Set<String> _removed = {};
 
   Future<void> _delete(SortRecord r) async {
-    final item = ImpactService.forItem(r.itemType, r.finalDecision);
     final points = RewardsService.itemPoints(r);
     final yes = await showDialog<bool>(
       context: context,
@@ -42,7 +41,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         title: Text('Delete from history?', style: Figma.heading(22)),
         content: Text(
           '“${r.title}” will be removed from your history and its photos deleted. '
-          'Your impact goes down${ImpactService.keepsInUse(r.finalDecision) ? ' by the water for ${EverydayImpact.showersFor(item.waterLitres)}' : ''}'
+          'It comes off your impact'
           '${points > 0 ? ' and you lose the $points points it earned' : ''}.',
           style: Figma.body(15, color: Figma.ink),
         ),
@@ -95,7 +94,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           if (done.isEmpty) {
             return message('Nothing finished yet. Items show up here once you drop them off, sell, repair or hand them over.');
           }
-          final impact = ImpactService.completed(done);
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
@@ -104,7 +102,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: Figma.surface(Figma.limeSoft, radius: 16),
                 child: Text(
-                  '${done.length} item${done.length == 1 ? '' : 's'} · water for ${EverydayImpact.showersFor(impact.waterLitres)}',
+                  '${done.length} item${done.length == 1 ? '' : 's'} finished',
                   style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700),
                 ),
               ),
@@ -118,8 +116,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _row(SortRecord r) {
-    final i = ImpactService.forItem(r.itemType, r.finalDecision);
-    final picture = ImpactService.keepsInUse(r.finalDecision) ? '${EverydayImpact.showersFor(i.waterLitres)} of water' : 'kept out of landfill';
     final when = r.completedAt == null ? null : shortDate(r.completedAt!);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -132,7 +128,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.title, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
             Text(
-              [r.finalDecision, if (when != null) when, picture].join(' · '),
+              [r.finalDecision, if (when != null) when].join(' · '),
               style: Figma.body(13),
             ),
           ]),

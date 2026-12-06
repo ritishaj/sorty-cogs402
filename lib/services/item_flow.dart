@@ -49,7 +49,7 @@ class ItemFlow {
         if (RewardsService.isCheckedIn(r)) {
           return 'You checked this in with a QR code and got points for it, so it can’t be changed.';
         }
-        if (r.completedVia == 'handover') return 'This was handed over through Up for grabs, so it can’t be changed.';
+        if (r.completedVia == 'handover') return 'This was handed over in a swap, so it can’t be changed.';
         return null;
       default:
         return null;

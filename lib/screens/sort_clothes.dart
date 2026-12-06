@@ -378,7 +378,7 @@ class _SortClothesScreenState extends State<SortClothesScreen> with SingleTicker
               SoftCard(
                 title: 'Size and colour',
                 icon: Icons.straighten_rounded,
-                hint: 'Optional. Helps others find it in Up for grabs.',
+                hint: 'Optional. Helps others find it in Swaps.',
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 8, runSpacing: 8, children: [for (final x in sizeChoices) _chip(x, _size == x, () => setState(() => _size = _size == x ? null : x))]),
                   const SizedBox(height: 14),

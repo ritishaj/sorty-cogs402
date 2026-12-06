@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:sorty/models/reminder_prefs.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -97,6 +98,18 @@ class UserService {
   }
 
   /// How often the clear-out prompt shows on Home (Settings).
+  /// Settings > Reminders: how often, how (app, text, email) and what about.
+  static Future<bool> saveReminders(String uid, String frequency, ReminderPrefs prefs) async {
+    try {
+      await _usersCollection.doc(uid).set({'nudgeFrequency': frequency, 'reminders': prefs.toMap()}, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error saving reminders: $e');
+      return false;
+    }
+  }
+
   static Future<bool> saveNudgeFrequency(String uid, String frequency) async {
     try {
       await _usersCollection.doc(uid).set({'nudgeFrequency': frequency}, SetOptions(merge: true));
