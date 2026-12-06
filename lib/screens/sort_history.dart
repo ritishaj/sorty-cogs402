@@ -290,7 +290,7 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
                       ),
                       const Spacer(),
                       if (score > 0) ...[
-                        ...List.generate(4, (i) {
+                        ...List.generate(5, (i) {
                           return Icon(
                             i < score ? Icons.star : Icons.star_border,
                             size: 16,
@@ -330,8 +330,10 @@ class _SortHistoryScreenState extends State<SortHistoryScreen> {
 
   String _getConditionLabel(int score) {
     switch (score) {
-      case 4:
+      case 5:
         return 'Excellent Condition';
+      case 4:
+        return 'Very Good Condition';
       case 3:
         return 'Good Condition';
       case 2:

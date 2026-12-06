@@ -166,9 +166,9 @@ void main() {
       }
     });
 
-    Future<void> openClaims(WidgetTester tester, List<SortRecord> list, FakeClaims claims, {String tab = 'My claims'}) async {
+    Future<void> openClaims(WidgetTester tester, List<SortRecord> list, FakeClaims claims, {String tab = 'My claims', ProfileService profiles = const ProfileService()}) async {
       await tester.pumpWidget(MaterialApp(
-        home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records(list), posts: FakePosts(), claims: claims),
+        home: CommunityScreen(user: AppUser(uid: 'me', email: 'me@example.com'), listings: records(list), posts: FakePosts(), claims: claims, profiles: profiles),
       ));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Items'));
@@ -205,6 +205,37 @@ void main() {
       await tester.tap(find.text('I picked it up'));
       await tester.pumpAndSettle();
       expect(claims.calls, ['pickedUp c2']);
+    });
+
+    flowTest('My claims shows who owns it: their profile, and a way to message them', (tester) async {
+      const owner = PublicProfile(uid: 'owner', name: 'Robin');
+      await openClaims(tester, [claimed()], FakeClaims(), profiles: FakeProfiles({'owner': owner}));
+      expect(find.text('Robin'), findsOneWidget);
+      expect(find.text('Message owner'), findsWidgets);
+      await tester.tap(find.text('Robin'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PublicProfileScreen), findsOneWidget);
+    });
+
+    flowTest('a picked-up claim can still message the owner', (tester) async {
+      await openClaims(tester, [claimed(droppedOff: now).copyWith(claimPickedUpAt: now, status: 'completed')], FakeClaims());
+      expect(find.text('Picked up ✓'), findsOneWidget);
+      expect(find.text('Message owner'), findsOneWidget);
+    });
+
+    flowTest('a sample claim shows its sample owner and says messages are not real', (tester) async {
+      await openClaims(tester, const [], FakeClaims(), tab: 'Up for grabs');
+      await tester.tap(find.widgetWithText(FilledButton, 'Claim').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('FabCycle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My claims').first);
+      await tester.pumpAndSettle();
+      final owner = demoListings.first.owner;
+      expect(find.text('$owner · sample member'), findsOneWidget);
+      await tester.tap(find.text('Message owner'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('isn’t a real person'), findsOneWidget);
     });
 
     flowTest('My claims says when a claim lapsed', (tester) async {

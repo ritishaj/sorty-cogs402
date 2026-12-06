@@ -61,7 +61,8 @@ class RewardsService {
     return goals;
   }
 
-  static bool isCheckedIn(SortRecord r) => r.isCompleted && r.completedVia == 'qr';
+  /// Items deleted from history no longer count, so their points come off too.
+  static bool isCheckedIn(SortRecord r) => r.isCompleted && !r.deleted && r.completedVia == 'qr';
 
   /// QR check-ins since [since] (and before [until], if given). This is what
   /// moves a goal forward.
@@ -80,7 +81,7 @@ class RewardsService {
   }
 
   static List<AchievementBadge> badges(List<SortRecord> records, List<GoalResult> goals) {
-    final done = records.where((r) => r.isCompleted).toList();
+    final done = records.where((r) => r.isCompleted && !r.deleted).toList();
     bool did(String decision) => done.any((r) => r.finalDecision == decision);
     final checkInDays = <String, Set<String>>{};
     for (final r in done.where((r) => r.completedVia == 'qr' && r.completedAt != null)) {

@@ -158,8 +158,8 @@ void main() {
     expect(s.balance, 0);
   });
 
-  test('deleted finished items still count for points', () {
+  test('finished items deleted from history lose their points', () {
     final kept = SortRecord(id: 'a', userId: 'u', recommendation: 'Donate', status: 'completed', conditionScore: 3, completedVia: 'qr', deleted: true);
-    expect(RewardsService.itemPoints(kept), RewardsService.pointsCheckIn);
+    expect(RewardsService.itemPoints(kept), 0);
   });
 }

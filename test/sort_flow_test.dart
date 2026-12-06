@@ -138,7 +138,7 @@ void main() {
       await tester.pump();
       await scan(tester);
       expect(find.byType(SortResultScreen), findsOneWidget);
-      expect(find.text('4 out of 4 · Excellent'), findsOneWidget);
+      expect(find.text('5 out of 5 · Excellent'), findsOneWidget);
       expect(gateway.saves.single.decision, 'Donate');
     });
 
@@ -258,7 +258,7 @@ void main() {
     flowTest('shows the recommendation card and the reasons as points', (tester) async {
       await open(tester);
       expect(find.text('Sorty recommends'), findsOneWidget);
-      expect(find.text('3 out of 4 · Good'), findsOneWidget);
+      expect(find.text('3 out of 5 · Good'), findsOneWidget);
       expect(find.text('Why this decision'), findsOneWidget);
       expect(find.text('What you told us'), findsOneWidget);
       expect(find.text('No damage'), findsOneWidget);
@@ -470,6 +470,22 @@ void main() {
       await tapAndSettle(tester, 'Send');
       expect(find.byType(SortResultScreen), findsNothing);
       expect(g.outcomes.single.status, 'rejected');
+    });
+
+    flowTest('rejecting for another drop-off option asks where to take it first', (tester) async {
+      final g = await open(tester, FakeGateway());
+      await tapAndSettle(tester, 'Not quite right');
+      // The chip in the feedback sheet, not the option tile behind it.
+      await tester.ensureVisible(find.text('Recycle').last);
+      await tester.tap(find.text('Recycle').last);
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, 'Send');
+      expect(find.text('Where to take it'), findsOneWidget);
+      expect(find.text('Nearest spot to recycle it'), findsOneWidget);
+      await tapAndSettle(tester, 'Save to my bag for later');
+      expect(find.byType(SortResultScreen), findsNothing);
+      expect(g.outcomes.first.status, 'accepted');
+      expect(g.outcomes.first.extra['rejectInstead'], 'Recycle');
     });
   });
 

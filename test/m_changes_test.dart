@@ -60,9 +60,46 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Where to take it'), findsOneWidget);
       expect(find.text('302 Columbia St'), findsOneWidget);
-      expect(find.textContaining('m away'), findsOneWidget);
+      // On the spot card, and next to each place in the list.
+      expect(find.textContaining('m away'), findsWidgets);
       expect(find.text('Get directions'), findsOneWidget);
       expect(find.byType(GoogleMap), findsOneWidget);
+    });
+
+    flowTest('another place can be picked, and it is saved for the clear-out bag', (tester) async {
+      LocationService.current = () async => const LatLng(49.2818, -123.1015);
+      final gateway = FakeGateway();
+      await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: gateway)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Go with Donate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a place'), findsOneWidget);
+      final other = find.text('Value Village Vancouver');
+      await tester.ensureVisible(other);
+      await tester.tap(other);
+      await tester.pumpAndSettle();
+      expect(find.text('Your pick to donate it'), findsOneWidget);
+      await tester.ensureVisible(find.text('Save to my bag for later'));
+      await tester.tap(find.text('Save to my bag for later'));
+      await tester.pumpAndSettle();
+      expect(gateway.outcomes.last.extra['plannedStop'], 'Value Village Vancouver');
+    });
+
+    flowTest('picking Resell shows what it might be worth, even when Sorty suggested something else', (tester) async {
+      final gateway = FakeGateway();
+      await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: gateway)));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Estimated resale'), findsNothing);
+      await tester.ensureVisible(find.text('Resell'));
+      await tester.tap(find.text('Resell'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Estimated resale: \$'), findsOneWidget);
+      expect(find.textContaining('consignment store for about \$'), findsOneWidget);
+      await tester.ensureVisible(find.text('Go with Resell'));
+      await tester.tap(find.text('Go with Resell'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Estimated worth: \$'), findsOneWidget);
+      expect(gateway.outcomes.first.extra['resaleHigh'], isA<int>());
     });
   });
 

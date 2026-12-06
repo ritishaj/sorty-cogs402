@@ -8,6 +8,7 @@ import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/share_screen.dart';
 import 'package:sorty/services/decision_service.dart';
+import 'package:sorty/services/everyday_impact.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/location_service.dart';
 import 'package:sorty/screens/main_navigation.dart';
@@ -82,7 +83,18 @@ class _SortResultScreenState extends State<SortResultScreen> {
   Map<String, dynamic> get _choiceFields => {
         'chosenDecision': _choice,
         'followedRecommendation': _choice == _sort.decision,
+        if (_choice == 'Resell') ...{'resaleLow': _resale.low, 'resaleHigh': _resale.high},
       };
+
+  /// Resale estimate, worked out even when Sorty suggested something else.
+  ({int low, int high}) get _resale => _sort.resaleHigh > 0
+      ? (low: _sort.resaleLow, high: _sort.resaleHigh)
+      : DecisionService.resaleRange(_sort.price, _sort.conditionScore);
+
+  String get _resaleText => _resale.low == _resale.high ? '\$${_resale.low}' : '\$${_resale.low}–\$${_resale.high}';
+
+  /// The drop-off spot picked in "Where to take it".
+  DropOffLocation? _spot;
 
   @override
   void initState() {
@@ -190,8 +202,9 @@ class _SortResultScreenState extends State<SortResultScreen> {
       builder: (ctx) => SafeArea(
         child: FutureBuilder(
           future: position,
-          builder: (_, snapshot) {
-            final spot = LocationService.nearest(choice, snapshot.data);
+          builder: (_, snapshot) => StatefulBuilder(builder: (ctx, setSheet) {
+            final spots = LocationService.spotsFor(choice, snapshot.data);
+            final spot = spots.contains(_spot) ? _spot : spots.firstOrNull;
             final waiting = snapshot.connectionState != ConnectionState.done;
             final away = spot == null ? null : LocationService.away(snapshot.data, spot.position);
             return SingleChildScrollView(
@@ -203,10 +216,21 @@ class _SortResultScreenState extends State<SortResultScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('Where to take it', style: Figma.heading(24, weight: FontWeight.w700)),
-                      Text('Nearest spot to ${choice.toLowerCase()} it', style: Figma.body(14, color: Figma.muted)),
+                      Text(
+                        spot == spots.firstOrNull ? 'Nearest spot to ${choice.toLowerCase()} it' : 'Your pick to ${choice.toLowerCase()} it',
+                        style: Figma.body(14, color: Figma.muted),
+                      ),
                     ]),
                   ),
                 ]),
+                if (choice == 'Resell') ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: Figma.surface(Figma.limeSoft, radius: 14),
+                    child: Text('Estimated worth: $_resaleText', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 if (spot == null)
                   Text('There’s no listed spot for this yet.', style: Figma.body(15, color: Figma.ink))
@@ -231,6 +255,27 @@ class _SortResultScreenState extends State<SortResultScreen> {
                       ]),
                     ]),
                   ),
+                  if (spots.length > 1) ...[
+                    const SizedBox(height: 14),
+                    Text('Choose a place', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    for (final s in spots)
+                      Material(
+                        color: Colors.transparent,
+                        child: ListTile(
+                          selected: s == spot,
+                          onTap: () => setSheet(() => _spot = s),
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          leading: Icon(s == spot ? Icons.radio_button_checked : Icons.radio_button_off, color: s == spot ? Figma.forest : Figma.muted),
+                          title: Text(s.name, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+                          subtitle: Text(
+                            [s.address, if (LocationService.away(snapshot.data, s.position) case final a?) a].join(' · '),
+                            style: Figma.body(13),
+                          ),
+                        ),
+                      ),
+                  ],
                 ],
                 const SizedBox(height: 18),
                 FilledButton.icon(
@@ -256,13 +301,17 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 Text('It stays in your clear-out bag until you drop it off.', style: Figma.body(13, color: Figma.muted), textAlign: TextAlign.center),
               ]),
             );
-          },
+          }),
         ),
       ),
     );
-    if (go != true) return;
-    final spot = LocationService.nearest(choice, await position);
-    if (spot == null) return;
+    final here = await position;
+    final spot = LocationService.spotsFor(choice, here).contains(_spot) ? _spot : LocationService.nearest(choice, here);
+    // A place the participant picked goes with the item into the clear-out bag.
+    if (_spot != null && spot == _spot && mounted && _choice == choice) {
+      _saveChoice('accepted', {..._choiceFields, 'plannedStop': _spot!.name});
+    }
+    if (go != true || spot == null) return;
     await launchUrl(
       Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '${spot.position.latitude},${spot.position.longitude}'}),
       mode: LaunchMode.externalApplication,
@@ -335,7 +384,14 @@ class _SortResultScreenState extends State<SortResultScreen> {
     final ok = await _saveChoice(feedback.status, feedback.toMap());
     if (!mounted) return;
     setState(() => _rejecting = false);
-    if (ok) _finishReject();
+    if (!ok) return;
+    // Going with another drop-off option: pick where to take it straight away.
+    if (feedback.status == 'accepted') {
+      setState(() => _choice = feedback.instead!);
+      await _showDropOff();
+      if (!mounted) return;
+    }
+    _finishReject();
   }
 
   void _finishReject() {
@@ -589,19 +645,19 @@ class _SortResultScreenState extends State<SortResultScreen> {
             Text(_sort.itemType ?? 'Your item', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
             const SizedBox(height: 8),
             Semantics(
-              label: 'Condition score $score out of 4',
+              label: 'Condition score $score out of 5',
               excludeSemantics: true,
               child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
                 _Stars(score: score),
-                Text('$score out of 4 · ${DecisionService.conditionLabel(score)}', style: white),
+                Text('$score out of 5 · ${DecisionService.conditionLabel(score)}', style: white),
               ]),
             ),
-            if (_sort.resaleHigh > 0) ...[
+            if (_sort.decision == 'Resell' || _choice == 'Resell') ...[
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(16)),
-                child: Text('Estimated resale: \$${_sort.resaleLow}–\$${_sort.resaleHigh}',
+                child: Text('Estimated resale: $_resaleText',
                     style: Figma.body(14, color: Colors.white, weight: FontWeight.w700)),
               ),
             ],
@@ -669,11 +725,11 @@ class _SortResultScreenState extends State<SortResultScreen> {
 
   Widget _impactNote() {
     final i = ImpactService.forItem(_sort.itemType, _choice);
-    final kg = ImpactEstimate.kg(i.kgDiverted);
+    // Everyday pictures, not kg: showers for water, a car trip for CO₂.
     final what = ImpactService.keepsInUse(_choice)
-        ? 'about $kg kg of clothing kept in use, saving about ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e '
-            'and ${ImpactEstimate.litres(i.waterLitres)} L of water'
-        : 'about $kg kg of clothing kept out of landfill';
+        ? 'saves the water for ${EverydayImpact.showersFor(i.waterLitres)} and about as much CO₂ as '
+            'leaving the car at home for ${EverydayImpact.driveFor(i.co2Kg)}'
+        : 'keeps ${EverydayImpact.weightFor(i.kgDiverted)} out of landfill';
     final done = ImpactService.doneLabel(_choice, offered: _wishlistChoice == 'offer');
     return Container(
       padding: const EdgeInsets.all(16),
@@ -682,7 +738,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
         const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
         const SizedBox(height: 6),
         Text(
-          _completed ? 'Added to your impact: $what.' : 'Once it’s done, this adds $what to your impact.',
+          _completed ? 'Done! This $what.' : 'Once it’s done, this $what.',
           style: Figma.body(15, color: Figma.ink),
         ),
         const SizedBox(height: 4),
@@ -729,9 +785,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
     // for a specific problem (such as a fabric shaver for pilling) are in
     // "Why this decision".
     final (icon, desc) = switch (option) {
-      'Resell' => (Icons.sell_outlined, _sort.resaleHigh > 0
-          ? 'Sell it online or at a consignment store for about \$${_sort.resaleEstimate}.'
-          : 'Sell it online or at a consignment store.'),
+      'Resell' => (Icons.sell_outlined, 'Sell it online or at a consignment store for about $_resaleText.'),
       'Keep' => (Icons.checkroom_outlined, 'Keep wearing it, or keep it as a keepsake.'),
       'Donate' => (Icons.volunteer_activism_outlined, 'Give it to a thrift store or charity near you.'),
       'Recycle' => (Icons.recycling, 'Drop it at a textile recycling bin or collection spot.'),
@@ -740,8 +794,8 @@ class _SortResultScreenState extends State<SortResultScreen> {
     final impact = option == 'Keep'
         ? 'Stays in your closet, no drop-off needed'
         : ImpactService.keepsInUse(option)
-            ? '≈ ${ImpactEstimate.kg(i.co2Kg)} kg CO₂e saved'
-            : '≈ ${ImpactEstimate.kg(i.kgDiverted)} kg kept out of landfill';
+            ? 'Saves the water for ${EverydayImpact.showersFor(i.waterLitres)}'
+            : 'Keeps it out of landfill';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
@@ -991,7 +1045,7 @@ List<String> reasonPoints(String reason) {
   return points;
 }
 
-/// Four stars that pop in one after another (shown at once with reduced motion).
+/// Five stars that pop in one after another (shown at once with reduced motion).
 class _Stars extends StatefulWidget {
   const _Stars({required this.score});
   final int score;
@@ -1028,7 +1082,7 @@ class _StarsState extends State<_Stars> with SingleTickerProviderStateMixin {
       animation: _c,
       builder: (context, _) => Row(
         mainAxisSize: MainAxisSize.min,
-        children: List.generate(4, (i) {
+        children: List.generate(5, (i) {
           final lit = i < widget.score;
           final t = ((_c.value * 1300 - 300) / 1000).clamp(0.0, 1.0);
           final pop = Curves.elasticOut.transform(((t - i * 0.18) / 0.4).clamp(0.0, 1.0));

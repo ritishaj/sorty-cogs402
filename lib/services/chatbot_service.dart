@@ -122,7 +122,7 @@ class ChatbotService {
           "• Take well-lit photos from multiple angles\n"
           "• Research similar items for pricing\n"
           "• Use platforms like Poshmark, Depop, or ThredUp\n\n"
-          "Use Sorty's sorting feature to assess your item's condition — if it scores 4 (Excellent), reselling is likely your best option!",
+          "Use Sorty's sorting feature to assess your item's condition — if it scores 5 (Excellent), reselling is likely your best option!",
       isUser: false,
       suggestions: [
         "What if condition is not perfect?",
@@ -651,7 +651,7 @@ class ChatbotService {
           "• Facebook groups for clothing swaps\n"
           "• University/college events\n"
           "• Sustainable fashion meetups\n\n"
-          "Use Sorty to assess which items are swap-worthy (score 3-4) before your next event!",
+          "Use Sorty to assess which items are swap-worthy (score 3-5) before your next event!",
       isUser: false,
       suggestions: [
         "Tips for what to bring",

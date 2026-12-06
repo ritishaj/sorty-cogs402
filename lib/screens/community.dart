@@ -351,9 +351,86 @@ class _CommunityScreenState extends State<CommunityScreen> {
     ));
   }
 
-  Widget _messageOwner(SortRecord r) => TextButton(
-        onPressed: () => _message(r.userId, itemId: r.id, itemTitle: r.itemType),
-        child: Text('Message owner', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
+  Widget _messageOwner(SortRecord r) => _blocked.contains(r.userId)
+      ? const SizedBox.shrink()
+      : TextButton.icon(
+          onPressed: () => _message(r.userId, itemId: r.id, itemTitle: r.itemType),
+          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Figma.forest),
+          label: Text('Message owner', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
+        );
+
+  /// Who posted a sample: a made-up member, labelled as one.
+  Widget _sampleOwner(CommunityListing l) => Semantics(
+        container: true,
+        button: true,
+        label: 'Posted by ${l.owner}, a sample member. See their profile.',
+        onTap: () => _showSampleOwner(l),
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => _showSampleOwner(l),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(children: [
+              CircleAvatar(radius: 14, backgroundColor: Figma.limeSoft, child: Text(l.owner[0], style: Figma.body(13, color: Figma.forest, weight: FontWeight.w800))),
+              const SizedBox(width: 8),
+              Expanded(child: Text('${l.owner} · sample member', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              Text('Profile', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
+              const Icon(Icons.chevron_right_rounded, size: 18, color: Figma.forest),
+            ]),
+          ),
+        ),
+      );
+
+  Widget _sampleMessage(CommunityListing l) => TextButton.icon(
+        onPressed: () => _showSampleOwner(l),
+        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Figma.forest),
+        label: Text('Message owner', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
+      );
+
+  /// A sample member's profile. Messages can't go anywhere, so it says so.
+  void _showSampleOwner(CommunityListing l) => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        backgroundColor: Colors.white,
+        builder: (ctx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                CircleAvatar(radius: 26, backgroundColor: Figma.limeSoft, child: Text(l.owner[0], style: Figma.heading(22, color: Figma.forest))),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l.owner, style: Figma.heading(22)),
+                    Text('Sample member · Individual', style: Figma.body(14)),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 14),
+              Text('Up for grabs: ${l.title}', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: Figma.surface(Figma.limeSoft, radius: 14),
+                child: Text(
+                  'This is a sample post, so ${l.owner} isn’t a real person and messages won’t reach anyone. '
+                  'On a real post you can see the owner’s profile and message them here.',
+                  style: Figma.body(14, color: Figma.ink),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: primaryButton(),
+                  child: Text('Got it', style: Figma.body(16, color: Colors.white, weight: FontWeight.w700)),
+                ),
+              ),
+            ]),
+          ),
+        ),
       );
 
   /// The code for one claim, looked up once.
@@ -394,7 +471,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         child: Text('Nothing claimed yet. Claim something in Up for grabs and it shows up here.', style: Figma.body(15), textAlign: TextAlign.center),
       );
     }
-    Widget card({required Widget photo, required String title, required String hub, required String status, Color statusColor = Figma.inkSoft, Widget? code, List<Widget> actions = const []}) =>
+    Widget card({required Widget photo, required String title, required String hub, required String status, Color statusColor = Figma.inkSoft, Widget? owner, Widget? code, List<Widget> actions = const []}) =>
         Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(12),
@@ -410,6 +487,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ]),
               ),
             ]),
+            if (owner != null) ...[const SizedBox(height: 6), owner],
             const SizedBox(height: 10),
             Text(status, style: Figma.body(14, color: statusColor, weight: FontWeight.w600)),
             if (code != null || actions.isNotEmpty) ...[
@@ -429,6 +507,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               hub: r.claimHub ?? 'a partner hub',
               status: 'Ready at the hub. Give your code, then tell us you have it.',
               statusColor: Figma.leafText,
+              owner: _lister(r),
               code: _code(r.id),
               actions: [
                 _messageOwner(r),
@@ -445,12 +524,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
               hub: r.claimHub ?? 'a partner hub',
               status: 'Picked up ✓',
               statusColor: Figma.leafText,
+              owner: _lister(r),
+              actions: [_messageOwner(r)],
             ),
           HandoverStage.expired => card(
               photo: GarmentPhoto(url: r.frontUrl, radius: 12),
               title: r.title,
               hub: r.claimHub ?? 'a partner hub',
               status: 'Expired: not picked up within ${ClaimService.claimDays} days. It’s back up for grabs.',
+              owner: _lister(r),
+              actions: [_messageOwner(r)],
             ),
           _ => card(
               photo: GarmentPhoto(url: r.frontUrl, radius: 12),
@@ -459,6 +542,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               status: r.claimExpiresAt == null
                   ? 'Waiting for the owner to drop it off.'
                   : 'Waiting for the owner to drop it off. Collect by ${shortDate(r.claimExpiresAt!)}.',
+              owner: _lister(r),
               code: _code(r.id),
               actions: [_messageOwner(r), cancel(() => _cancelReal(r))],
             ),
@@ -471,7 +555,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
           title: l.title,
           hub: _claimed[l.title]!,
           status: 'Sample post: no one will drop this off.',
-          actions: [cancel(() => _cancelSample(l))],
+          owner: _sampleOwner(l),
+          actions: [_sampleMessage(l), cancel(() => _cancelSample(l))],
         ),
     ]);
   }
@@ -776,6 +861,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               mine: false,
               onClaim: () => _claimSample(l),
               onCancel: () => _cancelSample(l),
+              lister: _sampleOwner(l),
+              onMessage: () => _showSampleOwner(l),
             ),
         ]);
       },

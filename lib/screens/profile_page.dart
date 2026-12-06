@@ -14,6 +14,8 @@ import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/soft_ui.dart';
 import 'package:sorty/widgets/tap_card.dart';
 import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/widgets/impact_summary.dart';
+import 'package:sorty/screens/history_screen.dart';
 import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/screens/rewards_screen.dart';
 import 'package:sorty/models/sort_record.dart';
@@ -31,8 +33,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   int? _acceptedCount;
-  ImpactEstimate _impact = const ImpactEstimate(kgDiverted: 0, co2Kg: 0, waterLitres: 0);
-  int _hangers = 0;
+  List<SortRecord> _records = const [];
   /// Finished items for each decision.
   Map<String, int> _byDecision = const {};
   final Stream<RewardsState>? _rewards =
@@ -136,12 +137,11 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final snapshot = await FirebaseFirestore.instance.collection('sorts').where('userId', isEqualTo: uid).get();
       final records = snapshot.docs.map(SortRecord.fromDoc).toList();
-      final done = records.where((r) => r.isCompleted).toList();
+      final done = records.where(ImpactService.countsTowardImpact).toList();
       if (mounted) {
         setState(() {
           _acceptedCount = done.length;
-          _hangers = ImpactService.hangersFreed(records);
-          _impact = ImpactService.completed(records);
+          _records = records;
           _byDecision = {for (final d in _decisions) d.$1: done.where((r) => r.finalDecision == d.$1).length};
         });
       }
@@ -156,6 +156,12 @@ class _ProfilePageState extends State<ProfilePage> {
       );
 
   void _editProfile() => Navigator.push(context, MaterialPageRoute(builder: (_) => ProfileSetupScreen(existing: widget.user)));
+  Future<void> _openHistory() async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryScreen()));
+    // Deleting from history changes the impact numbers here.
+    if (mounted) _loadImpact();
+  }
+
   void _openStats() => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen()));
   void _openRewards() => Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen()));
 
@@ -188,6 +194,7 @@ class _ProfilePageState extends State<ProfilePage> {
               _row(Icons.location_on_outlined, user.location?.isNotEmpty == true ? user.location! : 'Add your location', 'Tap to edit your profile', Figma.forest, _editProfile),
               _publicCard(),
               const SectionHeading('Activities'),
+              _row(Icons.history, 'Your history', 'Everything you’ve finished. Delete what you don’t want counted.', Figma.forest, _openHistory),
               StreamBuilder<RewardsState>(
                 stream: _rewards,
                 builder: (context, snapshot) {
@@ -273,7 +280,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 divider,
                 _headerStat(snapshot.data == null ? '–' : '${snapshot.data!.balance}', 'Points', Icons.star_rounded),
                 divider,
-                _headerStat('${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'Kept out', Icons.eco_outlined),
+                _headerStat('${ImpactService.hangersFreed(_records)}', 'Hangers freed', Icons.eco_outlined),
               ]);
             },
           ),
@@ -293,7 +300,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
   /// `main`'s green "environmental impact" card, with Sorty's real estimates.
   Widget _impactCard() {
-    final none = _acceptedCount == 0;
     return TapCard(
       color: Figma.mint,
       padding: const EdgeInsets.all(18),
@@ -315,28 +321,11 @@ class _ProfilePageState extends State<ProfilePage> {
               Skeleton(height: 14, width: 220, color: Colors.white),
             ]),
           )
-        else if (none)
-          Text('Nothing dropped off yet. Your impact shows up here once you do.', style: Figma.body(15, color: Figma.ink))
-        else ...[
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _metric('${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', Icons.delete_outline),
-            _metric('$_hangers', _hangers == 1 ? 'hanger freed' : 'hangers freed', Icons.checkroom_outlined),
-            _metric('${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e saved', Icons.co2),
-          ]),
-          const SizedBox(height: 8),
-          Text('Estimates. Tap to see how they’re worked out.', style: Figma.body(12, color: Figma.ink)),
-        ],
+        else
+          ImpactSummary(records: _records),
       ]),
     );
   }
-
-  Widget _metric(String value, String label, IconData icon) => Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: Figma.leafText, size: 18),
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: Figma.heading(19, weight: FontWeight.w700))),
-          LinesText(label, style: Figma.body(12, color: Figma.ink)),
-        ]),
-      );
 
   /// How many finished items went each way, as `main`'s four small tiles.
   Widget _breakdown() {

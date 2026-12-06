@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sorty/screens/welcome/tutorial.dart';
+import 'package:sorty/widgets/impact_summary.dart';
 import 'package:sorty/data/clear_out.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
@@ -12,7 +14,6 @@ import 'package:sorty/screens/rewards_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/services/chat_service.dart';
 import 'package:sorty/services/claim_service.dart';
-import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/rewards_service.dart';
 import 'package:sorty/services/sort_service.dart';
 import 'package:sorty/services/user_service.dart';
@@ -430,6 +431,14 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Text('Sorty', style: Figma.heading(30, color: Figma.forest, weight: FontWeight.w700)),
           ),
         ),
+        IconButton(
+          tooltip: 'How Sorty works',
+          onPressed: () => Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (ctx) => TutorialScreen(firstTime: false, onDone: (_) => Navigator.of(ctx).pop()),
+          )),
+          icon: const Icon(Icons.help_outline_rounded, color: Figma.forest, size: 26),
+        ),
         if (_uid != null) MessagesButton(me: _uid, chats: widget.chats),
       ]),
       const SizedBox(height: 14),
@@ -561,7 +570,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text('${decision.toUpperCase()} · $status', style: Figma.body(13, color: decisionColor(decision), weight: FontWeight.w700)),
                   ]),
                 ),
-                if (r.conditionScore > 0) Text('${r.conditionScore}/4', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600)),
+                if (r.conditionScore > 0) Text('${r.conditionScore}/5', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600)),
                 const Icon(Icons.chevron_right_rounded, color: Figma.ink),
               ]),
             ),
@@ -572,9 +581,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _impactCard(List<SortRecord> records) {
-    final impact = ImpactService.completed(records);
-    final hangers = ImpactService.hangersFreed(records);
-    final none = impact.kgDiverted == 0;
     return TapCard(
       color: Figma.mint,
       padding: const EdgeInsets.all(16),
@@ -586,33 +592,10 @@ class _HomeScreenState extends State<HomeScreen> {
           Text('Your impact', style: Figma.heading(20)),
         ]),
         const SizedBox(height: 8),
-        if (none)
-          Text('Your impact shows up here once you drop something off.', style: Figma.body(15, color: Figma.ink))
-        else ...[
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _stat('${ImpactEstimate.kg(impact.kgDiverted)} kg', 'kept out of landfill'),
-            const SizedBox(width: 8),
-            _stat('$hangers', hangers == 1 ? 'hanger freed' : 'hangers freed'),
-            const SizedBox(width: 8),
-            _stat('${ImpactEstimate.kg(impact.co2Kg)} kg', 'CO₂e saved'),
-          ]),
-          const SizedBox(height: 6),
-          Text('Estimates. Tap to see how they’re worked out.', style: Figma.body(12)),
-        ],
+        ImpactSummary(records: records),
       ]),
     );
   }
-
-  Widget _stat(String value, String label) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Figma.radiusSmall), boxShadow: softShadow),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: Figma.heading(20, weight: FontWeight.w700))),
-            LinesText(label, style: Figma.body(12, color: Figma.ink)),
-          ]),
-        ),
-      );
 
   Widget _pointsCard() {
     return StreamBuilder<RewardsState>(

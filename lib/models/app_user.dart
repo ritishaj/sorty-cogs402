@@ -18,6 +18,7 @@ class AppUser {
     this.clearOutGoal,
     this.nudgeFrequency,
     this.needsOnboarding = false,
+    this.seenTutorial = true,
   });
 
   final String uid;
@@ -39,9 +40,11 @@ class AppUser {
   final String? nudgeFrequency;
   /// A new account that hasn't seen the 3-step onboarding yet.
   final bool needsOnboarding;
+  /// Has seen the 3-step "How Sorty works" tutorial (shown once, on first open).
+  final bool seenTutorial;
 
   /// A copy with the onboarding answers changed.
-  AppUser copyWith({Object? nudgeFrequency = _keep, bool? needsOnboarding}) => AppUser(
+  AppUser copyWith({Object? nudgeFrequency = _keep, bool? needsOnboarding, bool? seenTutorial}) => AppUser(
         uid: uid,
         email: email,
         name: name,
@@ -55,6 +58,7 @@ class AppUser {
         clearOutGoal: clearOutGoal,
         nudgeFrequency: identical(nudgeFrequency, _keep) ? this.nudgeFrequency : nudgeFrequency as String?,
         needsOnboarding: needsOnboarding ?? this.needsOnboarding,
+        seenTutorial: seenTutorial ?? this.seenTutorial,
       );
 
   bool get isOrganization => profileType != null && profileType != 'Individual';
@@ -78,6 +82,7 @@ class AppUser {
       clearOutGoal: ClearOutGoal.fromMap(data['clearOutGoal']),
       nudgeFrequency: NudgeFrequency.all.contains(data['nudgeFrequency']) ? data['nudgeFrequency'] as String : null,
       needsOnboarding: data['needsOnboarding'] == true,
+      seenTutorial: data['tutorialSeenAt'] != null,
     );
   }
 }

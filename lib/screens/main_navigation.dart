@@ -8,6 +8,7 @@ import 'package:sorty/screens/profile_page.dart';
 import 'package:sorty/screens/my_sorts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/screens/welcome/onboarding.dart';
+import 'package:sorty/screens/welcome/tutorial.dart';
 import 'package:sorty/services/auth_service.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
@@ -42,9 +43,23 @@ class MainNavigationState extends State<MainNavigation> {
     _user = ValueNotifier(widget.user);
     // A brand-new account sees the three intro steps once, before the tabs.
     _onboarding = AuthService.justSignedUp || widget.user.needsOnboarding;
+    // "How Sorty works" shows once, the first time the app is opened.
+    _tutorial = AuthService.justSignedUp || !widget.user.seenTutorial;
   }
 
   bool _onboarding = false;
+  bool _tutorial = false;
+  /// Onboarding ended on "Start sorting"; open Sort once the tutorial closes too.
+  bool _sortAfterTutorial = false;
+
+  void _finishTutorial(bool startSorting) {
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? _currentUser.uid;
+    UserService.markTutorialSeen(uid); // logs its own errors
+    _currentUser = _currentUser.copyWith(seenTutorial: true);
+    setState(() => _tutorial = false);
+    if (startSorting || _sortAfterTutorial) _show(sortTab);
+    _sortAfterTutorial = false;
+  }
 
   void _finishOnboarding(OnboardingResult result) {
     AuthService.justSignedUp = false;
@@ -55,7 +70,11 @@ class MainNavigationState extends State<MainNavigation> {
       needsOnboarding: false,
     );
     setState(() => _onboarding = false);
-    if (result.startSorting) _show(sortTab);
+    if (_tutorial) {
+      _sortAfterTutorial = result.startSorting;
+    } else if (result.startSorting) {
+      _show(sortTab);
+    }
   }
 
   @override
@@ -146,6 +165,7 @@ class MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     if (_onboarding) return OnboardingScreen(onDone: _finishOnboarding);
+    if (_tutorial) return TutorialScreen(onDone: _finishTutorial);
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: [for (var i = 0; i < 5; i++) _tab(i)]),
       bottomNavigationBar: Container(

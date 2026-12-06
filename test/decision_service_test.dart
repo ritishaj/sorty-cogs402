@@ -25,7 +25,7 @@ void main() {
     test('known higher-priced brand is resold with a price range', () {
       final r = DecisionService.decide(noDamage, brand: 'Patagonia');
       expect(r.decision, 'Resell');
-      expect(r.conditionScore, 4);
+      expect(r.conditionScore, 5);
       expect(r.hasResaleRange, isTrue);
       expect(r.resaleLow, lessThan(r.resaleHigh));
     });
@@ -134,7 +134,8 @@ void main() {
   });
 
   test('condition labels', () {
-    expect(DecisionService.conditionLabel(4), 'Excellent');
+    expect(DecisionService.conditionLabel(5), 'Excellent');
+    expect(DecisionService.conditionLabel(4), 'Very good');
     expect(DecisionService.conditionLabel(1), 'Poor');
   });
 

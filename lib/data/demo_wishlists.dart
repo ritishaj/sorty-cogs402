@@ -68,6 +68,7 @@ class CommunityListing {
     required this.wantedBy,
     required this.postedAgo,
     this.image,
+    this.owner = 'Sam',
   });
   final String title;
   final String itemType;
@@ -79,14 +80,16 @@ class CommunityListing {
   final String postedAgo;
   /// Optional photo asset, e.g. 'assets/img/listings/peacoat.jpg'.
   final String? image;
+  /// First name of the sample member who posted it (not a real person).
+  final String owner;
 }
 
 const List<CommunityListing> demoListings = [
-  CommunityListing(title: 'Navy wool peacoat', itemType: 'Jacket / Coat', size: 'M', colour: 'Blue', condition: 'Excellent', recommendation: 'Donate', wantedBy: 2, postedAgo: '2h ago'),
-  CommunityListing(title: 'Levi\'s 501 jeans', itemType: 'Pants / Jeans', size: '30x32', colour: 'Blue', condition: 'Good', recommendation: 'Resell', wantedBy: 1, postedAgo: '5h ago'),
-  CommunityListing(title: 'Cotton band tee', itemType: 'Top / T-shirt', size: 'L', colour: 'Black', condition: 'Fair', recommendation: 'Recycle', wantedBy: 1, postedAgo: '1d ago'),
-  CommunityListing(title: 'Kids\' puffer jacket', itemType: 'Kids\' clothing', size: '8', colour: 'Red', condition: 'Good', recommendation: 'Donate', wantedBy: 2, postedAgo: '1d ago'),
-  CommunityListing(title: 'Cable-knit sweater (small hole)', itemType: 'Sweater', size: 'S', colour: 'White', condition: 'Fair', recommendation: 'Repair', wantedBy: 2, postedAgo: '3d ago'),
+  CommunityListing(title: 'Navy wool peacoat', itemType: 'Jacket / Coat', size: 'M', colour: 'Blue', condition: 'Excellent', recommendation: 'Donate', wantedBy: 2, postedAgo: '2h ago', owner: 'Maya'),
+  CommunityListing(title: 'Levi\'s 501 jeans', itemType: 'Pants / Jeans', size: '30x32', colour: 'Blue', condition: 'Good', recommendation: 'Resell', wantedBy: 1, postedAgo: '5h ago', owner: 'Jordan'),
+  CommunityListing(title: 'Cotton band tee', itemType: 'Top / T-shirt', size: 'L', colour: 'Black', condition: 'Fair', recommendation: 'Recycle', wantedBy: 1, postedAgo: '1d ago', owner: 'Priya'),
+  CommunityListing(title: 'Kids\' puffer jacket', itemType: 'Kids\' clothing', size: '8', colour: 'Red', condition: 'Good', recommendation: 'Donate', wantedBy: 2, postedAgo: '1d ago', owner: 'Daniel'),
+  CommunityListing(title: 'Cable-knit sweater (small hole)', itemType: 'Sweater', size: 'S', colour: 'White', condition: 'Fair', recommendation: 'Repair', wantedBy: 2, postedAgo: '3d ago', owner: 'Lee'),
 ];
 
 /// Partner hubs and DreamStill events where matched items are handed over,

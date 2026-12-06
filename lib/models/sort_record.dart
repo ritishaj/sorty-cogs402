@@ -40,6 +40,7 @@ class SortRecord {
     this.claimPickedUpAt,
     this.completedAt,
     this.plannedDropoffAt,
+    this.plannedStop,
     this.completedVia,
     this.checkInLocation,
     this.deleted = false,
@@ -94,6 +95,8 @@ class SortRecord {
   final DateTime? completedAt;
   /// Day the participant picked in Plan your drop-off.
   final DateTime? plannedDropoffAt;
+  /// Drop-off spot for this item, when the participant picked one in the clear-out bag.
+  final String? plannedStop;
   /// 'qr' (checked in at the location) or 'self-report'.
   final String? completedVia;
   final String? checkInLocation;
@@ -165,6 +168,7 @@ class SortRecord {
     Object? claimPickedUpAt = _keep,
     Object? completedAt = _keep,
     Object? plannedDropoffAt = _keep,
+    Object? plannedStop = _keep,
     Object? completedVia = _keep,
     Object? checkInLocation = _keep,
     bool? deleted,
@@ -207,6 +211,7 @@ class SortRecord {
       claimPickedUpAt: identical(claimPickedUpAt, _keep) ? this.claimPickedUpAt : claimPickedUpAt as DateTime?,
       completedAt: identical(completedAt, _keep) ? this.completedAt : completedAt as DateTime?,
       plannedDropoffAt: identical(plannedDropoffAt, _keep) ? this.plannedDropoffAt : plannedDropoffAt as DateTime?,
+      plannedStop: identical(plannedStop, _keep) ? this.plannedStop : plannedStop as String?,
       completedVia: identical(completedVia, _keep) ? this.completedVia : completedVia as String?,
       checkInLocation: identical(checkInLocation, _keep) ? this.checkInLocation : checkInLocation as String?,
       deleted: deleted ?? this.deleted,
@@ -267,6 +272,7 @@ class SortRecord {
       claimPickedUpAt: (d['claimPickedUpAt'] as Timestamp?)?.toDate(),
       completedAt: (d['completedAt'] as Timestamp?)?.toDate(),
       plannedDropoffAt: (d['plannedDropoffAt'] as Timestamp?)?.toDate(),
+      plannedStop: d['plannedStop'] as String?,
       completedVia: d['completedVia'] as String?,
       checkInLocation: d['checkInLocation'] as String?,
       deleted: d['deleted'] == true,

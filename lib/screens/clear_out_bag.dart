@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sorty/data/clear_out.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
-import 'package:sorty/data/demo_locations.dart' show vancouverCentre;
+import 'package:sorty/data/demo_locations.dart' show DropOffLocation, vancouverCentre;
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/services/location_service.dart';
 import 'package:sorty/screens/my_sorts.dart';
@@ -105,6 +105,48 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
     _snack(saved
         ? 'Marked as done. No points, since points only come from QR check-ins (${RewardsService.pointsCheckIn} each).'
         : 'Couldn’t save. Check your connection.');
+  }
+
+  Future<void> _changePlace(TripStop stop) async {
+    final options = TripService.alternatives(stop, from: _here);
+    final picked = await showModalBottomSheet<DropOffLocation>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            children: [
+              Text('Drop off somewhere else', style: Figma.heading(20)),
+              const SizedBox(height: 4),
+              Text('Places that take ${stop.location.category.toLowerCase()} items', style: Figma.body(14)),
+              const SizedBox(height: 8),
+              for (final l in options)
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.name, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+                    subtitle: Text(
+                      [l.address, if (LocationService.away(_here, l.position) case final away?) away].join(' · '),
+                      style: Figma.body(13),
+                    ),
+                    trailing: l == stop.location ? const Icon(Icons.check_circle, color: Figma.forest) : null,
+                    onTap: () => Navigator.pop(ctx, l),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null || picked == stop.location || !mounted) return;
+    final ok = await SortService.setPlannedStop(stop.items.map((r) => r.id).toList(), picked.name);
+    if (!mounted) return;
+    _snack(ok ? 'Changed to ${picked.name}.' : 'Couldn’t save. Check your connection.');
   }
 
   @override
@@ -237,10 +279,16 @@ class _ClearOutBagScreenState extends State<ClearOutBagScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.name, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700)),
               Text('$what · ${l.address}', style: Figma.body(13)),
-                if (LocationService.away(_here, l.position) case final away?)
-                  Text('$away (straight line)', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
+              if (LocationService.away(_here, l.position) case final away?)
+                Text('$away (straight line)', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w700)),
             ]),
           ),
+          if (TripService.alternatives(stop).length > 1)
+            TextButton.icon(
+              onPressed: () => _changePlace(stop),
+              icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
+              label: Text('Change', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w700)),
+            ),
         ]),
         const SizedBox(height: 10),
         SizedBox(

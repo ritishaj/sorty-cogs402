@@ -26,7 +26,7 @@ void main() {
     flowTest('shows totals above the breakdown and explains them', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: StatsScreen()));
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.text('Estimated impact')).dy, lessThan(tester.getTopLeft(find.text('Breakdown')).dy));
+      expect(tester.getTopLeft(find.text('In everyday terms')).dy, lessThan(tester.getTopLeft(find.text('Breakdown')).dy));
       expect(find.text('How we calculate this'), findsOneWidget);
       expect(find.text(ImpactService.assumptionText), findsOneWidget);
     });
