@@ -14,7 +14,7 @@ class SortDecision {
   /// One of 'Resell', 'Donate', 'Recycle', 'Repair'.
   final String decision;
 
-  /// 1 (poor) to 4 (excellent), matching the 4-star UI.
+  /// 1 (poor) to 5 (excellent), matching the 5-star UI.
   final int conditionScore;
   final int estimatedOriginalPrice;
   final int resaleLow;
@@ -129,7 +129,7 @@ class DecisionService {
             : '$b doesn\u2019t usually resell for much, so it\u2019ll do more good donated.';
 
     if (!input.damage || types.isEmpty) {
-      return _withRange(sellsWell ? 'Resell' : 'Donate', 4, price, 'No damage. $brandNote');
+      return _withRange(sellsWell ? 'Resell' : 'Donate', 5, price, 'No damage. $brandNote');
     }
 
     var score = 6;
@@ -223,6 +223,7 @@ class DecisionService {
       }
     }
 
+    // Any damage caps it at 4 stars; 5 is kept for undamaged items.
     if (score > 4) score = 4;
     if (decision.isEmpty) {
       decision = 'Donate';
@@ -235,22 +236,30 @@ class DecisionService {
     if (decision != 'Resell') {
       return SortDecision(decision: decision, conditionScore: score, estimatedOriginalPrice: price, reason: reason);
     }
-    // Typical secondhand prices: roughly 35-50% of retail when excellent, less otherwise.
-    final low = score >= 4 ? 0.35 : 0.2;
-    final high = score >= 4 ? 0.5 : 0.35;
+    final range = resaleRange(price, score);
     return SortDecision(
       decision: decision,
       conditionScore: score,
       estimatedOriginalPrice: price,
-      resaleLow: roundTo5(price * low),
-      resaleHigh: roundTo5(price * high),
+      resaleLow: range.low,
+      resaleHigh: range.high,
       reason: reason,
     );
   }
 
+  /// What it might sell for secondhand: roughly 35-50% of retail when in very
+  /// good shape or better, less otherwise. Used whenever Resell is picked,
+  /// even if Sorty suggested something else.
+  static ({int low, int high}) resaleRange(int price, int score) {
+    final low = score >= 4 ? 0.35 : 0.2;
+    final high = score >= 4 ? 0.5 : 0.35;
+    return (low: roundTo5(price * low), high: roundTo5(price * high));
+  }
+
   static String conditionLabel(int score) {
     switch (score) {
-      case 4: return 'Excellent';
+      case 5: return 'Excellent';
+      case 4: return 'Very good';
       case 3: return 'Good';
       case 2: return 'Fair';
       default: return 'Poor';

@@ -17,14 +17,18 @@ class ImpactService {
 
   /// Impact only counts once the item has actually left the house (dropped
   /// off, sold, repaired or handed over), confirmed by the participant.
+  /// Items deleted from history no longer count.
   static ImpactEstimate completed(Iterable<SortRecord> records) => total(
-        records.where((r) => r.isCompleted).map((r) => (itemType: r.itemType, decision: r.finalDecision)),
+        records.where(countsTowardImpact).map((r) => (itemType: r.itemType, decision: r.finalDecision)),
       );
 
   /// Closet space made: one hanger per finished item (shoes and accessories
   /// don't hang, so they don't count).
   static int hangersFreed(Iterable<SortRecord> records) =>
-      records.where((r) => r.isCompleted && r.itemType != 'Shoes' && r.itemType != 'Accessory').length;
+      records.where((r) => countsTowardImpact(r) && r.itemType != 'Shoes' && r.itemType != 'Accessory').length;
+
+  /// A finished item that's still in the participant's history.
+  static bool countsTowardImpact(SortRecord r) => r.isCompleted && !r.deleted;
 
   /// What the participant would add once they finish everything on their to-do list.
   static ImpactEstimate pending(Iterable<SortRecord> records) => total(

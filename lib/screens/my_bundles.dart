@@ -424,7 +424,7 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
-            children: List.generate(4, (i) {
+            children: List.generate(5, (i) {
               return Icon(
                 i < score ? Icons.star : Icons.star_border,
                 size: 14,
@@ -441,8 +441,10 @@ class _MyBundlesScreenState extends State<MyBundlesScreen> {
 
   String _getConditionLabel(int score) {
     switch (score) {
-      case 4:
+      case 5:
         return 'Excellent Condition';
+      case 4:
+        return 'Very Good Condition';
       case 3:
         return 'Good Condition';
       case 2:

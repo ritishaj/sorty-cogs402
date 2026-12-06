@@ -5,7 +5,7 @@ import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/trip_service.dart';
 
-SortRecord item(String id, String decision, {String status = 'accepted', String? hub, String? type = 'Top / T-shirt'}) => SortRecord(
+SortRecord item(String id, String decision, {String status = 'accepted', String? hub, String? stop, String? type = 'Top / T-shirt'}) => SortRecord(
       id: id,
       userId: 'u',
       recommendation: decision,
@@ -13,10 +13,21 @@ SortRecord item(String id, String decision, {String status = 'accepted', String?
       conditionScore: 3,
       itemType: type,
       handoverHub: hub,
+      plannedStop: stop,
     );
 
 void main() {
   group('clear-out bag trip', () {
+    test('a drop-off spot the participant picked is kept, with the rest of that option', () {
+      final spots = demoLocations.where((l) => l.category == 'Donate' && !l.address.contains('rotating')).toList();
+      final picked = spots.last;
+      final stops = TripService.plan([item('a', 'Donate', stop: picked.name), item('b', 'Donate')]);
+      expect(stops, hasLength(1));
+      expect(stops.single.location, picked);
+      expect(stops.single.items.map((r) => r.id), unorderedEquals(['a', 'b']));
+      expect(TripService.alternatives(stops.single), containsAll(spots));
+    });
+
     test('one stop per option, items grouped together', () {
       final stops = TripService.plan([item('a', 'Donate'), item('b', 'Donate'), item('c', 'Recycle')]);
       expect(stops.length, 2);

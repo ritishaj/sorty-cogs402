@@ -9,6 +9,7 @@ import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/services/decision_service.dart';
 import 'package:sorty/screens/chat.dart';
+import 'package:sorty/screens/public_profile.dart';
 import 'package:sorty/services/chat_service.dart';
 import 'package:sorty/services/claim_service.dart';
 import 'package:sorty/services/impact_service.dart';
@@ -361,7 +362,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
         content: Text(
           [
             _completed
-                ? 'Its photos and details will be removed. You keep the points and impact, since you really did finish it.'
+                ? 'Its photos and details will be removed, and it comes off your impact and points.'
                 : 'Its photos and details will be removed for good.',
             if (r.isClaimed) 'Someone has claimed it for pick-up at ${r.claimHub ?? 'a partner hub'}. Deleting it cancels that.',
           ].join('\n\n'),
@@ -504,6 +505,23 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
               child: Text('Message them', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
             ),
             TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PublicProfileScreen(
+                    uid: r.claimedBy!,
+                    onMessage: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChatScreen(me: r.userId, other: r.claimedBy!, itemId: r.id, itemTitle: r.itemType, chats: widget.chats),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              child: Text('Their profile', style: Figma.body(14, color: Figma.forest, weight: FontWeight.w600)),
+            ),
+            TextButton(
               onPressed: _releaseClaim,
               child: Text('End claim', style: Figma.body(14, color: Figma.goldText, weight: FontWeight.w600)),
             ),
@@ -588,7 +606,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final rows = <(String, String)>[
-      ('Condition', '${DecisionService.conditionLabel(r.conditionScore)} (${r.conditionScore}/4)'),
+      ('Condition', '${DecisionService.conditionLabel(r.conditionScore)} (${r.conditionScore}/5)'),
       (
         'Status',
         _completed
@@ -670,7 +688,7 @@ class _SortDetailScreenState extends State<SortDetailScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
-                child: Text('${r.conditionScore}/4', style: Figma.heading(20, color: Colors.white, weight: FontWeight.w700)),
+                child: Text('${r.conditionScore}/5', style: Figma.heading(20, color: Colors.white, weight: FontWeight.w700)),
               ),
             ]),
           ),

@@ -84,6 +84,18 @@ class UserService {
     }
   }
 
+  /// The "How Sorty works" tutorial was finished or skipped.
+  static Future<bool> markTutorialSeen(String uid) async {
+    try {
+      await _usersCollection.doc(uid).set({'tutorialSeenAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+      _userCache.remove(uid);
+      return true;
+    } catch (e) {
+      print('Error saving tutorial: $e');
+      return false;
+    }
+  }
+
   /// How often the clear-out prompt shows on Home (Settings).
   static Future<bool> saveNudgeFrequency(String uid, String frequency) async {
     try {

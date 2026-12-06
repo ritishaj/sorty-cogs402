@@ -44,10 +44,12 @@ class LocationService {
 
   /// The closest spot for an option, or the first listed one if the position
   /// isn't known. Null for options with no drop-off (such as Keep).
-  static DropOffLocation? nearest(String category, LatLng? from) {
+  static DropOffLocation? nearest(String category, LatLng? from) => spotsFor(category, from).firstOrNull;
+
+  /// Every spot for an option, nearest first when the position is known.
+  static List<DropOffLocation> spotsFor(String category, LatLng? from) {
     final spots = demoLocations.where((l) => l.category == category && !l.address.contains('rotating')).toList();
-    if (spots.isEmpty) return null;
     if (from != null) spots.sort((a, b) => km(from, a.position).compareTo(km(from, b.position)));
-    return spots.first;
+    return spots;
   }
 }

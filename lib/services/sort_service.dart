@@ -293,6 +293,21 @@ class SortService {
     }
   }
 
+  // Change where items in the clear-out bag will be dropped off.
+  static Future<bool> setPlannedStop(List<String> sortIds, String stop) async {
+    try {
+      final batch = _firestore.batch();
+      for (final id in sortIds) {
+        batch.set(_sortsCollection.doc(id), {'plannedStop': stop}, SetOptions(merge: true));
+      }
+      await batch.commit();
+      return true;
+    } catch (e) {
+      print('Error changing drop-off spot: $e');
+      return false;
+    }
+  }
+
   // Mark items done. `via` is 'qr' (checked in at the location) or 'self-report'.
   static Future<bool> completeItems(List<String> sortIds, {required String via, String? location}) async {
     try {

@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/services/impact_service.dart';
+import 'package:sorty/services/everyday_impact.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/my_sorts.dart' show decisionColor;
 import 'package:sorty/widgets/soft_ui.dart';
@@ -41,7 +42,7 @@ class _StatsScreenState extends State<StatsScreen> {
       final snapshot = await FirebaseFirestore.instance.collection('sorts').where('userId', isEqualTo: user.uid).get();
 
       // Only items the user has dropped off / sold / repaired count (same rule as Profile).
-      final done = snapshot.docs.map(SortRecord.fromDoc).where((r) => r.isCompleted).toList();
+      final done = snapshot.docs.map(SortRecord.fromDoc).where(ImpactService.countsTowardImpact).toList();
 
       int resell = 0, donate = 0, recycle = 0, repair = 0;
       for (final r in done) {
@@ -91,16 +92,18 @@ class _StatsScreenState extends State<StatsScreen> {
               children: [
                 const PageHeader('Your impact', subtitle: 'What your finished items add up to', icon: Icons.eco_outlined),
                 _totalCard(),
-                _section('Estimated impact'),
-                _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg', 'kept out of landfill', Figma.leafText),
+                _section('In everyday terms'),
                 _row(Icons.checkroom_outlined, '$_hangers hanger${_hangers == 1 ? '' : 's'}', 'freed up in your closet', Figma.forest),
-                _row(Icons.water_drop_outlined, '${ImpactEstimate.litres(_impact.waterLitres)} L',
-                    ['of water saved, if reused', ImpactService.showersLabel(_impact.waterLitres)].where((s) => s.isNotEmpty).join(' · '),
-                    Figma.skyText),
-                _row(Icons.co2, '${ImpactEstimate.kg(_impact.co2Kg)} kg', 'CO₂e avoided, if reused', Figma.goldText),
+                _row(Icons.shower_outlined, EverydayImpact.showersFor(_impact.waterLitres),
+                    'worth of water saved · ${ImpactEstimate.litres(_impact.waterLitres)} L', Figma.skyText),
+                _row(Icons.directions_car_outlined, EverydayImpact.driveFor(_impact.co2Kg),
+                    'of driving, in CO₂ · ${ImpactEstimate.kg(_impact.co2Kg)} kg CO₂e', Figma.goldText),
+                _row(Icons.delete_outline, '${ImpactEstimate.kg(_impact.kgDiverted)} kg',
+                    'kept out of landfill · ${EverydayImpact.weightFor(_impact.kgDiverted)}', Figma.leafText),
                 const SizedBox(height: 4),
                 Text(
-                  'Counts items you’ve marked as dropped off, sold, repaired or handed over. ${ImpactService.sourcesText}',
+                  'Estimates, assuming each item gets used again. Counts items you’ve marked as dropped off, sold, repaired or handed over. '
+                  '${ImpactService.sourcesText} ${EverydayImpact.sourceNote}',
                   style: Figma.body(12, color: Figma.muted),
                 ),
                 const SizedBox(height: 8),

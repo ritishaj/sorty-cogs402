@@ -12,7 +12,8 @@ class TripStop {
 
 /// Groups the clear-out bag into one trip: each item goes to a spot that
 /// takes its option (or the hub it was offered through), and stops are
-/// picked nearest-first so the route stays short.
+/// picked nearest-first so the route stays short. A spot the participant
+/// picked for an item (its planned stop) is kept.
 class TripService {
   TripService._();
 
@@ -20,7 +21,8 @@ class TripService {
     final fixed = <DropOffLocation, List<SortRecord>>{};
     final byCategory = <String, List<SortRecord>>{};
     for (final r in bag) {
-      final hub = handoverLocations.where((h) => h.name == r.handoverHub).firstOrNull;
+      final hub = handoverLocations.where((h) => h.name == r.handoverHub).firstOrNull ??
+          demoLocations.where((l) => l.name == r.plannedStop && l.category == r.finalDecision).firstOrNull;
       if (hub != null) {
         fixed.putIfAbsent(hub, () => []).add(r);
       } else {
@@ -31,18 +33,34 @@ class TripService {
     final stops = <TripStop>[];
     var here = start;
     while (fixed.isNotEmpty || byCategory.isNotEmpty) {
+      // Options with a spot the participant picked go there, not to the nearest.
+      final picked = fixed.keys.where(demoLocations.contains).map((l) => l.category).toSet();
       final candidates = [
         ...fixed.keys,
-        ...demoLocations.where((l) => byCategory.containsKey(l.category) && !l.address.contains('rotating')),
+        ...demoLocations.where((l) =>
+            byCategory.containsKey(l.category) && !picked.contains(l.category) && !l.address.contains('rotating')),
       ];
       if (candidates.isEmpty) break;
       candidates.sort((a, b) => LocationService.km(here, a.position).compareTo(LocationService.km(here, b.position)));
       final next = candidates.first;
-      final items = fixed.remove(next) ?? byCategory.remove(next.category)!;
+      final items = [
+        ...?fixed.remove(next),
+        // Unpicked items of the same option join a stop the participant chose.
+        if (demoLocations.contains(next)) ...?byCategory.remove(next.category),
+      ];
       stops.add(TripStop(next, items));
       here = next.position;
     }
     return stops;
+  }
+
+  /// Other spots that take the same option as [stop], nearest first.
+  static List<DropOffLocation> alternatives(TripStop stop, {LatLng? from}) {
+    final spots = demoLocations
+        .where((l) => l.category == stop.location.category && !l.address.contains('rotating'))
+        .toList();
+    if (from != null) spots.sort((a, b) => LocationService.km(from, a.position).compareTo(LocationService.km(from, b.position)));
+    return spots;
   }
 
   /// Google Maps directions through every stop, starting from the phone's location.
