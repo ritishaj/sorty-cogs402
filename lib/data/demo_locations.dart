@@ -92,9 +92,16 @@ String checkInShortCode(DropOffLocation l) {
 /// What the QR code at each location encodes, e.g. "sorty-checkin:fabcycle".
 String checkInCode(DropOffLocation l) => 'sorty-checkin:${checkInShortCode(l)}';
 
-/// Accepts a scanned QR value or a typed short code.
+/// One code that checks in at every stop, so a single printed QR (or the
+/// typed word "sorty") works for the study wherever the participant is.
+const String genericCheckInShortCode = 'sorty';
+const String genericCheckInCode = 'sorty-checkin:$genericCheckInShortCode';
+
+/// Accepts a scanned QR value or a typed short code: the stop's own, or the
+/// generic one.
 bool matchesCheckIn(DropOffLocation l, String value) {
   final code = checkInCode(l);
   final v = value.trim().toLowerCase();
+  if (v == genericCheckInCode || v == genericCheckInShortCode) return true;
   return v == code || 'sorty-checkin:$v' == code;
 }

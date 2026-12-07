@@ -50,6 +50,13 @@ void main() {
       expect(matchesCheckIn(fab, 'sorty-checkin:fabcycle'), isTrue);
       expect(matchesCheckIn(fab, ' FabCycle '), isTrue);
     });
+    test('the generic code checks in at every stop', () {
+      for (final l in [...demoLocations, ...demoHubLocations]) {
+        expect(matchesCheckIn(l, genericCheckInCode), isTrue, reason: l.name);
+        expect(matchesCheckIn(l, ' Sorty '), isTrue, reason: l.name);
+        expect(checkInShortCode(l), isNot(genericCheckInShortCode));
+      }
+    });
     test('another location\'s code does not match', () {
       final other = demoLocations.firstWhere((l) => l.name != 'FabCycle');
       expect(matchesCheckIn(fab, checkInCode(other)), isFalse);
