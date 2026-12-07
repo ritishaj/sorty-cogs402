@@ -112,6 +112,7 @@ void main() {
     await openApp(tester);
     final all = {for (final p in [...sparks, ...facilitators, ...bagFacilitators]) p.text};
     String shown() => all.firstWhere((t) => find.text(t).evaluate().isNotEmpty);
+    expect(find.text('Demo notification'), findsOneWidget);
     final before = shown();
     await tester.tap(find.text('Next prompt (just for demo)'));
     await tester.pump();
