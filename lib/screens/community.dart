@@ -25,6 +25,7 @@ import 'package:sorty/screens/community_feed.dart';
 import 'package:sorty/screens/community_hub.dart';
 import 'package:sorty/services/community_posts.dart';
 import 'package:sorty/widgets/soft_ui.dart';
+import 'package:sorty/widgets/celebration.dart';
 
 /// One line under each tab, in tab order.
 const List<String> communityTabHelp = [
@@ -38,6 +39,9 @@ const List<String> communityTabHelp = [
 /// Wishlists and sample listings are mock data for the user-testing walkthrough. Only organizations post wishlists; an
 /// organization's own wishlist is saved to its profile.
 class CommunityScreen extends StatefulWidget {
+  /// Set to true to jump to Items > Swaps (Home's "Find a swap").
+  static final ValueNotifier<bool> openSwaps = ValueNotifier(false);
+
   const CommunityScreen({super.key, required this.user, this.listings, this.posts = const CommunityPosts(), this.claims = const ClaimService(), this.profiles = const ProfileService(), this.chats = const ChatService()});
   final AppUser user;
 
@@ -116,6 +120,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   void initState() {
     super.initState();
+    CommunityScreen.openSwaps.addListener(_showSwaps);
+    _showSwaps();
     _chatSub = widget.chats.chats(widget.user.uid).listen((c) {
       if (mounted) setState(() => _chatList = c);
     }, onError: (_) {});
@@ -124,7 +130,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   void dispose() {
     _chatSub?.cancel();
+    CommunityScreen.openSwaps.removeListener(_showSwaps);
     super.dispose();
+  }
+
+  void _showSwaps() {
+    if (!CommunityScreen.openSwaps.value) return;
+    CommunityScreen.openSwaps.value = false;
+    if (mounted) setState(() {
+      _section = 1;
+      _tab = 1;
+    });
   }
 
   Set<String> get _blocked => ChatService.blockedBy(widget.user.uid, _chatList);
@@ -428,6 +444,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(ok ? 'Enjoy it! The owner sees it’s been handed over.' : 'Couldn’t save. Check your connection.'),
     ));
+    if (ok) celebrate(context, [Finished(decision: 'SwapIn', itemType: r.itemType)]);
   }
 
   Widget _messageOwner(SortRecord r) => _blocked.contains(r.userId)
@@ -899,6 +916,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
         final real = board.where((r) => _wanted([r.itemType, r.colour, r.size, r.brand], r.itemType, r.size, r.colour)).toList();
         final samples = demoListings.where((l) => _wanted([l.title, l.itemType, l.colour, l.size], l.itemType, l.size, l.colour)).toList();
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Find something new-to-you from other people on Sorty. Request a swap, and offer one of yours back if you like.',
+              style: Figma.body(14, color: Figma.inkSoft)),
+          const SizedBox(height: 10),
           TextField(
             onChanged: (v) => setState(() => _search = v),
             decoration: softInput('Search swaps', icon: Icons.search_rounded),

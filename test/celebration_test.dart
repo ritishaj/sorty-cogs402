@@ -39,4 +39,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Fixed it! 🎉'), findsNothing);
   });
+  test('getting something through a swap has its own title and lines', () {
+    expect(celebrationTitle(const [Finished(decision: 'SwapIn')]), 'Swapped in! 🎉');
+    expect(funnyLine(const [Finished(decision: 'SwapIn')], random: Random(1)), isNotEmpty);
+  });
 }

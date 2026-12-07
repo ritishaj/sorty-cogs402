@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sorty/screens/settings/settings_screen.dart';
 import 'package:sorty/models/app_user.dart';
+import 'package:sorty/data/prompts.dart';
 import 'package:sorty/screens/home.dart' show careTips;
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
@@ -38,8 +39,8 @@ void _flow(String name, Future<void> Function(WidgetTester) body) {
 }
 
 /// The title of whichever tab is showing. Hidden tabs are skipped by finders.
-const _tabMarkers = ['Ready to sort your clothes?', 'Sort your clothes', 'My closet', 'Community', 'Profile'];
-const _tabNames = ['Home', 'Sort', 'My closet', 'Community', 'Profile'];
+const _tabMarkers = ['Clear out, swap in', 'Community', 'Sort your clothes', 'Closet', 'Profile'];
+const _tabNames = ['Home', 'Community', 'Sort', 'Closet', 'Profile'];
 
 void main() {
   setUp(noLocation);
@@ -84,9 +85,9 @@ void main() {
     expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, MainNavigationState.sortTab);
   });
 
-  _flow('Home: the impact card opens Your impact', (tester) async {
+  _flow('Home: the progress card opens Your impact', (tester) async {
     await openApp(tester);
-    await tester.tap(find.text('Your impact'));
+    await tester.tap(find.text('Nothing finished yet'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(StatsScreen), findsOneWidget);
@@ -100,30 +101,28 @@ void main() {
     expect(find.byType(StatsScreen), findsOneWidget);
   });
 
-  _flow('Home with an empty bag offers the shortcuts and no bag card', (tester) async {
+  _flow('Home is just: next step, Sort, progress (no shortcuts, tips, recent items or events)', (tester) async {
     await openApp(tester);
-    for (final s in ['Map', 'My closet', 'My bag', 'Rewards']) {
-      expect(find.bySemanticsLabel(s), findsWidgets, reason: s);
+    expect(find.text('Your progress'), findsOneWidget);
+    for (final gone in ['Quick actions', 'Quick tip', 'Recent items', 'Coming up', 'Your clear-out bag']) {
+      expect(find.text(gone), findsNothing, reason: gone);
     }
-    expect(find.text('My clear-out bag'), findsNothing);
-    expect(find.text('Recent items'), findsOneWidget);
   });
-
-  _flow('Home: the My closet shortcut opens the My closet tab', (tester) async {
+  _flow('Home: the demo-only Next prompt button changes the prompt', (tester) async {
     await openApp(tester);
-    await tester.tap(find.bySemanticsLabel('My closet').first);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, MainNavigationState.closetTab);
-  });
-
-  _flow('Home: tapping the tip shows another', (tester) async {
-    await openApp(tester);
-    final i = careTips.indexWhere((t) => find.text(t).evaluate().isNotEmpty);
-    final next = careTips[(i + 1) % careTips.length];
-    expect(find.text(next), findsNothing);
-    await tester.tap(find.text('Quick tip'));
+    final all = {for (final p in [...sparks, ...facilitators, ...bagFacilitators]) p.text};
+    String shown() => all.firstWhere((t) => find.text(t).evaluate().isNotEmpty);
+    final before = shown();
+    await tester.tap(find.text('Next prompt (just for demo)'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text(next), findsOneWidget);
+    expect(shown(), isNot(before));
+  });
+  _flow('Home: Find a swap opens Community on Swaps', (tester) async {
+    await openApp(tester);
+    await tester.tap(find.text('Find a swap'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.widget<IndexedStack>(find.byType(IndexedStack).first).index, MainNavigationState.communityTab);
+    expect(find.textContaining('Find something new-to-you'), findsOneWidget);
   });
 }

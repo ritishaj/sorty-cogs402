@@ -23,7 +23,7 @@ class MainNavigation extends StatefulWidget {
 
 class MainNavigationState extends State<MainNavigation> {
   // Tab order: 0=Home, 1=Sort, 2=My closet, 3=Community, 4=Profile
-  static const int homeTab = 0, sortTab = 1, closetTab = 2, communityTab = 3, profileTab = 4;
+  static const int homeTab = 0, communityTab = 1, sortTab = 2, closetTab = 3, profileTab = 4;
 
   int _selectedIndex = homeTab;
   late final ValueNotifier<AppUser> _user;
@@ -181,9 +181,9 @@ class MainNavigationState extends State<MainNavigation> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _navItem(homeTab, Icons.home_outlined, Icons.home_rounded, 'Home'),
-                _navItem(sortTab, Icons.photo_camera_outlined, Icons.photo_camera_rounded, 'Sort'),
-                _navItem(closetTab, Icons.checkroom_outlined, Icons.checkroom, 'My closet'),
                 _navItem(communityTab, Icons.people_outline, Icons.people_rounded, 'Community'),
+                _navItem(sortTab, Icons.photo_camera_outlined, Icons.photo_camera_rounded, 'Sort'),
+                _navItem(closetTab, Icons.checkroom_outlined, Icons.checkroom, 'Closet'),
                 _navItem(profileTab, Icons.person_outline, Icons.person_rounded, 'Profile'),
               ],
             ),

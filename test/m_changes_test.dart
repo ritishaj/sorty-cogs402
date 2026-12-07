@@ -153,15 +153,15 @@ void main() {
       home: MainNavigation(key: MainNavigation.navigationKey, user: AppUser(uid: 'test', email: 'test@example.com')),
     ));
     await tester.pump();
-    await tester.tap(find.text('My bag'));
+    await tester.tap(find.text('Nothing finished yet'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(ClearOutBagScreen), findsOneWidget);
+    expect(find.byType(StatsScreen), findsOneWidget);
     final homeTab = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Home' && w.properties.button == true);
     expect(homeTab, findsOneWidget);
     await tester.tap(homeTab);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(ClearOutBagScreen), findsNothing);
+    expect(find.byType(StatsScreen), findsNothing);
   });
 }
