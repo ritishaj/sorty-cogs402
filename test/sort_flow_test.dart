@@ -369,23 +369,53 @@ void main() {
     expect(reasonPoints('No damage. RW&Co. doesn’t usually resell for much, so it’ll do more good donated.').length, 2);
   });
 
-  group('Leave it at a hub', () {
-    for (final share in [false, true]) {
-      flowTest(share ? 'lists the item only when the switch is turned on' : 'does not list the item publicly by default', (tester) async {
-        final gateway = FakeGateway();
-        await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: gateway)));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Leave it at a hub'));
-        await tester.pumpAndSettle();
-        if (share) {
-          await tester.tap(find.text('Also offer it as a swap'));
-          await tester.pump();
-        }
-        await tester.tap(find.text(demoHubs.first));
-        await tester.pumpAndSettle();
-        expect(gateway.outcomes.single.extra['listed'], share);
-      });
-    }
+  flowTest('organizations can only be offered directly or skipped for the usual drop-off', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: FakeGateway())));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave it at a hub'), findsNothing);
+    expect(find.text('Use the usual drop-off'), findsOneWidget);
+    expect(find.text('Offer'), findsWidgets);
+  });
+
+  flowTest('Offer for swap lists the item, and it can be taken off again', (tester) async {
+    final gateway = FakeGateway();
+    await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: gateway)));
+    await tester.pumpAndSettle();
+    final swap = find.text('Offer for swap');
+    await tester.scrollUntilVisible(swap, 200);
+    await tester.tap(swap);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Offer for swap'));
+    await tester.pumpAndSettle();
+    expect(gateway.outcomes.last.status, 'accepted');
+    expect(gateway.outcomes.last.extra['listed'], true);
+    expect(find.text('Offered for swap ✓'), findsOneWidget);
+    expect(find.text('Decide later'), findsNothing);
+    final off = find.text('Take it off Swaps');
+    await tester.scrollUntilVisible(off, 200);
+    await tester.tap(off);
+    await tester.pumpAndSettle();
+    expect(gateway.outcomes.last.extra['listed'], false);
+    expect(find.text('Decide later'), findsOneWidget);
+  });
+
+  flowTest('an offer to an organization can be withdrawn', (tester) async {
+    final gateway = FakeGateway();
+    await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: gateway)));
+    await tester.pumpAndSettle();
+    final offer = find.text('Offer').first;
+    await tester.scrollUntilVisible(offer, 200);
+    await tester.tap(offer);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Reserved for'), findsOneWidget);
+    final withdraw = find.text('Withdraw offer');
+    await tester.scrollUntilVisible(withdraw, 200);
+    await tester.tap(withdraw);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Reserved for'), findsNothing);
+    expect(gateway.outcomes.last.extra['offeredTo'], isNull);
+    expect(gateway.outcomes.last.status, 'suggested');
+    expect(find.text('Use the usual drop-off'), findsOneWidget);
   });
 
   group('Save feedback', () {

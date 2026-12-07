@@ -3,13 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sorty/screens/welcome/tutorial.dart';
 
 void main() {
-  testWidgets('three steps: scan, plan the drop-off, earn points; ends on Start sorting', (tester) async {
+  testWidgets('four steps: scan, plan the drop-off, swap, earn points; ends on Start sorting', (tester) async {
     bool? result;
     await tester.pumpWidget(MaterialApp(home: TutorialScreen(onDone: (v) => result = v)));
     expect(find.text('Scan an item'), findsOneWidget);
+    expect(find.text('Sort tab → add front and back photos → Scan now'), findsOneWidget, reason: 'each step says where it is in the app');
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Plan the drop-off'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Get clothes by swapping'), findsOneWidget);
+    expect(find.text('Community tab → Swaps → Request swap'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Earn points, see your impact'), findsOneWidget);
@@ -28,7 +33,7 @@ void main() {
     bool? result;
     await tester.pumpWidget(MaterialApp(home: TutorialScreen(firstTime: false, onDone: (v) => result = v)));
     expect(find.text('Close'), findsOneWidget);
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i < tutorialSteps.length - 1; i++) {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
     }

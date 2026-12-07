@@ -8,7 +8,6 @@ import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/share_screen.dart';
 import 'package:sorty/services/decision_service.dart';
-import 'package:sorty/services/everyday_impact.dart';
 import 'package:sorty/widgets/celebration.dart';
 import 'package:sorty/services/impact_service.dart';
 import 'package:sorty/services/location_service.dart';
@@ -41,6 +40,10 @@ class _SortResultScreenState extends State<SortResultScreen> {
   String? _hub;
   /// Set when the item was offered straight to one organization.
   String? _offeredTo;
+  /// Whether it was already accepted before the offer, so withdrawing goes back.
+  bool _acceptedBeforeOffer = false;
+  /// Posted to Swaps from here instead of accepting or rejecting.
+  bool _swapListed = false;
   late final SortSession _session = widget.session ?? SortSession(widget.sortData.sid);
   /// Set when saving the item (or its photos) didn't work.
   SaveResult _itemSave = SaveResult.saved;
@@ -68,7 +71,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
   // of answering close, so two flows can't both act on it.
 
   /// An answer was given: accepted (or kept), put off, or done.
-  bool get _decided => _accepted || _deferred || _completed;
+  bool get _decided => _accepted || _deferred || _completed || _swapListed;
 
   /// The option can still be picked: nothing decided and nothing saving.
   bool get _canPickOption => !_decided && !_rejecting;
@@ -76,7 +79,7 @@ class _SortResultScreenState extends State<SortResultScreen> {
   /// Offering to an organization, a hub or the usual drop-off is a way of
   /// going ahead with a give-away option. Not after "Decide later", once it's
   /// done, while "Not quite right" saves, for Keep, or after it's offered.
-  bool get _canOffer => !_deferred && !_completed && !_rejecting && !_keeping && _wishlistChoice != 'offer';
+  bool get _canOffer => !_deferred && !_completed && !_rejecting && !_keeping && !_swapListed && _wishlistChoice != 'offer';
 
   /// "Mark as done" from here: only after accepting a drop-off option.
   bool get _canComplete => _accepted && !_keeping && !_completed;
@@ -469,64 +472,11 @@ class _SortResultScreenState extends State<SortResultScreen> {
     );
   }
 
-  Future<void> _offerToWishlist(List<WishlistEntry> matches) async {
-    if (!_canOffer) return;
-    // Listing shows the item and photo to other people, so it's off unless chosen.
-    var listPublicly = false;
-    final hub = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Where do you want to drop it?', style: Figma.heading(22)),
-            const SizedBox(height: 4),
-            Text('Leave it at a partner hub. No need to meet anyone.', style: Figma.body(14)),
-            const SizedBox(height: 8),
-            StatefulBuilder(
-              builder: (_, setSheet) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: listPublicly,
-                onChanged: (v) => setSheet(() => listPublicly = v),
-                activeThumbColor: Figma.forest,
-                title: Text('Also offer it as a swap', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600)),
-                subtitle: Text('Other signed-in users will see this item and its photo, and can claim it.', style: Figma.body(13)),
-              ),
-            ),
-            for (final h in demoHubs)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.storefront_outlined, color: Figma.ink),
-                title: Text(h, style: Figma.body(15, color: Figma.ink)),
-                onTap: () => Navigator.pop(ctx, h),
-              ),
-          ]),
-        ),
-      ),
-    );
-    if (hub == null || !mounted || !_canOffer) return;
-    setState(() {
-      _wishlistChoice = 'offer';
-      _hub = hub;
-      _accepted = true;
-    });
-    _saveChoice('accepted', {
-      ..._choiceFields,
-      'wishlistChoice': 'offer',
-      'offeredTo': matches.map((m) => m.who).toList(),
-      'handoverHub': hub,
-      'listed': listPublicly,
-      if (listPublicly) 'listedAt': DateTime.now(),
-    });
-  }
-
   /// Reserve the item for one organization and take it to them yourself.
   void _offerDirect(WishlistEntry org) {
     if (!_canOffer) return;
     final place = orgLocation(org.who);
+    _acceptedBeforeOffer = _accepted;
     setState(() {
       _wishlistChoice = 'offer';
       _offeredTo = org.who;
@@ -541,6 +491,62 @@ class _SortResultScreenState extends State<SortResultScreen> {
       'handoverHub': org.who,
       if (place != null) 'handoverAddress': place.address,
     });
+  }
+
+  /// Take back an offer to an organization, as if it was never made.
+  void _withdrawOffer() {
+    if (_offeredTo == null || _completed) return;
+    setState(() {
+      _wishlistChoice = null;
+      _offeredTo = null;
+      _hub = null;
+      _accepted = _acceptedBeforeOffer;
+    });
+    _saveChoice(_accepted ? 'accepted' : 'suggested', {
+      'wishlistChoice': null,
+      'offeredTo': null,
+      'offeredDirect': null,
+      'handoverHub': null,
+      'handoverAddress': null,
+    });
+    _messenger.showSnackBar(const SnackBar(content: Text('Offer withdrawn')));
+  }
+
+  /// Post it to Swaps so someone else on Sorty can take it.
+  Future<void> _offerForSwap() async {
+    if (!_canPickOption) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Offer it for swap?', style: Figma.heading(22)),
+        content: Text('Other people on Sorty will see this item and its photo in Swaps and can request it. You can take it off any time.',
+            style: Figma.body(15, color: Figma.ink)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: Figma.forest),
+            child: const Text('Offer for swap'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted || !_canPickOption) return;
+    setState(() => _swapListed = true);
+    _saveChoice('accepted', {
+      'chosenDecision': 'Swap',
+      'followedRecommendation': false,
+      'wishlistChoice': 'swap',
+      'listed': true,
+      'listedAt': DateTime.now(),
+    });
+  }
+
+  /// Take it off Swaps; the other answers open again.
+  void _unlistSwap() {
+    if (!_swapListed) return;
+    setState(() => _swapListed = false);
+    _saveChoice('suggested', {'wishlistChoice': null, 'listed': false, 'chosenDecision': null});
   }
 
   void _directions(String who) {
@@ -613,8 +619,14 @@ class _SortResultScreenState extends State<SortResultScreen> {
                 const SizedBox(height: 12),
               ],
               _bigButton(
-                _accepted ? (_keeping ? 'Keeping it ✓' : 'Accepted ✓') : _deferred ? 'Saved to decide later ✓' : _acceptLabel,
-                _accepted || _deferred ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
+                _swapListed
+                    ? 'Offered for swap ✓'
+                    : _accepted
+                        ? (_keeping ? 'Keeping it ✓' : 'Accepted ✓')
+                        : _deferred
+                            ? 'Saved to decide later ✓'
+                            : _acceptLabel,
+                _accepted || _deferred || _swapListed ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
                 _canPickOption ? _accept : null,
               ),
               if (_accepted) ...[
@@ -624,11 +636,27 @@ class _SortResultScreenState extends State<SortResultScreen> {
               if (!_decided) ...[
                 const SizedBox(height: 10),
                 _plainButton(_rejecting ? 'Saving…' : 'Not quite right', Icons.close_rounded, _rejecting ? null : _reject),
+                if (!_keeping) ...[
+                  const SizedBox(height: 10),
+                  _plainButton('Offer for swap', Icons.swap_horiz_rounded, _rejecting ? null : _offerForSwap),
+                ],
                 const SizedBox(height: 4),
                 Center(
                   child: TextButton(
                     onPressed: _rejecting ? null : _decideLater,
                     child: Text('Decide later', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+              if (_swapListed) ...[
+                const SizedBox(height: 8),
+                Text('It’s in Swaps now. When someone requests it, you’ll see it in Closet and can say yes or no thanks.',
+                    style: Figma.body(14), textAlign: TextAlign.center),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _unlistSwap,
+                    icon: const Icon(Icons.undo_rounded, size: 18, color: Figma.ink),
+                    label: Text('Take it off Swaps', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
                   ),
                 ),
               ],
@@ -915,6 +943,12 @@ class _SortResultScreenState extends State<SortResultScreen> {
             label: Text('Get directions', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
             style: FilledButton.styleFrom(backgroundColor: Figma.forest),
           ),
+          if (!_completed)
+            TextButton.icon(
+              onPressed: _withdrawOffer,
+              icon: const Icon(Icons.undo_rounded, size: 18, color: Figma.ink),
+              label: Text('Withdraw offer', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+            ),
         ] else if (_wishlistChoice == 'offer')
           Text('Reserved! Drop it at: $_hub', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600))
         else if (_deferred || _completed)
@@ -928,11 +962,6 @@ class _SortResultScreenState extends State<SortResultScreen> {
           const SizedBox.shrink()
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
-            FilledButton(
-              onPressed: () => _offerToWishlist(matches),
-              style: FilledButton.styleFrom(backgroundColor: Figma.forest, foregroundColor: Colors.white),
-              child: Text('Leave it at a hub', style: Figma.body(15, color: Colors.white, weight: FontWeight.w600)),
-            ),
             FilledButton(
               onPressed: _usualDropOff,
               style: Figma.secondaryButton,

@@ -40,8 +40,8 @@ class _Step {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _steps = [
-    _Step(Icons.checkroom_outlined, Figma.lime, 'Tell us about it. Sorty suggests its next best life.',
-        'Sorty is for anyone who wants to clear out slowly, not in one big day.'),
+    _Step(Icons.checkroom_outlined, Figma.lime, 'Clear out what you don’t wear. Swap in what you will.',
+        'Sorty helps you pass clothes on slowly, not in one big day, and find new-to-you pieces from other people on Sorty.'),
     _Step(Icons.route_outlined, Figma.sky, 'Get a plan you can actually follow.',
         'Your stops, a day to go and a calendar reminder, all in one place.'),
     _Step(Icons.notifications_active_outlined, Figma.limeSoft, 'Make it yours.',

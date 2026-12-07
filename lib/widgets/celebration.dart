@@ -42,6 +42,7 @@ String celebrationTitle(List<Finished> items) {
   if (items.length > 1) return '${items.length} items done! 🎉';
   final f = items.single;
   if (f.offered) return 'Handed over! 🎉';
+  if (f.decision == 'SwapIn') return 'Swapped in! 🎉';
   return switch (f.decision) {
     'Resell' => 'Sold! 🎉',
     'Repair' => 'Fixed it! 🎉',
@@ -65,6 +66,14 @@ String thingWeighing(double kg) {
 /// One funny comparison, picked at random from the ones that fit.
 String funnyLine(List<Finished> items, {Random? random}) {
   final r = random ?? Random();
+  if (items.every((f) => f.decision == 'SwapIn')) {
+    const swapLines = [
+      'New-to-you! That’s one less brand-new piece that had to be made 🧵',
+      'Fresh fit, zero factory. Your wardrobe just levelled up 🔁👕',
+      'Somebody’s “done with it” is your “where has this been all my life” ✨',
+    ];
+    return swapLines[r.nextInt(swapLines.length)];
+  }
   final impact = ImpactService.total(items.map((f) => (itemType: f.itemType, decision: f.decision)));
   final showers = (impact.waterLitres / ImpactService.litresPerShower).round();
   final km = (impact.co2Kg / EverydayImpact.kgCo2PerKm).round();

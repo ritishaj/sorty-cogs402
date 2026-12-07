@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sorty/theme/figma.dart';
 import 'package:sorty/widgets/soft_ui.dart';
+import 'package:sorty/widgets/tutorial_preview.dart';
 
-/// How Sorty works, in three steps: scan, plan the drop-off, earn points.
+/// How Sorty works, in four steps: scan, plan the drop-off, swap, earn points.
 /// Shown once the first time someone opens the app, and again from the "?"
 /// in the corner of Home.
 class TutorialScreen extends StatefulWidget {
@@ -46,6 +47,16 @@ const List<TutorialStep> tutorialSteps = [
     [
       'Pick a day and add it to your calendar.',
       'Everything in your bag becomes one trip, with directions.',
+    ],
+  ),
+  TutorialStep(
+    Icons.swap_horiz_rounded,
+    Figma.mint,
+    'Get clothes by swapping',
+    'Find new-to-you pieces in Community → Swaps, or tap Find a swap on Home. Post your own there too.',
+    [
+      'Tap Request swap and offer one of your items back if you like. The owner says yes or no thanks.',
+      'Hand over at a partner hub with a code, so no one shares an address.',
     ],
   ),
   TutorialStep(
@@ -156,34 +167,39 @@ class _TutorialScreenState extends State<TutorialScreen> {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: box.maxHeight),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            ExcludeSemantics(
-              child: Container(
-                width: double.infinity,
-                height: (box.maxHeight * 0.38).clamp(140.0, 240.0),
-                clipBehavior: Clip.antiAlias,
-                decoration: Figma.surface(step.color, radius: 28),
-                child: Stack(children: [
-                  const CornerBlob(size: 110),
-                  Positioned(
-                    left: 18,
-                    top: 16,
+            // A picture of where this is in the app, with the spot to tap circled.
+            Container(
+              width: double.infinity,
+              height: (box.maxHeight * 0.5).clamp(220.0, 340.0),
+              clipBehavior: Clip.antiAlias,
+              decoration: Figma.surface(step.color, radius: 28),
+              child: Stack(children: [
+                const CornerBlob(size: 110),
+                Positioned(
+                  left: 14,
+                  top: 12,
+                  child: ExcludeSemantics(
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
                       child: Text('Step ${i + 1} of ${tutorialSteps.length}', style: Figma.body(13, color: Figma.forest, weight: FontWeight.w800)),
                     ),
                   ),
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(22),
-                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                      child: Icon(step.icon, size: 52, color: Figma.forest),
-                    ),
-                  ),
-                ]),
-              ),
+                ),
+                Positioned.fill(
+                  top: 46,
+                  bottom: 12,
+                  child: Center(child: TutorialPreview(i)),
+                ),
+              ]),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 8),
+            Row(children: [
+              const Icon(Icons.touch_app_rounded, size: 18, color: Figma.coralText),
+              const SizedBox(width: 6),
+              Expanded(child: Text(TutorialPreview.captions[i], style: Figma.body(14, color: Figma.ink, weight: FontWeight.w700))),
+            ]),
+            const SizedBox(height: 18),
             Semantics(
               header: true,
               label: 'Step ${i + 1} of ${tutorialSteps.length}. ${step.title}',

@@ -155,10 +155,9 @@ void main() {
       final gateway = FakeGateway();
       await tester.pumpWidget(MaterialApp(home: SortResultScreen(sortData: sampleSort(), gateway: gateway)));
       await tester.pumpAndSettle();
-      expect(find.text('Leave it at a hub'), findsOneWidget);
+      expect(find.text('Use the usual drop-off'), findsOneWidget);
       await tester.tap(find.text('Decide later'));
       await tester.pumpAndSettle();
-      expect(find.text('Leave it at a hub'), findsNothing);
       expect(find.text('Use the usual drop-off'), findsNothing);
       expect(find.text('Offer'), findsNothing);
       expect(find.text('Not quite right'), findsNothing);

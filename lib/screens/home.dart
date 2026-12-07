@@ -1,15 +1,16 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:sorty/screens/community.dart';
 import 'package:sorty/screens/welcome/tutorial.dart';
-import 'package:sorty/widgets/impact_summary.dart';
+import 'package:sorty/services/everyday_impact.dart';
+import 'package:sorty/widgets/closet_scene.dart';
 import 'package:sorty/data/clear_out.dart';
+import 'package:sorty/data/prompts.dart';
 import 'package:sorty/models/app_user.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/chat.dart';
 import 'package:sorty/screens/clear_out_bag.dart';
 import 'package:sorty/screens/main_navigation.dart';
-import 'package:sorty/screens/map.dart';
 import 'package:sorty/screens/rewards_screen.dart';
 import 'package:sorty/screens/settings/stats_screen.dart';
 import 'package:sorty/services/chat_service.dart';
@@ -27,6 +28,7 @@ import 'package:sorty/widgets/soft_ui.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.userData, this.chats = const ChatService()});
   final AppUser? userData;
+
   /// Messages, for the header button. Tests pass a fake.
   final ChatService chats;
 
@@ -38,14 +40,18 @@ class _HomeScreenState extends State<HomeScreen> {
   final String? _uid = FirebaseAuth.instance.currentUser?.uid;
   late final Stream<List<SortRecord>>? _stream = _uid == null ? null : SortService.userSortRecords(_uid);
   late final Stream<RewardsState>? _rewards = _uid == null ? null : RewardsService.watch(_uid);
+
   /// Set once the participant answers the nudge, before the user doc reloads.
   ClearOutGoal? _localGoal;
   int _target = 5;
   String _period = ClearOutGoal.week;
   bool _editingGoal = false;
+
   /// "Set a goal" was tapped after saying Not now, so show the picker again.
   bool _reopenNudge = false;
-  bool _interested = false;
+
+  /// Demo only: how many times "Next prompt" was tapped, to show the others.
+  int _promptShift = 0;
 
   ClearOutGoal? get _goal => _localGoal ?? widget.userData?.clearOutGoal;
 
@@ -65,15 +71,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _editingGoal = false;
     });
     if (_uid != null) await UserService.updateClearOutGoal(_uid, goal, target: target, cancel: cancel);
-  }
-
-  Future<void> _interestedIn(DemoEvent e) async {
-    setState(() => _interested = true);
-    if (_uid != null) UserService.saveEventInterest(_uid, e.id);
-    await launchUrl(
-      googleCalendarUrl(title: e.title, start: e.start, end: e.end, details: e.details, location: e.place),
-      mode: LaunchMode.externalApplication,
-    );
   }
 
   void _openBag() => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClearOutBagScreen()));
@@ -105,66 +102,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         _header(),
                         const SizedBox(height: 20),
-                        ..._reminder(bag),
-                        // Someone is waiting on them, so this goes first.
-                        for (final r in asked) ...[
-                          _ActionCard(
-                            color: Figma.limeSoft,
-                            title: r.pendingRequests.length == 1
-                                ? 'Someone wants to swap for your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}'
-                                : '${r.pendingRequests.length} people want to swap for your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}',
-                            body: 'Tap to see who asked and say yes or no thanks.',
-                            icon: Icons.swap_horiz_rounded,
-                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        for (final r in claimed) ...[
-                          _ActionCard(
-                            color: Figma.sky,
-                            title: 'You agreed to swap your ${r.name ?? r.itemType?.toLowerCase() ?? 'item'}',
-                            body: 'Leave it at ${r.claimHub ?? 'a partner hub'}'
-                                '${r.claimExpiresAt == null ? '' : ' by ${shortDate(r.claimExpiresAt!)}'}. Tap for the handover code.',
-                            icon: Icons.handshake_outlined,
-                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))),
-                          ),
-                          const SizedBox(height: 14),
-                        ],
+                        // 1. One next step: whatever needs them most.
+                        ..._nextStep(records, bag, asked, claimed),
+                        // A spark (a reason) or a facilitator (it's easy), one a day.
+                        _promptCard(promptFor(
+                          bagHasItems: bag.isNotEmpty,
+                          bagShown: asked.isEmpty && claimed.isEmpty && bag.isNotEmpty,
+                          day: DateTime.now().add(Duration(days: _promptShift)),
+                        )),
+                        const SizedBox(height: 14),
+                        // 2. The main action.
                         const _SortHero(),
                         const SizedBox(height: 14),
-                        // Near the top, so a bag with items in it is easy to find.
-                        if (bag.isNotEmpty) ...[
-                          _ActionCard(
-                            color: Figma.goldSoft,
-                            title: 'My clear-out bag',
-                            body: '${bag.length} item${bag.length == 1 ? '' : 's'} ready to go. See them on one trip and plan your drop-off.',
-                            icon: Icons.shopping_bag_outlined,
-                            onTap: _openBag,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        if (!_nudgeOff) ...[
-                          _goalOrNudge(records),
-                          const SizedBox(height: 14),
-                        ],
-                        const SectionHeading('Quick actions'),
-                        _quickActions(),
-                        const SizedBox(height: 20),
-                        const _TipBanner(),
-                        const SizedBox(height: 14),
+                        // 3. How it's going, in one card.
                         const SectionHeading('Your progress'),
-                        _impactCard(records),
-                        const SizedBox(height: 14),
-                        _pointsCard(),
-                        const SizedBox(height: 14),
-                        ..._recentItems(records),
-                        const SectionHeading('Coming up'),
-                        _eventCard(upcomingSwapEvent(DateTime.now())),
+                        _progressCard(records),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Image.asset('assets/img/home.png', width: double.infinity, fit: BoxFit.fitWidth),
+                  const ClosetScene(),
                 ],
               ),
             );
@@ -245,6 +202,148 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
   }
 
+  /// The single most urgent thing, in order: someone wants to swap, a swap to
+  /// drop off, today's (or a missed) drop-off day, items in the bag, then the
+  /// clear-out goal or nudge. Anything else waiting is counted underneath.
+  List<Widget> _nextStep(List<SortRecord> records, List<SortRecord> bag, List<SortRecord> asked, List<SortRecord> claimed) {
+    String itemName(SortRecord r) => r.name ?? r.itemType?.toLowerCase() ?? 'item';
+    void open(SortRecord r) => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r)));
+    final steps = <Widget>[
+      for (final r in asked)
+        _ActionCard(
+          color: Figma.limeSoft,
+          title: r.pendingRequests.length == 1
+              ? 'Someone wants to swap for your ${itemName(r)}'
+              : '${r.pendingRequests.length} people want to swap for your ${itemName(r)}',
+          body: 'See who asked and say yes or no thanks.',
+          icon: Icons.swap_horiz_rounded,
+          onTap: () => open(r),
+        ),
+      for (final r in claimed)
+        _ActionCard(
+          color: Figma.sky,
+          title: 'You agreed to swap your ${itemName(r)}',
+          body: 'Leave it at ${r.claimHub ?? 'a partner hub'}${r.claimExpiresAt == null ? '' : ' by ${shortDate(r.claimExpiresAt!)}'}. Tap for the code.',
+          icon: Icons.handshake_outlined,
+          onTap: () => open(r),
+        ),
+      ..._reminder(bag).take(1),
+      if (bag.isNotEmpty)
+        _ActionCard(
+          color: Figma.goldSoft,
+          title: 'Your clear-out bag',
+          body: '${bag.length} item${bag.length == 1 ? '' : 's'} ready to go. Plan one trip for all of them.',
+          icon: Icons.shopping_bag_outlined,
+          onTap: _openBag,
+        ),
+    ];
+    final more = steps.length - 1;
+    return [
+      if (steps.isNotEmpty) steps.first else if (!_nudgeOff) _goalOrNudge(records),
+      if (more > 0)
+        Padding(
+          padding: const EdgeInsets.only(top: 6, left: 4),
+          child: Text('+ $more more waiting for you in Closet', style: Figma.body(13, color: Figma.inkSoft, weight: FontWeight.w600)),
+        ),
+      if (steps.isNotEmpty || !_nudgeOff) const SizedBox(height: 14),
+    ];
+  }
+
+  Widget _promptCard(BehaviourPrompt p) {
+    final spark = p.kind == PromptKind.spark;
+    void go() => switch (p.action) {
+          PromptAction.sort => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.sortTab),
+          PromptAction.bag => _openBag(),
+          PromptAction.swaps => () {
+              CommunityScreen.openSwaps.value = true;
+              MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.communityTab);
+            }(),
+        };
+    return Semantics(
+      container: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+        decoration: BoxDecoration(
+          color: spark ? Figma.pinkSoft : Figma.sky,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(spark ? Icons.auto_awesome_rounded : Icons.bolt_rounded, color: spark ? Figma.pinkText : Figma.skyText, size: 22),
+            const SizedBox(width: 10),
+            Expanded(child: Text(p.text, style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600))),
+            const SizedBox(width: 6),
+            TextButton(
+              onPressed: go,
+              style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+              child: Text(p.actionLabel, style: Figma.body(14, color: Figma.forest, weight: FontWeight.w800)),
+            ),
+          ]),
+          // Just for showing the prompts in a demo; take out before the study.
+          Padding(
+            padding: const EdgeInsets.only(left: 32),
+            child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                child: Text(spark ? 'Spark' : 'Facilitator', style: Figma.body(12, color: Figma.ink, weight: FontWeight.w700)),
+              ),
+              TextButton.icon(
+                onPressed: () => setState(() => _promptShift++),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 40), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                icon: const Icon(Icons.refresh_rounded, size: 18, color: Figma.inkSoft),
+                label: Text('Next prompt (just for demo)', style: Figma.body(12, color: Figma.inkSoft, weight: FontWeight.w700)),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  /// Impact, points and the current goal in one card. Tap for the full impact page.
+  Widget _progressCard(List<SortRecord> records) {
+    final e = EverydayImpact(records);
+    final goal = _goal;
+    final goalDone = goal != null && goal.isActive ? RewardsService.checkInsBetween(records, goal.startedAt) : null;
+    return TapCard(
+      color: Figma.mint,
+      padding: const EdgeInsets.all(16),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen())),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(e.finished == 0 ? 'Nothing finished yet' : e.headline, style: Figma.heading(18, weight: FontWeight.w700))),
+          const Icon(Icons.chevron_right_rounded, color: Figma.ink),
+        ]),
+        const SizedBox(height: 8),
+        StreamBuilder<RewardsState>(
+          stream: _rewards,
+          builder: (context, snap) => Text(
+            [
+              '${EverydayImpact.plural(e.secondLives, 'piece')} reused',
+              if (snap.data != null) '${snap.data!.balance} points',
+              if (goal != null && goal.isActive && goalDone != null) 'goal ${goalDone.clamp(0, goal.target)} of ${goal.target}',
+            ].join(' · '),
+            style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600),
+          ),
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: e.progress,
+            minHeight: 8,
+            backgroundColor: Colors.white,
+            valueColor: const AlwaysStoppedAnimation(Figma.forest),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(e.milestoneText, style: Figma.body(12, color: Figma.inkSoft)),
+      ]),
+    );
+  }
+
   /// How often they asked to be nudged (onboarding step 3, or Settings).
   String? get _frequency => widget.userData?.nudgeFrequency;
 
@@ -265,7 +364,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                reached ? 'Goal reached! 🎉 +${RewardsService.goalPoints(goal.target)} points' : goal.isSeason ? 'This season’s clear-out' : 'This week’s clear-out',
+                reached
+                    ? 'Goal reached! 🎉 +${RewardsService.goalPoints(goal.target)} points'
+                    : goal.isSeason
+                        ? 'This season’s clear-out'
+                        : 'This week’s clear-out',
                 style: Figma.heading(20),
               ),
             ),
@@ -427,13 +530,92 @@ class _HomeScreenState extends State<HomeScreen> {
         ]),
       ];
 
+  /// A small pill in the header with the current balance. Tap to see where
+  /// the points came from.
+  Widget _pointsButton() => StreamBuilder<RewardsState>(
+        stream: _rewards,
+        builder: (context, snap) {
+          final balance = snap.data?.balance;
+          return Semantics(
+            button: true,
+            label: balance == null ? 'Points' : '$balance points',
+            excludeSemantics: true,
+            child: Material(
+              color: Figma.lime,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: () => _showPoints(snap.data),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.stars_rounded, size: 20, color: Figma.forest),
+                    const SizedBox(width: 4),
+                    Text(balance == null ? 'Points' : '$balance', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w800)),
+                  ]),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+
+  void _showPoints(RewardsState? r) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Figma.page,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Your points', style: Figma.heading(24, weight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text('${r?.balance ?? 0}', style: Figma.heading(44, color: Figma.forest, weight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            _pointsRow('From drop-off check-ins', r?.itemPointsTotal ?? 0),
+            _pointsRow('Goal bonuses', r?.goalPointsTotal ?? 0),
+            if ((r?.spent ?? 0) > 0) _pointsRow('Spent on rewards', -(r!.spent)),
+            const SizedBox(height: 8),
+            Text('Earn points by scanning the QR code where you drop items off.', style: Figma.body(14, color: Figma.inkSoft)),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen()));
+                },
+                style: primaryButton(),
+                child: Text('See rewards', style: Figma.body(17, color: Colors.white, weight: FontWeight.w800)),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _pointsRow(String label, int points) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          Expanded(child: Text(label, style: Figma.body(15, color: Figma.ink))),
+          Text(points < 0 ? '−${-points}' : '+$points', style: Figma.body(15, color: Figma.ink, weight: FontWeight.w700)),
+        ]),
+      );
+
   /// Time-of-day greeting, then "Welcome back", as on `main`. The Sorty
   /// name stays at the top so it's clear which app this is (P6 asked for
   /// clearer branding).
   Widget _header() {
     final name = widget.userData?.name;
     final hour = DateTime.now().hour;
-    final greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    final greeting = hour < 12
+        ? 'Good morning'
+        : hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         const IconBadge(Icons.eco_outlined, size: 36),
@@ -444,6 +626,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Text('Sorty', style: Figma.heading(30, color: Figma.forest, weight: FontWeight.w700)),
           ),
         ),
+        if (_uid != null) _pointsButton(),
         IconButton(
           tooltip: 'How Sorty works',
           onPressed: () => Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(
@@ -469,225 +652,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ]);
   }
-
-  /// Shortcuts to the places people go most, as `main`'s pastel 2×2 grid.
-  Widget _quickActions() {
-    final nav = MainNavigation.navigationKey.currentState;
-    Widget tile(IconData icon, String label, String sub, Color bg, Color color, VoidCallback onTap) => Expanded(
-          child: Semantics(
-            button: true,
-            label: label,
-            excludeSemantics: true,
-            // Same action, so screen readers can use it (excludeSemantics drops the child's).
-            onTap: onTap,
-            child: Material(
-              color: bg,
-              borderRadius: BorderRadius.circular(18),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: onTap,
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                      child: Icon(icon, color: color, size: 24),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(label, style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text(sub, style: Figma.body(13, color: Figma.inkSoft), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ]),
-                ),
-              ),
-            ),
-          ),
-        );
-    return Column(children: [
-      Row(children: [
-        tile(Icons.map_outlined, 'Map', 'Drop-off spots', Figma.mint, Figma.leafText,
-            () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MapScreen()))),
-        const SizedBox(width: 12),
-        tile(Icons.checkroom_outlined, 'My closet', 'All your items', Figma.limeSoft, Figma.forest,
-            () => nav?.updateIndex(MainNavigationState.closetTab)),
-      ]),
-      const SizedBox(height: 12),
-      Row(children: [
-        tile(Icons.shopping_bag_outlined, 'My bag', 'Plan a drop-off', Figma.paper, Figma.goldText, _openBag),
-        const SizedBox(width: 12),
-        tile(Icons.local_offer_outlined, 'Rewards', 'Points & badges', Figma.sky, Figma.skyText,
-            () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen()))),
-      ]),
-    ]);
-  }
-
-  /// The three newest items, like `develop`'s "Recent sorts".
-  List<Widget> _recentItems(List<SortRecord> records) {
-    final recent = records.where((r) => !r.deleted).toList()
-      ..sort((a, b) => (b.createdAt ?? DateTime.now()).compareTo(a.createdAt ?? DateTime.now()));
-    return [
-      Row(children: [
-        const Expanded(child: SectionHeading('Recent items')),
-        if (recent.isNotEmpty)
-          TextButton(
-            onPressed: () => MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.closetTab),
-            child: Text('See all', style: Figma.body(15, color: Figma.forest, weight: FontWeight.w700)),
-          ),
-      ]),
-      if (recent.isEmpty)
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: softCardDecoration(),
-          child: Text('Nothing sorted yet. Items you sort show up here.', style: Figma.body(15), textAlign: TextAlign.center),
-        )
-      else
-        for (final r in recent.take(3)) _recentTile(r),
-      const SizedBox(height: 14),
-    ];
-  }
-
-  Widget _recentTile(SortRecord r) {
-    // No option yet if they said no without a new one, or are deciding later.
-    final decision = r.isRejected || r.isLater ? 'Undecided' : r.finalDecision;
-    final status = r.isCompleted
-        ? 'Done'
-        : r.inBag
-            ? 'In your bag'
-            : r.isKept
-                ? 'Keeping it'
-                : r.isRejected
-                    ? 'To do'
-                    : r.isLater
-                        ? 'Decide later'
-                        : 'Not decided yet';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          decoration: softCardDecoration(radius: 16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r))),
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(children: [
-                SizedBox(width: 52, height: 52, child: GarmentPhoto(url: r.frontUrl, radius: 12)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text([r.title, if (r.brand != null) r.brand!].join(' · '),
-                        style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text('${decision.toUpperCase()} · $status', style: Figma.body(13, color: decisionColor(decision), weight: FontWeight.w700)),
-                  ]),
-                ),
-                if (r.conditionScore > 0) Text('${r.conditionScore}/5', style: Figma.body(14, color: Figma.muted, weight: FontWeight.w600)),
-                const Icon(Icons.chevron_right_rounded, color: Figma.ink),
-              ]),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Impact in everyday terms; tap for the full page (also in Settings).
-  Widget _impactCard(List<SortRecord> records) {
-    return TapCard(
-      color: Figma.mint,
-      padding: const EdgeInsets.all(16),
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StatsScreen())),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.eco_outlined, color: Figma.leafText, size: 22),
-          const SizedBox(width: 8),
-          Text('Your impact', style: Figma.heading(20)),
-        ]),
-        const SizedBox(height: 8),
-        ImpactSummary(records: records),
-      ]),
-    );
-  }
-
-  Widget _pointsCard() {
-    return StreamBuilder<RewardsState>(
-      stream: _rewards,
-      builder: (context, snapshot) {
-        final s = snapshot.data;
-        final next = s == null
-            ? null
-            : RewardsService.rewards.where((r) => r.cost > s.balance).fold<Reward?>(null, (a, r) => a == null || r.cost < a.cost ? r : a);
-        return TapCard(
-          color: Figma.limeSoft,
-          padding: const EdgeInsets.all(16),
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RewardsScreen())),
-          child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Points & rewards', style: Figma.heading(20)),
-                    const SizedBox(height: 4),
-                    if (s == null && _rewards != null)
-                      const LoadingBlock(label: 'Loading your points', child: Padding(padding: EdgeInsets.symmetric(vertical: 2), child: Skeleton(height: 16, width: 200, color: Colors.white)))
-                    else
-                      Text(
-                        s == null ? 'Earn points by dropping things off.' : '${s.balance} points · ${s.badgesEarned} badge${s.badgesEarned == 1 ? '' : 's'} · ${s.goalsCompleted} goal${s.goalsCompleted == 1 ? '' : 's'} done',
-                        style: Figma.body(15, color: Figma.ink, weight: FontWeight.w600),
-                      ),
-                    Text(RewardsService.pointsHelp, style: Figma.body(12, color: Figma.ink)),
-                    if (next != null)
-                      Text('${next.cost - s!.balance} more for ${next.title.toLowerCase()} at ${next.store}', style: Figma.body(13, color: Figma.ink)),
-                  ]),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.local_offer_outlined, size: 28, color: Figma.forest),
-                ),
-              ]),
-        );
-      },
-    );
-  }
-
-  Widget _eventCard(DemoEvent e) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: Figma.surface(Figma.sky, radius: 18),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.swap_horiz_rounded, color: Figma.skyText, size: 22),
-          ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-            child: Text('Sample', style: Figma.body(12, color: Figma.skyText, weight: FontWeight.w700)),
-          ),
-        ]),
-        const SizedBox(height: 10),
-        Text(e.title, style: Figma.heading(20)),
-        const SizedBox(height: 4),
-        Text('${shortDate(e.start)}, ${shortTime(e.start)}–${shortTime(e.end)}', style: Figma.body(14, color: Figma.ink, weight: FontWeight.w600)),
-        Text(e.place, style: Figma.body(13)),
-        const SizedBox(height: 4),
-        Text(e.details, style: Figma.body(13)),
-        const SizedBox(height: 10),
-        _interested
-            ? Text('See you there! It’s in your calendar.', style: Figma.body(14, color: Figma.leafText, weight: FontWeight.w600))
-            : FilledButton.icon(
-                onPressed: () => _interestedIn(e),
-                icon: const Icon(Icons.event_available_outlined, size: 18),
-                label: Text('I’m interested', style: Figma.body(15, color: Colors.white, weight: FontWeight.w700)),
-                style: primaryButton(),
-              ),
-      ]),
-    );
-  }
 }
 
 /// The page's main action, as `main`'s purple "Ready to sort" banner.
@@ -711,15 +675,15 @@ class _SortHero extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.all(22),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const StatusPill('Give it a next best life'),
+            const StatusPill('Clear out · Swap in'),
             const SizedBox(height: 18),
             // Kept clear of the pink circle, so white text never sits on pink.
             Padding(
               padding: const EdgeInsets.only(right: 56),
-              child: Text('Ready to sort your clothes?', style: Figma.heading(28, color: Colors.white, weight: FontWeight.w700)),
+              child: Text('Clear out, swap in', style: Figma.heading(28, color: Colors.white, weight: FontWeight.w700)),
             ),
             const SizedBox(height: 6),
-            Text('Tell us about something you’re done with and we’ll suggest what to do with it. Takes about a minute.',
+            Text('Sort what you’re done with, and find new-to-you pieces from other people on Sorty.',
                 style: Figma.body(15, color: Colors.white, weight: FontWeight.w500)),
             const SizedBox(height: 18),
             SizedBox(
@@ -735,6 +699,24 @@ class _SortHero extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.photo_camera_outlined, size: 22),
                 label: Text('Sort my clothes!', style: Figma.body(17, color: Figma.ink, weight: FontWeight.w800)),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  CommunityScreen.openSwaps.value = true;
+                  MainNavigation.navigationKey.currentState?.updateIndex(MainNavigationState.communityTab);
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white, width: 1.5),
+                  shape: Figma.pill,
+                ),
+                icon: const Icon(Icons.swap_horiz_rounded, size: 22),
+                label: Text('Find a swap', style: Figma.body(17, color: Colors.white, weight: FontWeight.w800)),
               ),
             ),
           ]),
@@ -790,61 +772,3 @@ const List<String> careTips = [
   'Not sure about an item? Ask yourself if you’d buy it again today.',
   'Before you donate, wash items and check the pockets.',
 ];
-
-class _TipBanner extends StatefulWidget {
-  const _TipBanner();
-  @override
-  State<_TipBanner> createState() => _TipBannerState();
-}
-
-class _TipBannerState extends State<_TipBanner> {
-  late int _i = DateTime.now().day % careTips.length;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Quick tip: ${careTips[_i]} Tap for another tip.',
-      excludeSemantics: true,
-      // Same action, so screen readers can use it (excludeSemantics drops the child's).
-      onTap: () => setState(() => _i = (_i + 1) % careTips.length),
-      child: GestureDetector(
-        onTap: () => setState(() => _i = (_i + 1) % careTips.length),
-        // `main`'s dark "Did you know?" banner, with the button on the right.
-        child: Container(
-          width: double.infinity,
-          height: 132,
-          padding: const EdgeInsets.fromLTRB(18, 14, 14, 12),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Figma.ink, Figma.forest]),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Quick tip', style: Figma.body(15, color: Colors.white, weight: FontWeight.w700)),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: Text(careTips[_i], key: ValueKey(_i), maxLines: 3, overflow: TextOverflow.ellipsis,
-                          style: Figma.body(16, color: Colors.white, weight: FontWeight.w500)),
-                    ),
-                  ),
-                ),
-                Text('Tap for another tip', style: Figma.body(12, color: Figma.mint)),
-              ]),
-            ),
-            const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.tips_and_updates_outlined, color: Colors.white, size: 28),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
