@@ -269,6 +269,11 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // Just for showing the prompts in a demo; take out before the study.
+          Padding(
+            padding: const EdgeInsets.only(left: 32, bottom: 4),
+            child: Text('Demo notification', style: Figma.body(12, color: Figma.inkSoft, weight: FontWeight.w700)),
+          ),
           Row(children: [
             Icon(spark ? Icons.auto_awesome_rounded : Icons.bolt_rounded, color: spark ? Figma.pinkText : Figma.skyText, size: 22),
             const SizedBox(width: 10),
