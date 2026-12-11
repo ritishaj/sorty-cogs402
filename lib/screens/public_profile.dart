@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:sorty/models/sort_record.dart';
 import 'package:sorty/screens/my_sorts.dart';
@@ -41,8 +42,13 @@ class PersonAvatar extends StatelessWidget {
 
 /// Someone's public profile and everything they have up for grabs.
 class PublicProfileScreen extends StatefulWidget {
-  const PublicProfileScreen({super.key, required this.uid, this.listings, this.profiles = const ProfileService(), this.onMessage});
+  const PublicProfileScreen({super.key, required this.uid, this.listings, this.profiles = const ProfileService(), this.onMessage, this.me, this.mine});
   final String uid;
+
+  /// Who is looking, and their own items, for the swaps you two made.
+  /// Default to the signed-in person; tests pass their own.
+  final String? me;
+  final Stream<List<SortRecord>>? mine;
 
   /// Up for grabs items; only this person's are shown. Tests pass their own.
   final Stream<List<SortRecord>>? listings;
@@ -58,6 +64,17 @@ class PublicProfileScreen extends StatefulWidget {
 class _PublicProfileScreenState extends State<PublicProfileScreen> {
   late final Future<PublicProfile?> _profile = widget.profiles.get(widget.uid);
   late final Stream<List<SortRecord>> _listings = widget.listings ?? SortService.listedSortRecords();
+  late final String? _me = widget.me ?? _signedIn();
+  late final Stream<List<SortRecord>> _mine =
+      widget.mine ?? (_me == null || _me == widget.uid ? Stream.value(const <SortRecord>[]) : SortService.userSortRecords(_me));
+
+  static String? _signedIn() {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +94,23 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
             builder: (context, snap) {
               final theirs = (snap.data ?? const <SortRecord>[]).where((r) => r.userId == widget.uid && !r.deleted).toList();
               final open = theirs.where((r) => r.onBoard).toList();
-              final handedOver = theirs.where((r) => r.isCompleted).length;
+              final all = (snap.data ?? const <SortRecord>[]).where((r) => !r.deleted).toList();
+              bool live(SortRecord r) => r.isClaimed || r.isCompleted;
+              // Swaps they took part in, whether or not they have a public
+              // profile: things they gave away and things they got.
+              final gave = theirs.where((r) => r.claimedBy != null && r.claimedBy != widget.uid && live(r)).toList();
+              final received = all.where((r) => r.claimedBy == widget.uid && r.userId != widget.uid && live(r)).toList();
+              final swapsDone = gave.where((r) => r.isCompleted).length + received.where((r) => r.isCompleted).length;
+              return StreamBuilder<List<SortRecord>>(
+                stream: _mine,
+                builder: (context, mineSnap) {
+              // Swaps between you two, either way round.
+              final gotFromThem = theirs.where((r) => _me != null && r.claimedBy == _me).toList();
+              final gaveToThem = (mineSnap.data ?? const <SortRecord>[]).where((r) => r.claimedBy == widget.uid && !r.deleted).toList();
+              final together = [
+                for (final r in gotFromThem) (r, true),
+                for (final r in gaveToThem) (r, false),
+              ]..sort((a, b) => (b.$1.claimedAt ?? DateTime(0)).compareTo(a.$1.claimedAt ?? DateTime(0)));
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
                 children: [
@@ -111,7 +144,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       Row(children: [
                         _stat('${open.length}', 'Open to swap'),
                         const SizedBox(width: 10),
-                        _stat('$handedOver', 'Handed over'),
+                        _stat('$swapsDone', 'Swaps done'),
                       ]),
                       if (widget.onMessage != null) ...[
                         const SizedBox(height: 14),
@@ -127,10 +160,23 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       ],
                     ]),
                   ),
-                  SectionHeading(open.isEmpty ? 'Open to swap' : 'Open to swap from ${PublicProfile.firstName(name)}'),
+                  // Only a real first name; "A Sorty member" would read as "from A".
+                  SectionHeading(open.isEmpty || p == null ? 'Open to swap' : 'Open to swap from ${PublicProfile.firstName(name)}'),
                   if (open.isEmpty) Text('Nothing open to swap right now.', style: Figma.body(15)),
                   for (final r in open) _itemRow(r),
+                  // Their other swaps (the ones with you are listed below).
+                  if ([...gave, ...received].any((r) => r.claimedBy != _me && r.userId != _me)) ...[
+                    const SectionHeading('Their swaps'),
+                    for (final r in gave.where((r) => r.claimedBy != _me)) _itemRow(r, swap: 'Gave it away'),
+                    for (final r in received.where((r) => r.userId != _me)) _itemRow(r, swap: 'Got it in a swap'),
+                  ],
+                  if (together.isNotEmpty) ...[
+                    const SectionHeading('Swaps with you'),
+                    for (final (r, fromThem) in together) _itemRow(r, swap: fromThem ? 'You got this from them' : 'You gave this to them'),
+                  ],
                 ],
+              );
+                },
               );
             },
           );
@@ -153,7 +199,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
         ),
       );
 
-  Widget _itemRow(SortRecord r) {
+  Widget _itemRow(SortRecord r, {String? swap}) {
     final tags = [
       if (r.size != null) 'Size ${r.size}',
       if (r.colour != null) r.colour!,
@@ -170,7 +216,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.itemType ?? 'Item', style: Figma.body(16, color: Figma.ink, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
             Text(tags.join(' · '), style: Figma.body(13), maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(r.isClaimed ? 'Swapping' : 'Posted ${SortRecord.ago(r.createdAt)}', style: Figma.body(12, color: Figma.muted)),
+            Text(
+                swap != null
+                    ? '$swap · ${r.isCompleted ? 'Handed over ✓' : 'In progress'}'
+                    : r.isClaimed
+                        ? 'Swapping'
+                        : 'Posted ${SortRecord.ago(r.createdAt)}',
+                style: Figma.body(12, color: Figma.muted),
+                maxLines: 2),
           ]),
         ),
       ]),

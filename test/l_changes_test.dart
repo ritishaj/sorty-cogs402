@@ -329,7 +329,49 @@ void main() {
       expect(find.text('Pants / Jeans'), findsOneWidget);
       expect(find.text('Shoes'), findsNothing, reason: 'only Alex’s items');
       expect(find.text('Jacket / Coat'), findsNothing, reason: 'handed over, so counted but not listed');
-      expect(screenText(tester), contains('Handed over'));
+      expect(screenText(tester), contains('Swaps done'));
+    });
+
+    flowTest('swaps between you two show on their profile, either way round', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: PublicProfileScreen(
+          uid: 'sam',
+          me: 'me',
+          listings: records([record('t1', listed: true, userId: 'sam', claimedBy: 'me', itemType: 'Shoes').copyWith(status: 'completed')]),
+          mine: Stream.value([record('m1', listed: true, userId: 'me', claimedBy: 'sam', itemType: 'Jacket / Coat')]),
+          profiles: FakeProfiles(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Swaps with you'), findsOneWidget);
+      expect(find.text('You got this from them · Handed over ✓'), findsOneWidget);
+      expect(find.text('You gave this to them · In progress'), findsOneWidget);
+    });
+
+    flowTest('without a public profile, their swaps still count and show', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: PublicProfileScreen(
+          uid: 'sam',
+          me: 'me',
+          listings: records([
+            // Sam gave shoes to Jo, and got a jacket from Kim.
+            record('g1', listed: true, userId: 'sam', claimedBy: 'jo', itemType: 'Shoes').copyWith(status: 'completed'),
+            record('r1', listed: true, userId: 'kim', claimedBy: 'sam', itemType: 'Jacket / Coat').copyWith(status: 'completed'),
+            // Swapping right now.
+            record('g2', listed: true, userId: 'sam', claimedBy: 'kim', itemType: 'Pants / Jeans'),
+          ]),
+          mine: Stream.value(const []),
+          profiles: FakeProfiles(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text(PublicProfile.anonymous), findsOneWidget);
+      expect(find.text('Swaps done'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget, reason: 'one given and one received, both done');
+      expect(find.text('Their swaps'), findsOneWidget);
+      expect(find.text('Gave it away · Handed over ✓'), findsOneWidget);
+      expect(find.text('Got it in a swap · Handed over ✓'), findsOneWidget);
+      expect(find.text('Gave it away · In progress'), findsOneWidget);
     });
 
     flowTest('someone with no profile shows no personal details', (tester) async {
@@ -338,6 +380,8 @@ void main() {
       expect(find.text(PublicProfile.anonymous), findsOneWidget);
       expect(find.text('This person hasn’t made a public profile.'), findsOneWidget);
       expect(find.text('Shoes'), findsOneWidget);
+      expect(find.text('Open to swap'), findsWidgets);
+      expect(find.textContaining('Open to swap from'), findsNothing, reason: 'not “from A”');
     });
 
     flowTest('the profile sheet needs a name and returns what to publish', (tester) async {

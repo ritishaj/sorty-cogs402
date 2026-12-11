@@ -18,6 +18,7 @@ import 'package:sorty/screens/public_profile.dart';
 import 'package:sorty/services/location_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:sorty/services/sort_service.dart';
+import 'package:sorty/services/replay_latest.dart';
 import 'package:sorty/screens/main_navigation.dart';
 import 'package:sorty/services/user_service.dart';
 import 'package:sorty/theme/figma.dart';
@@ -209,7 +210,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   /// Sample posts claimed this session: title → pick-up hub.
   final Map<String, String> _claimed = {};
-  late final Stream<List<SortRecord>> _listings = widget.listings ?? SortService.listedSortRecords();
+  // Shared by the board, My claims and the profiles opened from here, so each
+  // gets the current items at once (see replayLatest).
+  late final Stream<List<SortRecord>> _listings = widget.listings ?? replayLatest(SortService.listedSortRecords());
   /// Your own items, to offer back in a swap. Tests pass their items as listings.
   late final Stream<List<SortRecord>> _myItems = widget.listings ?? SortService.userSortRecords(widget.user.uid);
 

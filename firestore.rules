@@ -46,6 +46,32 @@ service cloud.firestore {
         after('status') == 'completed' && after('completedVia') == 'handover';
     }
 
+    // Version 1 of the app (same Firebase project) claims and gives back with
+    // just these fields, so its study build keeps working.
+    function v1Claiming() {
+      return onlyChanges(['claimedBy', 'claimHub', 'claimedAt', 'claimCancelledAt', 'claimCancelledBy']) &&
+        before('listed') == true &&
+        ((before('claimedBy') == null && after('claimedBy') == request.auth.uid) ||
+         (before('claimedBy') == request.auth.uid && after('claimedBy') == null));
+    }
+
+    // Swap requests live on the item as swapRequests.{uid} (see
+    // lib/models/swap_request.dart). Someone else may only add, change or
+    // withdraw their own request, on a listed item that isn't done yet.
+    function requestingSwap() {
+      let mine = request.auth.uid;
+      let reqs = request.resource.data.get('swapRequests', {});
+      return onlyChanges(['swapRequests']) &&
+        before('listed') == true && before('status') != 'completed' &&
+        reqs.diff(resource.data.get('swapRequests', {})).affectedKeys().hasOnly([mine]) &&
+        (!(mine in reqs) || (
+          reqs[mine].from == mine &&
+          reqs[mine].hub is string &&
+          reqs[mine].status == 'pending' &&
+          reqs[mine].get('note', '').size() <= 500
+        ));
+    }
+
     // Profile, goals, points spent, event interest.
     match /users/{uid} {
       allow read, write: if isMe(uid);
@@ -79,7 +105,7 @@ service cloud.firestore {
       // item, give back their own claim, or say they collected it.
       allow update: if signedIn() && (
         resource.data.userId == request.auth.uid ||
-        (resource.data.userId != request.auth.uid && (claiming() || cancellingMyClaim() || pickingUp()))
+        (resource.data.userId != request.auth.uid && (claiming() || cancellingMyClaim() || pickingUp() || requestingSwap() || v1Claiming()))
       );
 
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
