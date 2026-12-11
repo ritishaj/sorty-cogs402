@@ -101,10 +101,14 @@ void main() {
     expect(find.byType(StatsScreen), findsOneWidget);
   });
 
-  _flow('Home is just: next step, Sort, progress (no shortcuts, tips, recent items or events)', (tester) async {
+  _flow('Home is just: next step, Sort, the bag, progress (no shortcuts, tips, recent items or events)', (tester) async {
     await openApp(tester);
     expect(find.text('Your progress'), findsOneWidget);
-    for (final gone in ['Quick actions', 'Quick tip', 'Recent items', 'Coming up', 'Your clear-out bag']) {
+    // The bag card comes right after the Find a swap button.
+    expect(find.text('Your clear-out bag'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Your clear-out bag')).dy, greaterThan(tester.getTopLeft(find.text('Find a swap')).dy));
+    expect(tester.getTopLeft(find.text('Your clear-out bag')).dy, lessThan(tester.getTopLeft(find.text('Your progress')).dy));
+    for (final gone in ['Quick actions', 'Quick tip', 'Recent items', 'Coming up']) {
       expect(find.text(gone), findsNothing, reason: gone);
     }
   });

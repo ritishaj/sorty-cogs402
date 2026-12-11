@@ -107,12 +107,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         // A spark (a reason) or a facilitator (it's easy), one a day.
                         _promptCard(promptFor(
                           bagHasItems: bag.isNotEmpty,
-                          bagShown: asked.isEmpty && claimed.isEmpty && bag.isNotEmpty,
+                          bagShown: false,
                           day: DateTime.now().add(Duration(days: _promptShift)),
                         )),
                         const SizedBox(height: 14),
                         // 2. The main action.
                         const _SortHero(),
+                        const SizedBox(height: 14),
+                        // The clear-out bag, right after Find a swap.
+                        _ActionCard(
+                          color: Figma.goldSoft,
+                          title: 'Your clear-out bag',
+                          body: bag.isEmpty
+                              ? 'Empty for now. Things you decide to let go of land here.'
+                              : '${bag.length} item${bag.length == 1 ? '' : 's'} ready to go. Plan one trip for all of them.',
+                          icon: Icons.shopping_bag_outlined,
+                          onTap: _openBag,
+                        ),
                         const SizedBox(height: 14),
                         // 3. How it's going, in one card.
                         const SectionHeading('Your progress'),
@@ -203,8 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// The single most urgent thing, in order: someone wants to swap, a swap to
-  /// drop off, today's (or a missed) drop-off day, items in the bag, then the
-  /// clear-out goal or nudge. Anything else waiting is counted underneath.
+  /// drop off, today's (or a missed) drop-off day, then the clear-out goal or
+  /// nudge. The bag has its own card under the Sort and swap card. Anything else waiting is counted underneath.
   List<Widget> _nextStep(List<SortRecord> records, List<SortRecord> bag, List<SortRecord> asked, List<SortRecord> claimed) {
     String itemName(SortRecord r) => r.name ?? r.itemType?.toLowerCase() ?? 'item';
     void open(SortRecord r) => Navigator.push(context, MaterialPageRoute(builder: (_) => SortDetailScreen(record: r)));
@@ -228,14 +239,6 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () => open(r),
         ),
       ..._reminder(bag).take(1),
-      if (bag.isNotEmpty)
-        _ActionCard(
-          color: Figma.goldSoft,
-          title: 'Your clear-out bag',
-          body: '${bag.length} item${bag.length == 1 ? '' : 's'} ready to go. Plan one trip for all of them.',
-          icon: Icons.shopping_bag_outlined,
-          onTap: _openBag,
-        ),
     ];
     final more = steps.length - 1;
     return [
